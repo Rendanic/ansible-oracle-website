@@ -203,7 +203,7 @@ This is the multi-page printable view of this section.
     
     
 	
-<li>3: <a href="#pg-df389f0fd67da23712005b22d5d20abf">Setup of Oracle Restart and Grid Infrastructure</a></li>
+<li>3: <a href="#pg-df389f0fd67da23712005b22d5d20abf">Oracle Restart Guide</a></li>
 
 
     
@@ -211,7 +211,7 @@ This is the multi-page printable view of this section.
     
     
 	
-<li>4: <a href="#pg-df389f0fd67da23712005b22d5d20abf">Oracle Autonomous Health Framework (AHF)</a></li>
+<li>4: <a href="#pg-df389f0fd67da23712005b22d5d20abf">Setup of Oracle Restart and Grid Infrastructure</a></li>
 
 
     
@@ -219,7 +219,23 @@ This is the multi-page printable view of this section.
     
     
 	
-<li>5: <a href="#pg-df389f0fd67da23712005b22d5d20abf">Setup APEX and ORDS</a></li>
+<li>5: <a href="#pg-df389f0fd67da23712005b22d5d20abf">Standard Edition High Availability (SEHA)</a></li>
+
+
+    
+  
+    
+    
+	
+<li>6: <a href="#pg-df389f0fd67da23712005b22d5d20abf">Oracle Autonomous Health Framework (AHF)</a></li>
+
+
+    
+  
+    
+    
+	
+<li>7: <a href="#pg-df389f0fd67da23712005b22d5d20abf">Setup APEX and ORDS</a></li>
 
 
     
@@ -1914,6 +1930,49 @@ Whether a gold image from AutoUpgrade can be used there, is not tested.</p>
 <p><strong>Information:</strong> <code>patches_info.json</code> in <code>autoupgrade_download_dir</code> lists the downloaded gold images with release update and included patches.</p>
 </li>
 </ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_gold_image_of_grid_infrastructure">8.4.4. Gold image of Grid Infrastructure</h4>
+<div class="paragraph">
+<p>AutoUpgrade downloads the gold image of Grid Infrastructure (Oracle Restart and Grid Infrastructure cluster)
+with the patch keyword <code>GI</code> in an own entry.
+<code>GI</code> can be combined with <code>MRP</code> and <code>OPATCH</code> only, all other keywords are removed by AutoUpgrade.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example: gold images of Grid Infrastructure and database for 26ai</div>
+<div class="content">
+<pre>autoupgrade_download_patches:
+  - target_version: 26
+    patch: &#34;RU:23.26.4,MRP&#34;
+    gold_image: ALL
+  - target_version: 26
+    patch: &#34;GI:23.26.4,MRP&#34;
+    gold_image: ALL</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With <code>autoupgrade_download_gold_image_rename: true</code>, the gold image of Grid Infrastructure is renamed to
+<code>autoupgrade_download_gold_image_prefix_gi</code> (default <code>gi_goldimage_</code>) + release with <code>_</code> + <code>.zip</code>,
+e.g. <code>gi_goldimage_26_04.zip</code>.
+<code>autoupgrade_download_gold_image_latest: true</code> creates the symlink <code>gi_goldimage_26_latest.zip</code>.
+Use the file for <code>oracle_install_image_gi</code>.</p>
+</div>
+<div class="paragraph">
+<p>A gold image is detected as Grid Infrastructure, when the filename starts with <code>gi_</code>
+or the description in <code>patches_info.json</code> contains <code>Grid Infrastructure</code>.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+A complete example is the <a href="/docs/guides/restart/">Oracle Restart Guide</a> (<code>example/restart</code>).
+</td>
+</tr>
+</tbody></table>
 </div>
 <div class="listingblock">
 <div class="title">Disable the download of gold images for all sections</div>
@@ -7959,7 +8018,985 @@ See <a href="/docs/guides/rman-standby/standby_databases/#_role_transitions_outs
 
 <div class="td-content" style="page-break-before: always">
     
-	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">3 - Setup of Oracle Restart and Grid Infrastructure</h1>
+	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">3 - Oracle Restart Guide</h1>
+    
+	
+<div class="paragraph">
+<p>This guide installs Oracle Restart 26ai and an Oracle AI Database 26ai with a container database <code>DB1</code> and the PDB <code>ORCLPDB</code>
+in ASM on an Oracle Linux 9 VM with <code>ansible-oracle</code>.</p>
+</div>
+<div class="paragraph">
+<p>AutoUpgrade downloads the <em>gold images</em> of Oracle Restart (Grid Infrastructure) and of the database from My Oracle Support.</p>
+</div>
+<div class="paragraph">
+<p>The guide is based on the <a href="/docs/examples/beginner/">Beginners Guide</a>.
+Steps that are identical are referenced and not repeated.</p>
+</div>
+<div class="paragraph">
+<p>See <a href="/docs/guides/restart_rac/">Setup of Oracle Restart and Grid Infrastructure</a> for the details of Oracle Restart in <code>ansible-oracle</code>.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Important</div>
+</td>
+<td class="content">
+The example is made for a Hyper-V VM (Generation 1) created with <code>packer-hyperv</code>.
+It finds the system disk and the ASM disk with Hyper-V specific paths, not with <code>/dev/sda</code> or <code>/dev/sdb</code>.
+Read <a href="#_disks_of_the_vm">Disks of the VM</a> before you use the example, especially with another hypervisor or another disk layout.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="sect1">
+<h2 id="_overview">1. Overview</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_architecture_overview">1.1. Architecture overview</h3>
+<div class="imageblock">
+<div class="content">
+<img src="http://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/oravirt/ansible-oracle/master/doc/guides/restart.puml" alt="Architecture"/>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_what_are_we_going_to_do">1.2. What are we going to do?</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Prepare the Ansible controller: Ansible in Ubuntu on WSL2 on Windows.</p>
+</li>
+<li>
+<p>Create an Oracle Linux 9 VM with a 2nd disk for ASM on Hyper-V.</p>
+</li>
+<li>
+<p>Configure the inventory with the IP address and login user of the VM.</p>
+</li>
+<li>
+<p>Start the playbook <code>playbooks/do_all.yml</code>. It executes all needed playbooks:</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p><code>opitzconsulting.ansible_oracle.os</code>: prepare the VM</p>
+</li>
+<li>
+<p><code>playbooks/asm_disk.yml</code>: split the 2nd disk into 2 partitions for the disk groups <code>DATA</code> and <code>FRA</code>
+and create the ASM devices with udev</p>
+</li>
+<li>
+<p><code>playbooks/autoupgrade.yml</code>: install AutoUpgrade on the VM and download the gold images of Oracle Restart and of the database</p>
+</li>
+<li>
+<p><code>opitzconsulting.ansible_oracle.swgi</code>: install Oracle Restart from the gold image, configure
+ASM with the disk groups <code>DATA</code> and <code>FRA</code> and the listener <code>LISTENER</code></p>
+</li>
+<li>
+<p><code>opitzconsulting.ansible_oracle.swdb</code>: install the ORACLE_HOME of the database from the gold image</p>
+</li>
+<li>
+<p><code>opitzconsulting.ansible_oracle.manage_db</code>: create the database in ASM, registered in Oracle Restart</p>
+</li>
+</ol>
+</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_defaults">1.3. Defaults</h3>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Defaults used in this guide</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Value</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>~/git/ansible-oracle</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">git repository on the Ansible controller</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>~/git/ansible-oracle/example/restart/ansible</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Working directory for all Ansible commands</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>restart</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the VM in the inventory</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>192.168.66.171</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">IP address of the VM (<code>ansible_host</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ol</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Login user on the VM (<code>ansible_user</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">IDE controller 0, LUN 0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">System disk with the volume group <code>ol</code> (<code>hyperv_system_disk</code>), see <a href="#_disks_of_the_vm">Disks of the VM</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SCSI controller, LUN 0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2nd disk for ASM, found by <code>playbooks/asm_disk.yml</code> (<code>asm_disk_device</code>), see <a href="#_disks_of_the_vm">Disks of the VM</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/u01/sw</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Installation media on the VM, target of the download (<code>oracle_sw_source_local</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/u01/stage</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Staging directory on the VM (<code>oracle_stage</code>)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_requirements">2. Requirements</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_oracle_linux_9_vm">2.1. Oracle Linux 9 VM</h3>
+<div class="paragraph">
+<p>A VM with the requirements of the <a href="/docs/examples/beginner/#_oracle_linux_9_vm">Beginners Guide</a> is needed, with the following differences:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 2. Differences to the Beginners Guide</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Item</th>
+<th class="tableblock halign-left valign-top">Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Memory</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">12 GB RAM, available from the start of the VM.
+The prerequisite checks of Oracle Restart check the memory of the running VM.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Disk 1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">System disk with the volume group <code>ol</code> on partition 3.
+The volume group needs min. 76 GB free space for swap (16 GB) and <code>/u01</code> (60 GB).
+See <code>host_fs_layout</code> in <code>group_vars/all/host.yml</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Disk 2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2nd disk with 50 GB, empty (no partition table).
+<code>playbooks/asm_disk.yml</code> creates 2 partitions with 25 GB each.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_disks_of_the_vm">2.2. Disks of the VM</h3>
+<div class="paragraph">
+<p>The example expects exactly 2 disks in a Hyper-V VM of Generation 1:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 3. Disks expected by the example</caption>
+<colgroup>
+<col style="width: 11.1111%;"/>
+<col style="width: 22.2222%;"/>
+<col style="width: 33.3333%;"/>
+<col style="width: 33.3334%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Disk</th>
+<th class="tableblock halign-left valign-top">Hyper-V</th>
+<th class="tableblock halign-left valign-top">Path in the VM</th>
+<th class="tableblock halign-left valign-top">Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">System disk</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">IDE controller 0, location 0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/dev/disk/by-path/acpi-VMBUS:01-vmbus-00000000000088990000000000000000-lun-0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Volume group <code>ol</code> on partition 3: swap and <code>/u01</code> (<code>host_fs_layout</code> in <code>group_vars/all/host.yml</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2nd disk</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SCSI controller 0, location 0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/dev/disk/by-path/acpi-VMBUS:01-vmbus-&lt;id of the SCSI controller&gt;-lun-0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ASM: partitions <code>data1</code> and <code>fra1</code> (<code>playbooks/asm_disk.yml</code>)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect3">
+<h4 id="_why_not_devsda_and_devsdb">2.2.1. Why not /dev/sda and /dev/sdb?</h4>
+<div class="paragraph">
+<p>Hyper-V detects the IDE controller and the SCSI controller of a VM in parallel.
+The device names depend on the order of the detection and can change with every new VM:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 4. Example: 2 VMs created with the same command</caption>
+<colgroup>
+<col style="width: 33.3333%;"/>
+<col style="width: 33.3333%;"/>
+<col style="width: 33.3334%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">VM</th>
+<th class="tableblock halign-left valign-top">System disk</th>
+<th class="tableblock halign-left valign-top">2nd disk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1st VM</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/dev/sda</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/dev/sdb</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2nd VM</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/dev/sdb</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/dev/sda</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock warning">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Warning</div>
+</td>
+<td class="content">
+With fixed device names, the playbooks would partition the wrong disk.
+<code>orahost</code> creates a partition on the device of <code>host_fs_layout</code>, when its <code>pvname</code> does not exist.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="paragraph">
+<p>Therefore the example uses paths, that do not depend on the order of the detection:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>System disk</strong>: IDE controller 0 has the fixed VMBus id <code>00000000-0000-8899-0000-000000000000</code> in every Hyper-V VM of Generation 1.
+The path is set in <code>hyperv_system_disk</code> in <code>group_vars/all/host.yml</code>.</p>
+</li>
+<li>
+<p><strong>ASM disk</strong>: the id of the SCSI controller is new for every VM.
+<code>playbooks/asm_disk.yml</code> finds the disk itself: it is the only path <code>/dev/disk/by-path/acpi-VMBUS:*-vmbus-&lt;id&gt;-lun-0</code>,
+that is not on IDE controller 0.
+The playbook stops, when it finds no disk or more than 1 disk on the SCSI controller.
+<code>asm_disk_device</code> in <code>group_vars/all/asm.yml</code> is empty for this.</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="title">Check the disks on the VM</div>
+<div class="content">
+<pre>lsblk -o NAME,SIZE,TYPE
+ls -l /dev/disk/by-path/</pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Example</div>
+<div class="content">
+<pre>NAME   SIZE TYPE
+sda     50G disk
+sdb    130G disk
+...
+acpi-VMBUS:01-vmbus-00000000000088990000000000000000-lun-0 -&gt; ../../sdb
+acpi-VMBUS:01-vmbus-c0b75e5252b24f7b9a989844d2250e0e-lun-0 -&gt; ../../sda</pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>playbooks/asm_disk.yml</code> shows the ASM disk it uses:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>ASM disk: /dev/disk/by-path/acpi-VMBUS:01-vmbus-c0b75e5252b24f7b9a989844d2250e0e-lun-0 =&gt; /dev/sda</pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_other_vms_what_to_change">2.2.2. Other VMs: what to change</h4>
+<div class="paragraph">
+<p>Change the inventory, when your VM is not a Hyper-V VM of Generation 1 with exactly these 2 disks,
+e.g. VirtualBox, KVM, VMware, a Hyper-V VM of Generation 2 or more than 1 disk on the SCSI controller.
+Use a stable path from <code>/dev/disk/by-id/</code> or <code>/dev/disk/by-path/</code> of your VM, not <code>/dev/sdX</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 5. Variables for other VMs</caption>
+<colgroup>
+<col style="width: 25%;"/>
+<col style="width: 25%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Variable</th>
+<th class="tableblock halign-left valign-top">File</th>
+<th class="tableblock halign-left valign-top">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>hyperv_system_disk</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>group_vars/all/host.yml</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stable path of the system disk. <code>host_fs_layout</code> uses <code>&lt;hyperv_system_disk&gt;-part3</code> as physical volume of the volume group <code>ol</code>.
+Change <code>pvname</code> in <code>host_fs_layout</code> as well, when the volume group is not on partition 3,
+e.g. <code>{device: /dev/disk/by-id/wwn-0x…​, pvname: /dev/disk/by-id/wwn-0x…​-part2}</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>asm_disk_device</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>group_vars/all/asm.yml</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stable path of the ASM disk, e.g. <code>/dev/disk/by-id/wwn-0x…​</code>.
+Mandatory, when the VM is not a Hyper-V VM: the automatic detection works with the VMBus of Hyper-V only.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+Check the paths with <code>ls -l /dev/disk/by-id/ /dev/disk/by-path/</code> on the VM before the 1st execution of the playbooks.
+<code>playbooks/asm_disk.yml</code> partitions the ASM disk only, when it is empty, and stops otherwise.
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_create_the_vm_with_hyper_v_and_packer">2.3. Create the VM with Hyper-V and Packer</h3>
+<div class="paragraph">
+<p>Build the Oracle Linux 9 template as described in
+<a href="/docs/examples/beginner/#_create_the_vm_with_hyper_v_and_packer">Create the VM with Hyper-V and Packer</a> of the Beginners Guide.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Important</div>
+</td>
+<td class="content">
+All steps in this chapter are executed in PowerShell on Windows, not in WSL.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="paragraph">
+<p><code>create-vm.ps1</code> adds the 2nd disk with <code>-DataDiskGB</code>.
+<code>-StartupMemoryGB 12 -MemoryGB 6</code> gives the VM 12 GB memory from the start
+(maximum of the dynamic memory: <code>max(2 x MemoryGB, StartupMemoryGB)</code>).</p>
+</div>
+<div class="listingblock">
+<div class="title">Create the VM from the template</div>
+<div class="content">
+<pre>cd OL9
+.\create-vm.ps1 -NewVMName restart -Hostname restart -ExternalSwitch intern_66 -FixedIP 192.168.66.171 `
+    -CPUs 2 -StartupMemoryGB 12 -MemoryGB 6 -DataDiskGB 50</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The 2nd disk is connected to the SCSI controller of the VM.
+At the end, <code>create-vm.ps1</code> shows the block devices of the VM (<code>lsblk</code>).</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Important</div>
+</td>
+<td class="content">
+The 2nd disk can be <code>/dev/sda</code> or <code>/dev/sdb</code> in the VM, see <a href="#_disks_of_the_vm">Disks of the VM</a>.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="admonitionblock important">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Important</div>
+</td>
+<td class="content">
+Increase the system disk of the VM, e.g. to 130 GB, before you start the installation
+(see the <a href="/docs/examples/beginner/#_create_the_vm_with_hyper_v_and_packer">Beginners Guide</a>).
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ansible_controller_and_my_oracle_support">2.4. Ansible controller and My Oracle Support</h3>
+<div class="paragraph">
+<p>The requirements are identical to the Beginners Guide:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="/docs/examples/beginner/#_ansible_controller">Ansible controller</a></p>
+</li>
+<li>
+<p><a href="/docs/examples/beginner/#_my_oracle_support">My Oracle Support</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_setup_ansible_controller">3. Setup Ansible controller</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Follow <a href="/docs/examples/beginner/#_setup_ansible_controller">Setup Ansible controller</a> of the Beginners Guide,
+but install the collections in the working directory of this guide.</p>
+</div>
+<div class="listingblock">
+<div class="title">Install collections</div>
+<div class="content">
+<pre>cd ~/git/ansible-oracle/example/restart/ansible
+ansible-galaxy collection install -r requirements.yml</pre>
+</div>
+</div>
+<div class="admonitionblock important">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Important</div>
+</td>
+<td class="content">
+The example needs <code>ansible-oracle</code> 5.1.0 or newer
+(renamed gold images of Grid Infrastructure in role <code>autoupgrade</code>, prerequisite checks of Oracle Restart, package lists for Oracle Linux 9).
+As long as 5.1.0 is not released, build and install the collection from the git repository.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="listingblock">
+<div class="title">Install the collection from the git repository</div>
+<div class="content">
+<pre>cd ~/git/ansible-oracle
+ansible-galaxy collection build --force --output-path /tmp
+ansible-galaxy collection install --force /tmp/opitzconsulting-ansible_oracle-*.tar.gz</pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+<code>ansible-galaxy collection build</code> leaves out the files of the development environment (<code>build_ignore</code> in <code>galaxy.yml</code>), e.g. <code>.venv</code>.
+The development entry in <code>requirements.yml</code> (<code>type: dir</code>) copies all files of the git repository.
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configure_inventory">4. Configure inventory</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_ip_address_and_login_user">4.1. IP address and login user</h3>
+<div class="paragraph">
+<p>The VM is configured in <code>inventory/hosts.yml</code>.
+Change <code>ansible_host</code> and <code>ansible_user</code> for your VM.</p>
+</div>
+<div class="listingblock">
+<div class="title">inventory/hosts.yml</div>
+<div class="content">
+<pre>---
+all:
+  children:
+    has:
+      hosts:
+        restart:
+          # IP address or DNS name of the Oracle Linux 9 VM
+          ansible_host: 192.168.66.171
+          # Login user on the VM with sudo privileges (SSH key login)
+          ansible_user: ol</pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+<code>restart</code> is only the name of the host in the inventory.
+The host specific variables are in <code>inventory/host_vars/restart/</code>.
+Rename the directory as well, when you change the name.
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ssh_key_connection_test_credentials_and_passwords">4.2. SSH key, connection test, credentials and passwords</h3>
+<div class="paragraph">
+<p>Follow the Beginners Guide:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="/docs/examples/beginner/#_ssh_key">SSH key</a>: <code>ssh-copy-id ol@192.168.66.171</code></p>
+</li>
+<li>
+<p><a href="/docs/examples/beginner/#_check_the_connection">Check the connection</a></p>
+</li>
+<li>
+<p><a href="/docs/examples/beginner/#_my_oracle_support_credentials">My Oracle Support credentials</a> (<code>.env</code> in <code>example/restart/ansible</code>)</p>
+</li>
+<li>
+<p><a href="/docs/examples/beginner/#_database_passwords">Database passwords</a></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The passwords of <code>SYS</code> (SYSASM) and <code>ASMSNMP</code> in ASM are <code>default_gipass</code> in <code>inventory/group_vars/all/password.yml</code>.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Warning</div>
+</td>
+<td class="content">
+The default <code>Oracle_123</code> is for test environments only. Change it and use <code>ansible-vault</code> for other environments.
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_asm_disk">4.3. ASM disk</h3>
+<div class="paragraph">
+<p><code>playbooks/asm_disk.yml</code> prepares the 2nd disk of the VM for ASM before the installation of Oracle Restart:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>It splits the disk into 2 GPT partitions.</p>
+</li>
+<li>
+<p>It creates the udev rule <code>/etc/udev/rules.d/99-oracle-asm.rules</code>.
+The rule creates a symlink in <code>/dev/oracleasm</code> for each partition and sets owner, group and mode for ASM.</p>
+</li>
+</ol>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 6. Partitions and ASM devices</caption>
+<colgroup>
+<col style="width: 16.6666%;"/>
+<col style="width: 16.6666%;"/>
+<col style="width: 16.6666%;"/>
+<col style="width: 16.6666%;"/>
+<col style="width: 16.6666%;"/>
+<col style="width: 16.667%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Partition</th>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Size</th>
+<th class="tableblock halign-left valign-top">ASM device</th>
+<th class="tableblock halign-left valign-top">Owner</th>
+<th class="tableblock halign-left valign-top">Disk group</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>data1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">50% (25 GB)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/dev/oracleasm/data01</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle:asmadmin</code>, <code>0660</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DATA</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fra1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">50% (25 GB)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/dev/oracleasm/fra01</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle:asmadmin</code>, <code>0660</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FRA</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The udev rule uses the name of the GPT partition (<code>ID_PART_ENTRY_NAME</code>), not the device name of the disk.
+The ASM devices stay the same, even when the disk gets another device name.</p>
+</div>
+<div class="paragraph">
+<p>The playbook partitions the disk only, when it is empty (no partition table, no filesystem, no ASM header).
+Otherwise it stops with an error.</p>
+</div>
+<div class="listingblock">
+<div class="title">inventory/group_vars/all/asm.yml (extract)</div>
+<div class="content">
+<pre>asm_disk_device: &#34;&#34;
+
+device_persistence: &#39;&#39;
+partition_devices: false
+oracle_asm_disk_string: /dev/oracleasm/*
+oracle_asm_init_dg: data
+
+asm_diskgroups:
+  - diskgroup: data
+    ...
+    disk:
+      - {device: /dev/oracleasm/data01, asmlabel: data01}
+  - diskgroup: fra
+    ...
+    disk:
+      - {device: /dev/oracleasm/fra01, asmlabel: fra01}</pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>device_persistence: &#39;&#39;</code>: <code>ansible-oracle</code> uses the devices from <code>asm_diskgroups</code> as they are.
+The devices must exist with owner <code>oracle</code> and group <code>asmadmin</code> before the installation of Oracle Restart.</p>
+</li>
+<li>
+<p><code>partition_devices: false</code>: <code>ansible-oracle</code> does not partition the devices.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><code>asm_disk_device</code> is empty: <code>playbooks/asm_disk.yml</code> finds the disk on the SCSI controller of the Hyper-V VM.
+See <a href="#_disks_of_the_vm">Disks of the VM</a> for the details and the changes for other VMs.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+The ASM Filter Driver (<code>device_persistence: asmfd</code>) is desupported with Oracle AI Database 26ai.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="paragraph">
+<p>The disk group <code>data</code> (<code>oracle_asm_init_dg</code>) is created by <code>root.sh</code> during the configuration of Oracle Restart
+and contains the SPFile of ASM.
+The disk group <code>fra</code> is created afterwards by the role <code>oraasm_manage_diskgroups</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_autoupgrade_and_gold_images">5. AutoUpgrade and gold images</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>AutoUpgrade is executed on the VM and downloads the gold images into <code>/u01/sw</code>,
+as described in <a href="/docs/examples/beginner/#_autoupgrade_on_the_vm">AutoUpgrade on the VM</a> of the Beginners Guide.</p>
+</div>
+<div class="paragraph">
+<p>This guide downloads 2 gold images:</p>
+</div>
+<div class="listingblock">
+<div class="title">Download configuration in inventory/group_vars/all/autoupgrade.yml</div>
+<div class="content">
+<pre>autoupgrade_download_patches:
+  - target_version: 26
+    patch: &#34;RU:{{ example_ru_26 }},MRP,AHF,CVU&#34;
+    gold_image: &#34;ALL&#34;
+    platform: LINUX.X64
+  # Gold Image of Grid Infrastructure for Oracle Restart
+  - target_version: 26
+    patch: &#34;GI:{{ example_ru_26 }},MRP&#34;
+    gold_image: &#34;ALL&#34;
+    platform: LINUX.X64</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The role <code>autoupgrade</code> renames the gold images and creates a symlink to the latest gold image of each release
+(<code>autoupgrade_download_gold_image_rename: true</code>, <code>autoupgrade_download_gold_image_latest: true</code>).</p>
+</div>
+<div class="listingblock">
+<div class="title">Check the downloaded gold images on the VM</div>
+<div class="content">
+<pre>ls -l /u01/sw/db_home_*.zip /u01/sw/gi_goldimage_*.zip</pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Example</div>
+<div class="content">
+<pre>db_home_26.04.zip
+db_home_26_latest.zip -&gt; db_home_26.04.zip
+gi_goldimage_26_04.zip
+gi_goldimage_26_latest.zip -&gt; gi_goldimage_26_04.zip</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The inventory uses the symlinks:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;"/>
+<col style="width: 33.3333%;"/>
+<col style="width: 33.3334%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Gold image</th>
+<th class="tableblock halign-left valign-top">Variable</th>
+<th class="tableblock halign-left valign-top">File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Oracle Restart</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle_install_image_gi</code> in <code>group_vars/all/restart.yml</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gi_goldimage_26_latest.zip</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Database</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>imagename</code> in <code>group_vars/all/db-homes.yml</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>db_home_26_latest.zip</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock important">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Important</div>
+</td>
+<td class="content">
+The version of the database home must not be newer than Oracle Restart.
+Both gold images are downloaded with the same release update (<code>example_ru_26</code> in <code>group_vars/all/oracle_ru.yml</code>).
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+Use the real filenames, e.g. <code>gi_goldimage_26_04.zip</code>, when Oracle Restart must be installed with a fixed release update.
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_oracle_restart">6. Oracle Restart</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="title">inventory/group_vars/all/restart.yml</div>
+<div class="content">
+<pre>oracle_install_option_gi: HA_CONFIG
+oracle_install_version_gi: 26.1.0.0
+
+oracle_install_image_gi: gi_goldimage_26_latest.zip
+oracle_home_gi: /u01/app/oracle/product/gi26_restart
+
+apply_patches_gi: false
+patch_before_rootsh: false
+
+role_separation: false</pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>oracle_install_option_gi: HA_CONFIG</code> configures Oracle Restart.</p>
+</li>
+<li>
+<p><code>oracle_install_version_gi</code> is the base release, not the release update of the gold image.</p>
+</li>
+<li>
+<p><code>oracle_home_gi</code> must be below <code>grid_base</code> (default for Oracle Restart: <code>oracle_base</code>, <code>/u01/app/oracle</code>).</p>
+</li>
+<li>
+<p><code>apply_patches_gi: false</code>: the gold image contains the release update.</p>
+</li>
+<li>
+<p><code>role_separation: false</code>: Oracle Restart is installed and owned by <code>oracle</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The listener <code>LISTENER</code> runs in the ORACLE_HOME of Oracle Restart (<code>use_gi_home: true</code> in <code>group_vars/has/listener.yml</code>).</p>
+</div>
+<div class="paragraph">
+<p>See <a href="/docs/guides/restart_rac/#_oracle_restart">Oracle Restart</a> for all variables.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_install_oracle_restart_and_database_with_ansible">7. Install Oracle Restart and database with Ansible</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="title">Start installation</div>
+<div class="content">
+<pre>cd ~/git/ansible-oracle/example/restart/ansible
+ansible-playbook playbooks/do_all.yml</pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+The execution takes approx. 90 minutes plus the download of the gold images.
+</td>
+</tr>
+</tbody></table>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 7. Configuration of Oracle Restart and the database</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ORACLE_BASE</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/u01/app/oracle</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ORACLE_HOME of Oracle Restart</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/u01/app/oracle/product/gi26_restart</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ORACLE_HOME of the database</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/u01/app/oracle/product/db26_si_ee</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ASM disk groups</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DATA</code> (25 GB), <code>FRA</code> (25 GB)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ORACLE_SID</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DB1</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PDB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ORCLPDB</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">db_create_file_dest</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>+DATA</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">db_recovery_file_dest</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>+FRA</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Listener</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>LISTENER</code> in the ORACLE_HOME of Oracle Restart, port 1521</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_how_to_work_with_oracle_restart">8. How to work with Oracle Restart</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Login into the VM and initialize <code>ocenv</code> as described in
+<a href="/docs/examples/beginner/#_how_to_work_with_the_installed_database">How to work with the installed database</a> of the Beginners Guide.</p>
+</div>
+<div class="listingblock">
+<div class="title">Login into the VM and switch to user oracle</div>
+<div class="content">
+<pre>ssh ol@192.168.66.171
+sudo -iu oracle
+ocenv</pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Status of all resources in Oracle Restart</div>
+<div class="content">
+<pre>crsctl stat res -t</pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Configuration and status of the database</div>
+<div class="content">
+<pre>srvctl config database -db DB1
+srvctl status database -db DB1</pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Disk groups and ASM disks</div>
+<div class="content">
+<pre>asmcmd lsdg
+asmcmd lsdsk -k</pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_next_steps">9. Next Steps</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="/docs/guides/restart_rac/">Setup of Oracle Restart and Grid Infrastructure</a></p>
+</li>
+<li>
+<p><a href="/docs/guides/patching/out_of_place_patching/">Out-of-Place Patching</a></p>
+</li>
+<li>
+<p><a href="/docs/guides/patching/autoupgrade/">Oracle AutoUpgrade in <code>ansible-oracle</code></a></p>
+</li>
+<li>
+<p><a href="/docs/roles/overview/">List of roles in <code>ansible-oracle</code></a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+
+</div>
+
+
+
+    
+	
+  
+    
+    
+	
+    
+
+<div class="td-content" style="page-break-before: always">
+    
+	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">4 - Setup of Oracle Restart and Grid Infrastructure</h1>
     
 	
 <div class="sect1">
@@ -8460,7 +9497,9 @@ Set <code>false</code> when the disks must not be partitioned (e.g. <code>device
 </td>
 <td class="content">
 Only <code>device_persistence: &#39;&#39;</code> is tested by the molecule scenarios of <code>ansible-oracle</code>.
-<code>asmlib</code>, <code>udev</code> and <code>asmfd</code> are not tested with Oracle Linux 9 and 26ai.
+<code>asmlib</code>, <code>udev</code> and <code>asmfd</code> are not tested with Oracle Linux 9 and 26ai.<br/>
+The ASM Filter Driver (<code>asmfd</code>) is desupported with Oracle AI Database 26ai:
+<code>oraswgi_install</code> stops with an assert, when <code>asmfd</code> is used with <code>oracle_install_version_gi</code> 26ai.
 </td>
 </tr>
 </tbody></table>
@@ -8479,6 +9518,19 @@ It manages ASM, listeners and Single Instance databases on one host.</p>
 <div class="paragraph">
 <p>Oracle Restart 26ai is supported and tested with databases 19c and 26ai (molecule scenario <code>has-ol9</code>).
 Every host is configured on its own; there is no dependency between hosts.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+A complete example with gold images from AutoUpgrade and ASM disks with udev is the
+<a href="/docs/guides/restart/">Oracle Restart Guide</a> (<code>example/restart</code>).
+</td>
+</tr>
+</tbody></table>
 </div>
 <div class="sect2">
 <h3 id="_requirements">2.1. Requirements</h3>
@@ -8757,6 +9809,27 @@ Failures of all other configuration assistants (NETCA, ASMCA) still stop the ins
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>The prerequisite check <code>cluvfy stage -pre hacfg</code> uses one of the following executables:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>cluvfy</code> of the standalone CVU (role <code>oracluvfy</code>),
+when it is installed in <code>oracluvfy_home</code> or the archive <code>oracluvfy_archive</code> (<code>cvupack_linux_ol7_x86_64.zip</code>) is available.</p>
+</li>
+<li>
+<p><code>runcluvfy.sh</code> of the unpacked installation media in <code>oracle_home_gi</code>, when the standalone CVU is not available
+and the installation media are not copied (<code>oracle_sw_copy: false</code>).
+AutoUpgrade does not download the standalone CVU as a file, the CVU of the Golden Image is used then.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The prerequisite checks need the packages and kernel parameters of Oracle.
+<code>orahost</code> installs the packages of the official lists of Oracle on RHEL/OL 8 and 9 (<code>oracle_packages_el8</code>, <code>oracle_packages_el9</code>)
+and sets the kernel parameters in <code>oracle_sysctl</code>.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="_listener_and_databases_with_oracle_restart">2.8. Listener and databases with Oracle Restart</h3>
@@ -9770,7 +10843,370 @@ PDB <code>ORCLPDB1</code>, <code>tnsnames.ora</code>, <code>sqlnet.ora</code>, w
 
 <div class="td-content" style="page-break-before: always">
     
-	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">4 - Oracle Autonomous Health Framework (AHF)</h1>
+	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">5 - Standard Edition High Availability (SEHA)</h1>
+    
+	
+<div class="paragraph">
+<p>Standard Edition High Availability (SEHA) protects a Single Instance database of Oracle Database Standard Edition 2 (SE2) against the failure of a node.
+The database is a resource of the Clusterware of Grid Infrastructure and runs on <strong>one</strong> node at a time.
+After the failure of the node, or with <code>srvctl relocate database</code>, the Clusterware starts it on another node of the cluster.
+SEHA is not RAC: there is only one instance, no Cache Fusion and no shared ORACLE_HOME.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+Terms (Oracle Restart, Grid Infrastructure, RAC, SEHA): see <a href="/docs/features/featurelist/">Featurelist</a>.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="admonitionblock important">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Important</div>
+</td>
+<td class="content">
+<div class="title">State in <code>ansible-oracle</code></div>
+<div class="paragraph">
+<p>SEHA is new. It is tested only with</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Grid Infrastructure <strong>26ai</strong> (2 nodes) and</p>
+</li>
+<li>
+<p>Oracle Database <strong>19c</strong> Standard Edition 2 (release update 19.13 or later is required by Oracle)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>in the molecule scenario <code>seha</code> (see <a href="#_test_environment_molecule_scenario_seha">Test environment: molecule scenario seha</a>).
+Oracle Database 26ai is not tested, because there is no SE2 home for 26ai yet.
+Grid Infrastructure 19c is not tested.</p>
+</div>
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="sect1">
+<h2 id="_grid_infrastructure">1. Grid Infrastructure</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Grid Infrastructure part is identical to a cluster for RAC and is <strong>not</strong> repeated here.
+Everything about the inventory structure, networks, SCAN, VIPs, name resolution, SSH equivalence, shared storage for ASM, ASM disk groups and the primary node is described in
+<a href="/docs/guides/restart_rac/#_grid_infrastructure_cluster">Grid Infrastructure (cluster)</a>.
+Only <code>oracle_install_option_gi: CRS_CONFIG</code> (cluster) is possible, Oracle Restart (<code>HA_CONFIG</code>) is not enough.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_differences_to_a_single_instance_database">2. Differences to a Single Instance database</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;"/>
+<col style="width: 37.5%;"/>
+<col style="width: 37.5%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"></th>
+<th class="tableblock halign-left valign-top">Single Instance (<code>SI</code>)</th>
+<th class="tableblock halign-left valign-top">SEHA (<code>SEHA</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle_db_type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SI</code> (default)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SEHA</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Edition</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SE2</code> or <code>EE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SE2</code> (SEHA is a feature of Standard Edition 2)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Grid Infrastructure</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none, or Oracle Restart</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cluster with at least 2 nodes (<code>CRS_CONFIG</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ORACLE_HOME</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">on the host</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>on every node</strong>, same path, same OS users and groups, installed separately on each node (local binaries, no <code>clusterNodes</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Storage</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FS</code> or <code>ASM</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ASM</code>, with <code>omf: true</code>. The datafiles, the SPFILE and the password file are in ASM, otherwise they are not available on the other node.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Creation (<code>dbca</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">on the host</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">on the 1st node, as Single Instance (<code>SINGLE</code>). Only the 1st node is registered in the Clusterware.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Registration in the Clusterware</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Oracle Restart: by <code>dbca</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Type: SINGLE</code>. <code>oradb_manage_db</code> adds all nodes of the cluster (<code>srvctl modify database -node &lt;all nodes&gt;</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Password file</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">local file in the ORACLE_HOME</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">in ASM (<code>orapwd</code> into the disk group, <code>srvctl modify database -pwfile</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>local_listener</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">alias of <code>dbca</code> or <code>//localhost:1521</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>alias per node, defined in the inventory</strong>, see <a href="#local_listener">[local_listener]</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>remote_listener</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SCAN listener (set by <code>dbca</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle_hostname</code> (connection of the modules)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">host of the database</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the SCAN, see <a href="#_connection_of_the_modules">Connection of the modules</a></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The home is installed on every node like the home of a Single Instance database (<code>oraswdb_install</code>, playbook <code>swdb</code>).
+The database is created by <code>oradb_manage_db</code> (playbook <code>manage_db</code>) once on the primary node.
+Everything else (tablespaces, parameters, PDBs, users …​) works as for a Single Instance database, because it is executed
+against the one running instance.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_local_listener">3. local_listener</h2>
+<div class="sectionbody">
+<div class="admonitionblock caution">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Caution</div>
+</td>
+<td class="content">
+<code>local_listener</code> is the main difference to a Single Instance database and the most common source of errors with SEHA.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="paragraph">
+<p>The database registers its services at the listener of the node where it is running.
+After a relocation or a failover this is another node, so the <strong>same parameter value must lead to a different address on every node</strong>.</p>
+</div>
+<div class="paragraph">
+<p><code>dbca</code> sets <code>local_listener</code> to <code>LISTENER_&lt;SID&gt;</code> and writes this alias into the <code>tnsnames.ora</code> of the <strong>1st node only</strong>.
+On every other node the alias does not exist.
+The instance cannot resolve it there and does not register at the listener of the node.
+Clients connect through the SCAN listener, which does not know the service of the instance.</p>
+</div>
+<div class="paragraph">
+<p>Therefore the mechanism is defined in the inventory, <code>oradb_manage_db</code> does not create the alias itself.
+It asserts only that <code>local_listener</code> is set in <code>init_parameters</code>.
+The mechanism has 3 parts:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>An alias with the address of the node listener, here the VIP of the node.
+<code>oracle_tnsnames_config</code> with <code>tnstemplate: listener</code> defines it,
+the address is evaluated <strong>per host</strong>, e.g. with <code>oracle_node_vip</code> of the <code>host_vars</code> of each node.</p>
+</li>
+<li>
+<p><code>tnsnames_installed</code> creates the alias on <strong>every</strong> node (<code>tnsnames_ansible.ora</code>, included by the <code>tnsnames.ora</code> of the ORACLE_HOME).</p>
+</li>
+<li>
+<p><code>init_parameters</code> sets <code>local_listener</code> to the alias.
+The name is the same on all nodes, the address behind it is different.
+<code>dbca: false</code> sets the parameter after the creation of the database.
+<code>sid</code> stays <code>*</code>.</p>
+</li>
+</ol>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-yaml" data-lang="yaml"># host_vars/seha-1.yml                      # host_vars/seha-2.yml
+oracle_node_vip: seha-1-vip                 oracle_node_vip: seha-2-vip
+
+# group_vars
+oracle_tnsnames_config:
+  SEHADB_LOCAL:
+    tnstemplate: listener
+    address:
+      - host: &#34;{{ oracle_node_vip }}&#34;       # differs per node
+        port: 1521
+
+tnsnames_installed:
+  - tnsname: SEHADB_LOCAL
+    home: db19-seha-se2
+    state: present
+
+oracle_databases:
+  - home: db19-seha-se2
+    oracle_db_name: SEHADB
+    oracle_db_type: SEHA
+    storage_type: ASM
+    init_parameters:
+      - {name: local_listener, value: &#39;SEHADB_LOCAL&#39;, scope: both, state: present, dbca: false}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Result on the node <code>seha-2</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>SEHADB_LOCAL =
+  (ADDRESS_LIST =
+    (ADDRESS = (PROTOCOL = TCP)(HOST = seha-2-vip)(PORT = 1521))
+  )</pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+<code>remote_listener</code> is the SCAN listener (<code>&lt;scan&gt;:1521</code>) and is set by <code>dbca</code>.
+It is identical on all nodes, no further configuration is needed.
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_connection_of_the_modules">4. Connection of the modules</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The modules of <code>ansible-oracle</code> connect with <code>oracle_hostname</code>.
+The database is running on one node only and is moved by the Clusterware, so the node is not fixed.
+Connecting over the SCAN listener works independent of the node: the SCAN redirects to the node of the database.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-yaml" data-lang="yaml">oracle_hostname: &#34;{{ oracle_scan }}&#34;
+# ASM is a resource of the node and is not registered at the SCAN listener
+oraasm_manage_diskgroups_hostname: &#34;{{ ansible_fqdn }}&#34;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Defaults of <code>group_vars/all</code> can refer to the home of a Single Instance database (<code>tnsnames_installed</code>, <code>sqlnet_installed</code>,
+<code>oracle_wallet_config</code>). Override them for SEHA, otherwise <code>swdb</code> and <code>manage_db</code> fail with an unknown home.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_requirements_and_checks">5. Requirements and checks</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><code>oracle_db_type: SEHA</code> is meant for a home with <code>edition: SE2</code> and <code>storage_type: ASM</code> (tested). The role does not assert the edition. It stops, if the SPFILE is not in ASM.</p>
+</li>
+<li>
+<p>Container Databases need <code>max_pdbs</code> (max. 3 for <code>SE2</code>, assert of <code>orasw_meta</code>).</p>
+</li>
+<li>
+<p>The <code>local_listener</code> entry in <code>init_parameters</code> is asserted by <code>oradb_manage_db</code>.</p>
+</li>
+<li>
+<p><code>oradb_manage_db</code> stops, if the database in the Clusterware is not <code>Type: SINGLE</code> or the SPFILE is not in ASM.</p>
+</li>
+<li>
+<p>The state of PDBs is saved (<code>save_state</code> of the module <code>oracle_pdb</code>), they are open again after a relocation.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_limitations">6. Limitations</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Tested only with Grid Infrastructure 26ai and Oracle Database 19c SE2 (see above).</p>
+</li>
+<li>
+<p>Oracle Database 26ai is not tested, there is no SE2 home available yet.</p>
+</li>
+<li>
+<p>One SEHA database per scenario is tested.</p>
+</li>
+<li>
+<p>Patching of the ORACLE_HOME of a SEHA database (home on every node) is not tested.</p>
+</li>
+<li>
+<p><code>storage_type: FS</code> does not work: datafiles, SPFILE and password file must be reachable from every node.</p>
+</li>
+<li>
+<p>SEHA with Oracle Restart (<code>HA_CONFIG</code>) does not exist.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_test_environment_molecule_scenario_seha">7. Test environment: molecule scenario seha</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The molecule scenario <code>extensions/molecule/seha</code> installs Grid Infrastructure 26ai on 2 containers with Oracle Linux 9
+and creates the SEHA database <code>SEHADB</code> (Oracle Database 19c SE2) with the PDB <code>ORCLPDB1</code>.
+It is a test environment, not a template for production.
+The workarounds for containers (loop devices as ASM disks, <code>init.ohasd</code> with cgroup v2, <code>/run/nologin</code>)
+are the same as in the scenario <code>rac</code>, see <a href="/docs/guides/restart_rac/#_test_environment_molecule_scenario_rac">Test environment: molecule scenario rac</a>.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Own networks and volume: <code>seha</code> and <code>rac</code> can exist at the same time.</p>
+</li>
+<li>
+<p><code>converge.yml</code> starts only with at least 8 GB usable memory on the Docker host, override with <code>MOLECULE_SEHA_MIN_FREE_MB=&lt;MB&gt;</code>.</p>
+</li>
+<li>
+<p><code>side_effect.yml</code> relocates the database to the other node and back, tests a restart with changed parameters
+and a failover: <code>docker kill</code> of the node with the instance, the Clusterware starts the database on the other node.
+After each step the state is checked: exactly one node runs the database, the PDBs are open,
+<code>local_listener</code> points to the VIP of the running node and the service is registered at its listener.</p>
+</li>
+<li>
+<p><code>task start S=seha</code> starts the cluster after a restart of WSL/Docker.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+
+</div>
+
+
+
+    
+	
+  
+    
+    
+	
+    
+
+<div class="td-content" style="page-break-before: always">
+    
+	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">6 - Oracle Autonomous Health Framework (AHF)</h1>
     
 	
 <div class="admonitionblock important">
@@ -11651,7 +13087,7 @@ Check with <code>./ahffi status</code> and <code>crontab -l</code> (4 entries) a
 
 <div class="td-content" style="page-break-before: always">
     
-	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">5 - Setup APEX and ORDS</h1>
+	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">7 - Setup APEX and ORDS</h1>
     
 	
 <div class="admonitionblock important">

@@ -1802,6 +1802,49 @@ Whether a gold image from AutoUpgrade can be used there, is not tested.</p>
 </li>
 </ul>
 </div>
+</div>
+<div class="sect3">
+<h4 id="_gold_image_of_grid_infrastructure">8.4.4. Gold image of Grid Infrastructure</h4>
+<div class="paragraph">
+<p>AutoUpgrade downloads the gold image of Grid Infrastructure (Oracle Restart and Grid Infrastructure cluster)
+with the patch keyword <code>GI</code> in an own entry.
+<code>GI</code> can be combined with <code>MRP</code> and <code>OPATCH</code> only, all other keywords are removed by AutoUpgrade.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example: gold images of Grid Infrastructure and database for 26ai</div>
+<div class="content">
+<pre>autoupgrade_download_patches:
+  - target_version: 26
+    patch: &#34;RU:23.26.4,MRP&#34;
+    gold_image: ALL
+  - target_version: 26
+    patch: &#34;GI:23.26.4,MRP&#34;
+    gold_image: ALL</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With <code>autoupgrade_download_gold_image_rename: true</code>, the gold image of Grid Infrastructure is renamed to
+<code>autoupgrade_download_gold_image_prefix_gi</code> (default <code>gi_goldimage_</code>) + release with <code>_</code> + <code>.zip</code>,
+e.g. <code>gi_goldimage_26_04.zip</code>.
+<code>autoupgrade_download_gold_image_latest: true</code> creates the symlink <code>gi_goldimage_26_latest.zip</code>.
+Use the file for <code>oracle_install_image_gi</code>.</p>
+</div>
+<div class="paragraph">
+<p>A gold image is detected as Grid Infrastructure, when the filename starts with <code>gi_</code>
+or the description in <code>patches_info.json</code> contains <code>Grid Infrastructure</code>.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+A complete example is the <a href="/docs/guides/restart/">Oracle Restart Guide</a> (<code>example/restart</code>).
+</td>
+</tr>
+</tbody></table>
+</div>
 <div class="listingblock">
 <div class="title">Disable the download of gold images for all sections</div>
 <div class="content">

@@ -33,17 +33,17 @@ Table of contents Requirements Default Variables oradb_standby_broker_create ora
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-11-15T00:00:00+01:00">
-		<meta property="article:modified_time" content="2026-11-15T00:00:00+01:00">
+		<meta property="article:published_time" content="2026-11-21T19:57:21+01:00">
+		<meta property="article:modified_time" content="2026-11-21T19:57:21+01:00">
 
 	<meta itemprop="name" content="oradb_standby">
 	<meta itemprop="description" content="Creates standby databases for the standby configurations in db_standby_config.
 The method for the creation is selected with create_method in db_standby_config:
 rman_duplicate_active: RMAN DUPLICATE ... FOR STANDBY FROM ACTIVE DATABASE (default) external: the standby database is created outside of ansible-oracle custom: tasks file from create_tasks_file The inventory structure is described in doc/guides/standby_databases.adoc.
 Table of contents Requirements Default Variables oradb_standby_broker_create oradb_standby_flashback_delay oradb_standby_flashback_retries oradb_standby_rman_compressed oradb_standby_rman_logdir oradb_standby_rman_parallel oradb_standby_start_apply Discovered Tags Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables oradb_standby_broker_create Create the Data Guard Broker configuration with dgmgrl.cfg on the host of the primary database, when no broker configuration exists and all other members are physical standby databases.">
-	<meta itemprop="datePublished" content="2026-11-15T00:00:00+01:00">
-	<meta itemprop="dateModified" content="2026-11-15T00:00:00+01:00">
-	<meta itemprop="wordCount" content="267">
+	<meta itemprop="datePublished" content="2026-11-21T19:57:21+01:00">
+	<meta itemprop="dateModified" content="2026-11-21T19:57:21+01:00">
+	<meta itemprop="wordCount" content="297">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="oradb_standby">
 	<meta name="twitter:description" content="Creates standby databases for the standby configurations in db_standby_config.
@@ -140,8 +140,12 @@ Table of contents Requirements Default Variables oradb_standby_broker_create ora
     <a href="/docs/guides/rman-standby/dataguard/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrman-standbydataguard"><span class="">Data Guard Guide</span></a>
   </li>
     </ul>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesrestart-li">
+    <a href="/docs/guides/restart/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrestart"><span class="">Oracle Restart Guide</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesrestart_rac-li">
     <a href="/docs/guides/restart_rac/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrestart_rac"><span class="">Setup of Oracle Restart and Grid Infrastructure</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesseha-li">
+    <a href="/docs/guides/seha/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesseha"><span class="">Standard Edition High Availability (SEHA)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesahf-li">
     <a href="/docs/guides/ahf/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesahf"><span class="">Oracle Autonomous Health Framework (AHF)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesapex_ords-li">
@@ -157,6 +161,8 @@ Table of contents Requirements Default Variables oradb_standby_broker_create ora
     <a href="/docs/examples/beginner_patching/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesbeginner_patching"><span class="">Beginner with Patching</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsexamplesdataguard-li">
     <a href="/docs/examples/dataguard/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesdataguard"><span class="">Data Guard</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsexamplesrestart-li">
+    <a href="/docs/examples/restart/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesrestart"><span class="">restart</span></a>
   </li>
     </ul>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsdevelopment-li">
@@ -173,20 +179,26 @@ Table of contents Requirements Default Variables oradb_standby_broker_create ora
     <ul class="ul-2 foldable">
       <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoverview-li">
     <a href="/docs/roles/overview/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoverview"><span class="">Overview</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta-li">
+    <a href="/docs/roles/orasw_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="">orasw_meta</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
+    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
+    <a href="/docs/roles/orahost/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost"><span class="">orahost</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolespyoracledb-li">
+    <a href="/docs/roles/pyoracledb/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolespyoracledb"><span class="">pyoracledb</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child active-path" id="m-docsrolesoradb_standby-li">
+    <a href="/docs/roles/oradb_standby/" class="align-left ps-0 active td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_standby"><span class="td-sidebar-nav-active-item">oradb_standby</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraswgi_install-li">
     <a href="/docs/roles/oraswgi_install/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoraswgi_install"><span class="">oraswgi_install</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_manage_db-li">
     <a href="/docs/roles/oradb_manage_db/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_db"><span class="">oradb_manage_db</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child active-path" id="m-docsrolesoradb_standby-li">
-    <a href="/docs/roles/oradb_standby/" class="align-left ps-0 active td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_standby"><span class="td-sidebar-nav-active-item">oradb_standby</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost_meta-li">
     <a href="/docs/roles/orahost_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost_meta"><span class="">orahost_meta</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf-li">
     <a href="/docs/roles/ahf/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf"><span class="">ahf</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_manage_redo-li">
     <a href="/docs/roles/oradb_manage_redo/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_redo"><span class="">oradb_manage_redo</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta-li">
-    <a href="/docs/roles/orasw_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="">orasw_meta</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf_fleet_insights-li">
     <a href="/docs/roles/ahf_fleet_insights/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf_fleet_insights"><span class="">ahf_fleet_insights</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta_internal-li">
@@ -197,12 +209,6 @@ Table of contents Requirements Default Variables oradb_standby_broker_create ora
     <a href="/docs/roles/oradb_rman/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_rman"><span class="">oradb_rman</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolescommon-li">
     <a href="/docs/roles/common/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolescommon"><span class="">common</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolespyoracledb-li">
-    <a href="/docs/roles/pyoracledb/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolespyoracledb"><span class="">pyoracledb</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
-    <a href="/docs/roles/orahost/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost"><span class="">orahost</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
-    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesglobal_handlers-li">
     <a href="/docs/roles/global_handlers/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesglobal_handlers"><span class="">global_handlers</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraapex-li">
@@ -430,6 +436,9 @@ Redo Apply is running meanwhile.</p>
 <p>Attempts to enable Flashback Database on a physical standby database.</p>
 <p><code>ALTER DATABASE FLASHBACK ON</code> fails with ORA-38788 until the standby database has applied more redo
 than after <code>RMAN DUPLICATE</code>. The task retries after <code>oradb_standby_flashback_delay</code> seconds.</p>
+<p>Before <code>FLASHBACK ON</code> a log switch is executed on the primary database and the task waits
+(at most <code>oradb_standby_flashback_retries</code> times <code>oradb_standby_flashback_delay</code> seconds)
+until the standby database has applied this log.</p>
 <h4 id="default-value-2">Default value</h4>
 <pre><code class="language-YAML">oradb_standby_flashback_retries: 20
 </code></pre>
@@ -471,7 +480,7 @@ of the standby database.</p>
 </ul>
 
 	<div class="td-page-meta__lastmod">
-  Last modified November 15, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/bd2ce4ec2d6c582f53f45be929162d32007d20df">oradb_standby: Flashback Database of the standby after the broker configuration (bd2ce4ec)</a>
+  Last modified November 21, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/ccfe96af4492f2a10c87252b33ac984b0b58f963">oradb_standby: log switch on primary before Flashback Database ON (ccfe96af)</a>
 </div>
 
 </div>

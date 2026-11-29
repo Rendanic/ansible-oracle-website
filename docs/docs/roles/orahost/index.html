@@ -20,28 +20,28 @@
 
 <title>orahost | ansible-oracle Project</title>
 <meta name="description" content="Role to configure the hostsystem for ansible-oracle
-Table of contents Requirements Default Variables asmlib_rpm asmlib_rpm_el6 asmlib_rpm_el7 asmlib_rpm_el8 asmlib_rpm_sles asmlibsupport_rpm asmlibsupport_rpm_el6 asmlibsupport_rpm_el7 asmlibsupport_rpm_el8 configure_etc_hosts configure_hugepages configure_hugepages_by configure_interconnect configure_limits configure_limits_pam configure_oracle_sudo configure_ssh disable_firewall disable_numa_boot disable_selinux etc_hosts_entries etc_hosts_ip extra_hugepages_per_instance extrarepos_disabled extrarepos_enabled firewall_open_listener_ports firewall_service grid_users host_fs_layout install_os_packages keyfile max_size_in_gb_hugepages nr_hugepages nr_hugepages_memory nr_hugepages_percent old_ssh_config oracle_asm_packages oracle_asm_packages_sles oracle_extra_firewall_ports oracle_groups oracle_hugepages oracle_hugepages_sysctl_file oracle_ic_net oracle_packages oracle_packages_sles_multi oracle_sysctl oracle_sysctl_file oracle_users os_family_supported os_min_supported_version percent_hugepages size_in_gb_hugepages ssh_keys sudoers_template transparent_hugepage_disable transparent_hugepage_disable_by_grub Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables asmlib_rpm Install oracleasm-support from RPM-Repo on OracleLinux. Value depends on OS-Release from RHEL/OL. Uses variables asmlib_rpm_el6, asmlib_rpm_el7 or asmlib_rpm_el8">
+Table of contents Requirements Default Variables asmlib_rpm asmlib_rpm_el6 asmlib_rpm_el7 asmlib_rpm_el8 asmlib_rpm_sles asmlibsupport_rpm asmlibsupport_rpm_el6 asmlibsupport_rpm_el7 asmlibsupport_rpm_el8 configure_etc_hosts configure_hugepages configure_hugepages_by configure_interconnect configure_limits configure_limits_pam configure_oracle_sudo configure_ssh disable_firewall disable_numa_boot disable_selinux etc_hosts_entries etc_hosts_ip extra_hugepages_per_instance extrarepos_disabled extrarepos_enabled firewall_open_listener_ports firewall_service grid_users host_fs_layout install_os_packages keyfile max_size_in_gb_hugepages nr_hugepages nr_hugepages_memory nr_hugepages_percent old_ssh_config oracle_asm_packages oracle_asm_packages_sles oracle_extra_firewall_ports oracle_groups oracle_hugepages oracle_hugepages_sysctl_file oracle_ic_net oracle_packages oracle_packages_el8 oracle_packages_el9 oracle_packages_sles_multi oracle_sysctl oracle_sysctl_file oracle_users os_family_supported os_min_supported_version percent_hugepages size_in_gb_hugepages ssh_keys sudoers_template transparent_hugepage_disable transparent_hugepage_disable_by_grub Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables asmlib_rpm Install oracleasm-support from RPM-Repo on OracleLinux. Value depends on OS-Release from RHEL/OL. Uses variables asmlib_rpm_el6, asmlib_rpm_el7 or asmlib_rpm_el8">
 <meta property="og:url" content="https://www.ansible-oracle.eu/docs/roles/orahost/">
 	<meta property="og:site_name" content="ansible-oracle Project">
 	<meta property="og:title" content="orahost">
 	<meta property="og:description" content="Role to configure the hostsystem for ansible-oracle
-Table of contents Requirements Default Variables asmlib_rpm asmlib_rpm_el6 asmlib_rpm_el7 asmlib_rpm_el8 asmlib_rpm_sles asmlibsupport_rpm asmlibsupport_rpm_el6 asmlibsupport_rpm_el7 asmlibsupport_rpm_el8 configure_etc_hosts configure_hugepages configure_hugepages_by configure_interconnect configure_limits configure_limits_pam configure_oracle_sudo configure_ssh disable_firewall disable_numa_boot disable_selinux etc_hosts_entries etc_hosts_ip extra_hugepages_per_instance extrarepos_disabled extrarepos_enabled firewall_open_listener_ports firewall_service grid_users host_fs_layout install_os_packages keyfile max_size_in_gb_hugepages nr_hugepages nr_hugepages_memory nr_hugepages_percent old_ssh_config oracle_asm_packages oracle_asm_packages_sles oracle_extra_firewall_ports oracle_groups oracle_hugepages oracle_hugepages_sysctl_file oracle_ic_net oracle_packages oracle_packages_sles_multi oracle_sysctl oracle_sysctl_file oracle_users os_family_supported os_min_supported_version percent_hugepages size_in_gb_hugepages ssh_keys sudoers_template transparent_hugepage_disable transparent_hugepage_disable_by_grub Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables asmlib_rpm Install oracleasm-support from RPM-Repo on OracleLinux. Value depends on OS-Release from RHEL/OL. Uses variables asmlib_rpm_el6, asmlib_rpm_el7 or asmlib_rpm_el8">
+Table of contents Requirements Default Variables asmlib_rpm asmlib_rpm_el6 asmlib_rpm_el7 asmlib_rpm_el8 asmlib_rpm_sles asmlibsupport_rpm asmlibsupport_rpm_el6 asmlibsupport_rpm_el7 asmlibsupport_rpm_el8 configure_etc_hosts configure_hugepages configure_hugepages_by configure_interconnect configure_limits configure_limits_pam configure_oracle_sudo configure_ssh disable_firewall disable_numa_boot disable_selinux etc_hosts_entries etc_hosts_ip extra_hugepages_per_instance extrarepos_disabled extrarepos_enabled firewall_open_listener_ports firewall_service grid_users host_fs_layout install_os_packages keyfile max_size_in_gb_hugepages nr_hugepages nr_hugepages_memory nr_hugepages_percent old_ssh_config oracle_asm_packages oracle_asm_packages_sles oracle_extra_firewall_ports oracle_groups oracle_hugepages oracle_hugepages_sysctl_file oracle_ic_net oracle_packages oracle_packages_el8 oracle_packages_el9 oracle_packages_sles_multi oracle_sysctl oracle_sysctl_file oracle_users os_family_supported os_min_supported_version percent_hugepages size_in_gb_hugepages ssh_keys sudoers_template transparent_hugepage_disable transparent_hugepage_disable_by_grub Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables asmlib_rpm Install oracleasm-support from RPM-Repo on OracleLinux. Value depends on OS-Release from RHEL/OL. Uses variables asmlib_rpm_el6, asmlib_rpm_el7 or asmlib_rpm_el8">
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-11-01T16:42:39+01:00">
-		<meta property="article:modified_time" content="2026-11-01T16:42:39+01:00">
+		<meta property="article:published_time" content="2026-11-28T11:28:35+01:00">
+		<meta property="article:modified_time" content="2026-11-28T11:28:35+01:00">
 
 	<meta itemprop="name" content="orahost">
 	<meta itemprop="description" content="Role to configure the hostsystem for ansible-oracle
-Table of contents Requirements Default Variables asmlib_rpm asmlib_rpm_el6 asmlib_rpm_el7 asmlib_rpm_el8 asmlib_rpm_sles asmlibsupport_rpm asmlibsupport_rpm_el6 asmlibsupport_rpm_el7 asmlibsupport_rpm_el8 configure_etc_hosts configure_hugepages configure_hugepages_by configure_interconnect configure_limits configure_limits_pam configure_oracle_sudo configure_ssh disable_firewall disable_numa_boot disable_selinux etc_hosts_entries etc_hosts_ip extra_hugepages_per_instance extrarepos_disabled extrarepos_enabled firewall_open_listener_ports firewall_service grid_users host_fs_layout install_os_packages keyfile max_size_in_gb_hugepages nr_hugepages nr_hugepages_memory nr_hugepages_percent old_ssh_config oracle_asm_packages oracle_asm_packages_sles oracle_extra_firewall_ports oracle_groups oracle_hugepages oracle_hugepages_sysctl_file oracle_ic_net oracle_packages oracle_packages_sles_multi oracle_sysctl oracle_sysctl_file oracle_users os_family_supported os_min_supported_version percent_hugepages size_in_gb_hugepages ssh_keys sudoers_template transparent_hugepage_disable transparent_hugepage_disable_by_grub Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables asmlib_rpm Install oracleasm-support from RPM-Repo on OracleLinux. Value depends on OS-Release from RHEL/OL. Uses variables asmlib_rpm_el6, asmlib_rpm_el7 or asmlib_rpm_el8">
-	<meta itemprop="datePublished" content="2026-11-01T16:42:39+01:00">
-	<meta itemprop="dateModified" content="2026-11-01T16:42:39+01:00">
-	<meta itemprop="wordCount" content="1624">
+Table of contents Requirements Default Variables asmlib_rpm asmlib_rpm_el6 asmlib_rpm_el7 asmlib_rpm_el8 asmlib_rpm_sles asmlibsupport_rpm asmlibsupport_rpm_el6 asmlibsupport_rpm_el7 asmlibsupport_rpm_el8 configure_etc_hosts configure_hugepages configure_hugepages_by configure_interconnect configure_limits configure_limits_pam configure_oracle_sudo configure_ssh disable_firewall disable_numa_boot disable_selinux etc_hosts_entries etc_hosts_ip extra_hugepages_per_instance extrarepos_disabled extrarepos_enabled firewall_open_listener_ports firewall_service grid_users host_fs_layout install_os_packages keyfile max_size_in_gb_hugepages nr_hugepages nr_hugepages_memory nr_hugepages_percent old_ssh_config oracle_asm_packages oracle_asm_packages_sles oracle_extra_firewall_ports oracle_groups oracle_hugepages oracle_hugepages_sysctl_file oracle_ic_net oracle_packages oracle_packages_el8 oracle_packages_el9 oracle_packages_sles_multi oracle_sysctl oracle_sysctl_file oracle_users os_family_supported os_min_supported_version percent_hugepages size_in_gb_hugepages ssh_keys sudoers_template transparent_hugepage_disable transparent_hugepage_disable_by_grub Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables asmlib_rpm Install oracleasm-support from RPM-Repo on OracleLinux. Value depends on OS-Release from RHEL/OL. Uses variables asmlib_rpm_el6, asmlib_rpm_el7 or asmlib_rpm_el8">
+	<meta itemprop="datePublished" content="2026-11-28T11:28:35+01:00">
+	<meta itemprop="dateModified" content="2026-11-28T11:28:35+01:00">
+	<meta itemprop="wordCount" content="1923">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="orahost">
 	<meta name="twitter:description" content="Role to configure the hostsystem for ansible-oracle
-Table of contents Requirements Default Variables asmlib_rpm asmlib_rpm_el6 asmlib_rpm_el7 asmlib_rpm_el8 asmlib_rpm_sles asmlibsupport_rpm asmlibsupport_rpm_el6 asmlibsupport_rpm_el7 asmlibsupport_rpm_el8 configure_etc_hosts configure_hugepages configure_hugepages_by configure_interconnect configure_limits configure_limits_pam configure_oracle_sudo configure_ssh disable_firewall disable_numa_boot disable_selinux etc_hosts_entries etc_hosts_ip extra_hugepages_per_instance extrarepos_disabled extrarepos_enabled firewall_open_listener_ports firewall_service grid_users host_fs_layout install_os_packages keyfile max_size_in_gb_hugepages nr_hugepages nr_hugepages_memory nr_hugepages_percent old_ssh_config oracle_asm_packages oracle_asm_packages_sles oracle_extra_firewall_ports oracle_groups oracle_hugepages oracle_hugepages_sysctl_file oracle_ic_net oracle_packages oracle_packages_sles_multi oracle_sysctl oracle_sysctl_file oracle_users os_family_supported os_min_supported_version percent_hugepages size_in_gb_hugepages ssh_keys sudoers_template transparent_hugepage_disable transparent_hugepage_disable_by_grub Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables asmlib_rpm Install oracleasm-support from RPM-Repo on OracleLinux. Value depends on OS-Release from RHEL/OL. Uses variables asmlib_rpm_el6, asmlib_rpm_el7 or asmlib_rpm_el8">
+Table of contents Requirements Default Variables asmlib_rpm asmlib_rpm_el6 asmlib_rpm_el7 asmlib_rpm_el8 asmlib_rpm_sles asmlibsupport_rpm asmlibsupport_rpm_el6 asmlibsupport_rpm_el7 asmlibsupport_rpm_el8 configure_etc_hosts configure_hugepages configure_hugepages_by configure_interconnect configure_limits configure_limits_pam configure_oracle_sudo configure_ssh disable_firewall disable_numa_boot disable_selinux etc_hosts_entries etc_hosts_ip extra_hugepages_per_instance extrarepos_disabled extrarepos_enabled firewall_open_listener_ports firewall_service grid_users host_fs_layout install_os_packages keyfile max_size_in_gb_hugepages nr_hugepages nr_hugepages_memory nr_hugepages_percent old_ssh_config oracle_asm_packages oracle_asm_packages_sles oracle_extra_firewall_ports oracle_groups oracle_hugepages oracle_hugepages_sysctl_file oracle_ic_net oracle_packages oracle_packages_el8 oracle_packages_el9 oracle_packages_sles_multi oracle_sysctl oracle_sysctl_file oracle_users os_family_supported os_min_supported_version percent_hugepages size_in_gb_hugepages ssh_keys sudoers_template transparent_hugepage_disable transparent_hugepage_disable_by_grub Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables asmlib_rpm Install oracleasm-support from RPM-Repo on OracleLinux. Value depends on OS-Release from RHEL/OL. Uses variables asmlib_rpm_el6, asmlib_rpm_el7 or asmlib_rpm_el8">
 <link href="/scss/main.css" rel="stylesheet">
 <script
   src="https://code.jquery.com/jquery-3.7.1.min.js"
@@ -132,8 +132,12 @@ Table of contents Requirements Default Variables asmlib_rpm asmlib_rpm_el6 asmli
     <a href="/docs/guides/rman-standby/dataguard/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrman-standbydataguard"><span class="">Data Guard Guide</span></a>
   </li>
     </ul>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesrestart-li">
+    <a href="/docs/guides/restart/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrestart"><span class="">Oracle Restart Guide</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesrestart_rac-li">
     <a href="/docs/guides/restart_rac/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrestart_rac"><span class="">Setup of Oracle Restart and Grid Infrastructure</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesseha-li">
+    <a href="/docs/guides/seha/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesseha"><span class="">Standard Edition High Availability (SEHA)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesahf-li">
     <a href="/docs/guides/ahf/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesahf"><span class="">Oracle Autonomous Health Framework (AHF)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesapex_ords-li">
@@ -149,6 +153,8 @@ Table of contents Requirements Default Variables asmlib_rpm asmlib_rpm_el6 asmli
     <a href="/docs/examples/beginner_patching/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesbeginner_patching"><span class="">Beginner with Patching</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsexamplesdataguard-li">
     <a href="/docs/examples/dataguard/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesdataguard"><span class="">Data Guard</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsexamplesrestart-li">
+    <a href="/docs/examples/restart/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesrestart"><span class="">restart</span></a>
   </li>
     </ul>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsdevelopment-li">
@@ -165,20 +171,26 @@ Table of contents Requirements Default Variables asmlib_rpm asmlib_rpm_el6 asmli
     <ul class="ul-2 foldable">
       <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoverview-li">
     <a href="/docs/roles/overview/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoverview"><span class="">Overview</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta-li">
+    <a href="/docs/roles/orasw_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="">orasw_meta</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
+    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child active-path" id="m-docsrolesorahost-li">
+    <a href="/docs/roles/orahost/" class="align-left ps-0 active td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost"><span class="td-sidebar-nav-active-item">orahost</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolespyoracledb-li">
+    <a href="/docs/roles/pyoracledb/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolespyoracledb"><span class="">pyoracledb</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_standby-li">
+    <a href="/docs/roles/oradb_standby/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_standby"><span class="">oradb_standby</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraswgi_install-li">
     <a href="/docs/roles/oraswgi_install/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoraswgi_install"><span class="">oraswgi_install</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_manage_db-li">
     <a href="/docs/roles/oradb_manage_db/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_db"><span class="">oradb_manage_db</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_standby-li">
-    <a href="/docs/roles/oradb_standby/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_standby"><span class="">oradb_standby</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost_meta-li">
     <a href="/docs/roles/orahost_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost_meta"><span class="">orahost_meta</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf-li">
     <a href="/docs/roles/ahf/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf"><span class="">ahf</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_manage_redo-li">
     <a href="/docs/roles/oradb_manage_redo/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_redo"><span class="">oradb_manage_redo</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta-li">
-    <a href="/docs/roles/orasw_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="">orasw_meta</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf_fleet_insights-li">
     <a href="/docs/roles/ahf_fleet_insights/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf_fleet_insights"><span class="">ahf_fleet_insights</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta_internal-li">
@@ -189,12 +201,6 @@ Table of contents Requirements Default Variables asmlib_rpm asmlib_rpm_el6 asmli
     <a href="/docs/roles/oradb_rman/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_rman"><span class="">oradb_rman</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolescommon-li">
     <a href="/docs/roles/common/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolescommon"><span class="">common</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolespyoracledb-li">
-    <a href="/docs/roles/pyoracledb/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolespyoracledb"><span class="">pyoracledb</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child active-path" id="m-docsrolesorahost-li">
-    <a href="/docs/roles/orahost/" class="align-left ps-0 active td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost"><span class="td-sidebar-nav-active-item">orahost</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
-    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesglobal_handlers-li">
     <a href="/docs/roles/global_handlers/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesglobal_handlers"><span class="">global_handlers</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraapex-li">
@@ -531,65 +537,75 @@ Table of contents Requirements Default Variables asmlib_rpm asmlib_rpm_el6 asmli
             <li><a href="#default-value-43">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#oracle_packages_sles_multi">oracle_packages_sles_multi</a>
+        <li><a href="#oracle_packages_el8">oracle_packages_el8</a>
           <ul>
             <li><a href="#default-value-44">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#oracle_sysctl">oracle_sysctl</a>
+        <li><a href="#oracle_packages_el9">oracle_packages_el9</a>
           <ul>
             <li><a href="#default-value-45">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#oracle_sysctl_file">oracle_sysctl_file</a>
+        <li><a href="#oracle_packages_sles_multi">oracle_packages_sles_multi</a>
           <ul>
             <li><a href="#default-value-46">Default value</a></li>
+          </ul>
+        </li>
+        <li><a href="#oracle_sysctl">oracle_sysctl</a>
+          <ul>
+            <li><a href="#default-value-47">Default value</a></li>
+          </ul>
+        </li>
+        <li><a href="#oracle_sysctl_file">oracle_sysctl_file</a>
+          <ul>
+            <li><a href="#default-value-48">Default value</a></li>
             <li><a href="#example-usage-5">Example usage</a></li>
           </ul>
         </li>
         <li><a href="#oracle_users">oracle_users</a>
           <ul>
-            <li><a href="#default-value-47">Default value</a></li>
+            <li><a href="#default-value-49">Default value</a></li>
           </ul>
         </li>
         <li><a href="#os_family_supported">os_family_supported</a>
           <ul>
-            <li><a href="#default-value-48">Default value</a></li>
+            <li><a href="#default-value-50">Default value</a></li>
           </ul>
         </li>
         <li><a href="#os_min_supported_version">os_min_supported_version</a>
           <ul>
-            <li><a href="#default-value-49">Default value</a></li>
+            <li><a href="#default-value-51">Default value</a></li>
           </ul>
         </li>
         <li><a href="#percent_hugepages">percent_hugepages</a>
           <ul>
-            <li><a href="#default-value-50">Default value</a></li>
+            <li><a href="#default-value-52">Default value</a></li>
           </ul>
         </li>
         <li><a href="#size_in_gb_hugepages">size_in_gb_hugepages</a>
           <ul>
-            <li><a href="#default-value-51">Default value</a></li>
+            <li><a href="#default-value-53">Default value</a></li>
           </ul>
         </li>
         <li><a href="#ssh_keys">ssh_keys</a>
           <ul>
-            <li><a href="#default-value-52">Default value</a></li>
+            <li><a href="#default-value-54">Default value</a></li>
           </ul>
         </li>
         <li><a href="#sudoers_template">sudoers_template</a>
           <ul>
-            <li><a href="#default-value-53">Default value</a></li>
+            <li><a href="#default-value-55">Default value</a></li>
           </ul>
         </li>
         <li><a href="#transparent_hugepage_disable">transparent_hugepage_disable</a>
           <ul>
-            <li><a href="#default-value-54">Default value</a></li>
+            <li><a href="#default-value-56">Default value</a></li>
           </ul>
         </li>
         <li><a href="#transparent_hugepage_disable_by_grub">transparent_hugepage_disable_by_grub</a>
           <ul>
-            <li><a href="#default-value-55">Default value</a></li>
+            <li><a href="#default-value-57">Default value</a></li>
           </ul>
         </li>
       </ul>
@@ -674,6 +690,8 @@ Table of contents Requirements Default Variables asmlib_rpm asmlib_rpm_el6 asmli
 <li><a href="#oracle_hugepages_sysctl_file">oracle_hugepages_sysctl_file</a></li>
 <li><a href="#oracle_ic_net">oracle_ic_net</a></li>
 <li><a href="#oracle_packages">oracle_packages</a></li>
+<li><a href="#oracle_packages_el8">oracle_packages_el8</a></li>
+<li><a href="#oracle_packages_el9">oracle_packages_el9</a></li>
 <li><a href="#oracle_packages_sles_multi">oracle_packages_sles_multi</a></li>
 <li><a href="#oracle_sysctl">oracle_sysctl</a></li>
 <li><a href="#oracle_sysctl_file">oracle_sysctl_file</a></li>
@@ -981,7 +999,8 @@ cluster-interconnect ip (e.g 3.3.3.51)</p>
 <pre><code class="language-YAML">oracle_ic_net: 3.3.3.{{ ansible_all_ipv4_addresses[0].split(&quot;.&quot;)[-1] }}
 </code></pre>
 <h3 id="oracle_packages">oracle_packages</h3>
-<p>List of additinal RPMs for RHEL/OL.</p>
+<p>List of additinal RPMs for RHEL/OL 6 and 7.</p>
+<p>RHEL/OL 8 and 9 use <code>oracle_packages_el8</code> and <code>oracle_packages_el9</code>.</p>
 <p><code>install_os_packages: true</code> is needed to install the RPMs.</p>
 <h4 id="default-value-43">Default value</h4>
 <pre><code class="language-YAML">oracle_packages:
@@ -1042,11 +1061,88 @@ cluster-interconnect ip (e.g 3.3.3.51)</p>
   - fontconfig
   - glibc-langpack-en
 </code></pre>
+<h3 id="oracle_packages_el8">oracle_packages_el8</h3>
+<p>Required RPMs for Oracle Grid Infrastructure and Oracle AI Database on RHEL/OL 8.</p>
+<p>Official list of Oracle: Grid Infrastructure Installation and Upgrade Guide 26ai for Linux,
+<em>Supported Oracle Linux 8 Distributions for x86-64</em>.
+The same packages are installed by the Oracle Preinstallation RPM.</p>
+<p>Optional packages from the same guide (<code>extra_packages</code>): <code>ipmiutil</code> (IPMI), <code>net-tools</code> (Oracle RAC and Oracle Clusterware),
+<code>nfs-utils</code> (Oracle ACFS), <code>libnsl2</code>, <code>libnsl2-devel</code> (Oracle Database Client only).</p>
+<p><code>install_os_packages: true</code> is needed to install the RPMs.</p>
+<h4 id="default-value-44">Default value</h4>
+<pre><code class="language-YAML">oracle_packages_el8:
+  - bc
+  - binutils
+  - compat-openssl10
+  - elfutils-libelf
+  - fontconfig
+  - glibc
+  - glibc-devel
+  - ksh
+  - libaio
+  - libXrender
+  - libX11
+  - libXau
+  - libXi
+  - libXtst
+  - libgcc
+  - libstdc++
+  - libxcb
+  - libibverbs
+  - libasan
+  - liblsan
+  - librdmacm
+  - make
+  - policycoreutils
+  - policycoreutils-python-utils
+  - smartmontools
+  - sysstat
+  - xz-devel
+</code></pre>
+<h3 id="oracle_packages_el9">oracle_packages_el9</h3>
+<p>Required RPMs for Oracle Grid Infrastructure and Oracle AI Database on RHEL/OL 9.</p>
+<p>Official list of Oracle: Grid Infrastructure Installation and Upgrade Guide 26ai for Linux,
+<em>Supported Oracle Linux 9 Distributions for x86-64</em>.
+The same packages are installed by the Oracle Preinstallation RPM.
+The guide requires <code>make-4.4.1-3</code>, the package is installed in the version of the distribution.</p>
+<p>Optional packages from the same guide (<code>extra_packages</code>): <code>ipmiutil</code> (IPMI), <code>net-tools</code> (Oracle RAC and Oracle Clusterware),
+<code>nfs-utils</code> (Oracle ACFS), <code>libnsl</code>, <code>libnsl2</code>, <code>libnsl2-devel</code> (Oracle Database Client only).</p>
+<p><code>install_os_packages: true</code> is needed to install the RPMs.</p>
+<h4 id="default-value-45">Default value</h4>
+<pre><code class="language-YAML">oracle_packages_el9:
+  - bc
+  - binutils
+  - compat-openssl11
+  - elfutils-libelf
+  - fontconfig
+  - glibc
+  - glibc-devel
+  - glibc-headers
+  - ksh
+  - libaio
+  - libgcc
+  - libibverbs
+  - libstdc++
+  - libvirt-libs
+  - libX11
+  - libXau
+  - libXi
+  - libXrender
+  - libXtst
+  - libxcb
+  - libxcrypt-compat
+  - make
+  - policycoreutils
+  - policycoreutils-python-utils
+  - smartmontools
+  - sysstat
+  - xz-devel
+</code></pre>
 <h3 id="oracle_packages_sles_multi">oracle_packages_sles_multi</h3>
 <p>List of additinal RPMs for different SLES version.</p>
 <p>List is based on: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/ladbi/database-installation-guide-linux.pdf">https://docs.oracle.com/en/database/oracle/oracle-database/19/ladbi/database-installation-guide-linux.pdf</a></p>
 <p><code>install_os_packages: true</code> is needed to install the RPMs.</p>
-<h4 id="default-value-44">Default value</h4>
+<h4 id="default-value-46">Default value</h4>
 <pre><code class="language-YAML">oracle_packages_sles_multi:
   - name: SLES common packages
     condition: true
@@ -1111,7 +1207,7 @@ cluster-interconnect ip (e.g 3.3.3.51)</p>
 <p>Configure parameter in sysctl.</p>
 <p><em>Important</em></p>
 <p>Do not add configurations for Hugepages here!</p>
-<h4 id="default-value-45">Default value</h4>
+<h4 id="default-value-47">Default value</h4>
 <pre><code class="language-YAML">oracle_sysctl:
   - {name: kernel.shmall, value: 4294967296}
   - {name: kernel.shmmax, value: 68719476736}
@@ -1125,12 +1221,13 @@ cluster-interconnect ip (e.g 3.3.3.51)</p>
   - {name: net.core.wmem_default, value: 262144}
   - {name: net.core.wmem_max, value: 1048576}
   - {name: kernel.panic_on_oops, value: 1}
+  - {name: kernel.panic, value: 10}
   - {name: vm.min_free_kbytes, value: 524288}
 </code></pre>
 <h3 id="oracle_sysctl_file">oracle_sysctl_file</h3>
 <p>Allows to specify the file in which sysctl settings will be stored. When unspecified it will
 be put to <code>/etc/sysctl.conf</code> by the module defaults (omit)</p>
-<h4 id="default-value-46">Default value</h4>
+<h4 id="default-value-48">Default value</h4>
 <pre><code class="language-YAML">oracle_sysctl_file: _unset_
 </code></pre>
 <h4 id="example-usage-5">Example usage</h4>
@@ -1138,7 +1235,7 @@ be put to <code>/etc/sysctl.conf</code> by the module defaults (omit)</p>
 </code></pre>
 <h3 id="oracle_users">oracle_users</h3>
 <p>oracle OS-User</p>
-<h4 id="default-value-47">Default value</h4>
+<h4 id="default-value-49">Default value</h4>
 <pre><code class="language-YAML">oracle_users:
   - username: oracle
     uid: 54321
@@ -1147,26 +1244,26 @@ be put to <code>/etc/sysctl.conf</code> by the module defaults (omit)</p>
 </code></pre>
 <h3 id="os_family_supported">os_family_supported</h3>
 <p>Support is limited to RHE/OL and SuSE</p>
-<h4 id="default-value-48">Default value</h4>
+<h4 id="default-value-50">Default value</h4>
 <pre><code class="language-YAML">os_family_supported: &quot;{% if ansible_os_family == 'Suse' %}Suse{% else %}RedHat{% endif %}&quot;
 </code></pre>
 <h3 id="os_min_supported_version">os_min_supported_version</h3>
 <p>Minimum supported versions for SLES is 12.1 and RHEL/OL &gt;= 6.4</p>
-<h4 id="default-value-49">Default value</h4>
+<h4 id="default-value-51">Default value</h4>
 <pre><code class="language-YAML">os_min_supported_version: &quot;{% if ansible_os_family == 'Suse' %}12.1{% else %}6.4{% endif %}&quot;
 </code></pre>
 <h3 id="percent_hugepages">percent_hugepages</h3>
 <p>Define percentage from RAM for Hugepages. Only valud when configure_hugepages_by: percentage</p>
-<h4 id="default-value-50">Default value</h4>
+<h4 id="default-value-52">Default value</h4>
 <pre><code class="language-YAML">percent_hugepages: 50
 </code></pre>
 <h3 id="size_in_gb_hugepages">size_in_gb_hugepages</h3>
 <p>Size in GB for Hugepages. Only valud when configure_hugepages_by: memory</p>
-<h4 id="default-value-51">Default value</h4>
+<h4 id="default-value-53">Default value</h4>
 <pre><code class="language-YAML">size_in_gb_hugepages: 1
 </code></pre>
 <h3 id="ssh_keys">ssh_keys</h3>
-<h4 id="default-value-52">Default value</h4>
+<h4 id="default-value-54">Default value</h4>
 <pre><code class="language-YAML">ssh_keys:
   - /tmp/id_rsa
   - /tmp/id_rsa.pub
@@ -1174,14 +1271,14 @@ be put to <code>/etc/sysctl.conf</code> by the module defaults (omit)</p>
 </code></pre>
 <h3 id="sudoers_template">sudoers_template</h3>
 <p>Used ansible template for sudoers configuration.</p>
-<h4 id="default-value-53">Default value</h4>
+<h4 id="default-value-55">Default value</h4>
 <pre><code class="language-YAML">sudoers_template: sudoers.j2
 </code></pre>
 <h3 id="transparent_hugepage_disable">transparent_hugepage_disable</h3>
 <p>Disable Transparent Hugepages during boot.</p>
 <p><em>Important</em></p>
 <p>It is strongly recommended to disable Transparent Hugepages. Do not change this variable.</p>
-<h4 id="default-value-54">Default value</h4>
+<h4 id="default-value-56">Default value</h4>
 <pre><code class="language-YAML">transparent_hugepage_disable:
   - {disable: echo never &gt;, path: /sys/kernel/mm/transparent_hugepage/enabled, rclocal: /etc/rc.d/rc.local}
   - {disable: echo never &gt;, path: /sys/kernel/mm/transparent_hugepage/defrag, rclocal: /etc/rc.d/rc.local}
@@ -1190,7 +1287,7 @@ be put to <code>/etc/sysctl.conf</code> by the module defaults (omit)</p>
 <p>Alternatively to dynamically disabling transparent hugepages using rc.local,
 disable transparent hugepages using kernel command line.</p>
 <p><em>Note</em>: Setting transparent_hugepage_disable_by_grub true obsoletes transparent_hugepage_disable</p>
-<h4 id="default-value-55">Default value</h4>
+<h4 id="default-value-57">Default value</h4>
 <pre><code class="language-YAML">transparent_hugepage_disable_by_grub: false
 </code></pre>
 <h2 id="discovered-tags">Discovered Tags</h2>
@@ -1233,7 +1330,7 @@ disable transparent hugepages using kernel command line.</p>
 <p>[Mikael Sandström]</p>
 
 	<div class="td-page-meta__lastmod">
-  Last modified November 1, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/38a20dad6d65a5249839ad2a6bbf2c2252fb9cfb">orahost: enable firewalld by default on RHEL/OL, more fixes (38a20dad)</a>
+  Last modified November 28, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/7f8114a756d288a17ebe0b8331cd6dafd9b3e2d7">orahost: official package lists for RHEL/OL 8 and 9, kernel.panic (7f8114a7)</a>
 </div>
 
 </div>

@@ -37,8 +37,8 @@ Table of contents Requirements Default Variables _www_download_bin apply_patches
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-11-13T21:42:43+01:00">
-		<meta property="article:modified_time" content="2026-11-13T21:42:43+01:00">
+		<meta property="article:published_time" content="2026-11-29T15:51:00+01:00">
+		<meta property="article:modified_time" content="2026-11-29T15:51:00+01:00">
 
 	<meta itemprop="name" content="orasw_meta">
 	<meta itemprop="description" content="Important
@@ -47,9 +47,9 @@ Meta role used by other roles to share variable defaults.
 This role has a dependency to orahost_meta.
 There are a lot of variables who are used by orasw_meta
 Table of contents Requirements Default Variables _www_download_bin apply_patches_db assert_db_homes_config autostartup_service autostartup_service_adopt_interval autostartup_service_dependency autostartup_service_mode autostartup_service_restart autostartup_service_restart_sec autostartup_service_shutdown_mode autostartup_service_start_timeout autostartup_service_stop_timeout db_homes_config db_homes_installed db_standby_config dbenvdir dbpasswords default_dbpass deploy_ocenv disable_ee_options get_url_ssl_client_cert get_url_ssl_client_key grid_base hostgroup http_proxy https_proxy install_from_nfs is_sw_source_local listener_port nfs_server_sw nfs_server_sw_path no_proxy ocenv_bashrc_init ocenv_bashrc_init_section opatch_conflict_check oracle_all_editions_options_state oracle_asm_disk_string oracle_base oracle_databases oracle_dbf_dir_fs oracle_ee_options_112 oracle_ee_options_121 oracle_ee_options_122 oracle_ee_options_183 oracle_ee_options_193 oracle_ee_options_213 oracle_ee_options_261 oracle_home_gi_cl oracle_home_gi_so oracle_hostname oracle_install_option_gi oracle_install_version_gi oracle_opatch_patch oracle_pdbs oracle_profile_template oracle_reco_dir_fs oracle_stage_remote oracle_sw_patches oracle_sw_source_local oracle_sw_source_www orasw_meta_assert_db_standby_config orasw_meta_assert_oracle_databases orasw_meta_cluster_hostgroup orasw_meta_forced_lang proxy_env set_oracle_all_editions_options_state shell_aliases shell_ps1 ulimit_systemd_mapping use_proxy Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables _www_download_bin The variable will be removed soon. The download will be changed to get_url to simplify the code.">
-	<meta itemprop="datePublished" content="2026-11-13T21:42:43+01:00">
-	<meta itemprop="dateModified" content="2026-11-13T21:42:43+01:00">
-	<meta itemprop="wordCount" content="3875">
+	<meta itemprop="datePublished" content="2026-11-29T15:51:00+01:00">
+	<meta itemprop="dateModified" content="2026-11-29T15:51:00+01:00">
+	<meta itemprop="wordCount" content="4212">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="orasw_meta">
 	<meta name="twitter:description" content="Important
@@ -148,8 +148,12 @@ Table of contents Requirements Default Variables _www_download_bin apply_patches
     <a href="/docs/guides/rman-standby/dataguard/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrman-standbydataguard"><span class="">Data Guard Guide</span></a>
   </li>
     </ul>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesrestart-li">
+    <a href="/docs/guides/restart/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrestart"><span class="">Oracle Restart Guide</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesrestart_rac-li">
     <a href="/docs/guides/restart_rac/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrestart_rac"><span class="">Setup of Oracle Restart and Grid Infrastructure</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesseha-li">
+    <a href="/docs/guides/seha/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesseha"><span class="">Standard Edition High Availability (SEHA)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesahf-li">
     <a href="/docs/guides/ahf/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesahf"><span class="">Oracle Autonomous Health Framework (AHF)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesapex_ords-li">
@@ -165,6 +169,8 @@ Table of contents Requirements Default Variables _www_download_bin apply_patches
     <a href="/docs/examples/beginner_patching/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesbeginner_patching"><span class="">Beginner with Patching</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsexamplesdataguard-li">
     <a href="/docs/examples/dataguard/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesdataguard"><span class="">Data Guard</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsexamplesrestart-li">
+    <a href="/docs/examples/restart/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesrestart"><span class="">restart</span></a>
   </li>
     </ul>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsdevelopment-li">
@@ -181,20 +187,26 @@ Table of contents Requirements Default Variables _www_download_bin apply_patches
     <ul class="ul-2 foldable">
       <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoverview-li">
     <a href="/docs/roles/overview/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoverview"><span class="">Overview</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child active-path" id="m-docsrolesorasw_meta-li">
+    <a href="/docs/roles/orasw_meta/" class="align-left ps-0 active td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="td-sidebar-nav-active-item">orasw_meta</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
+    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
+    <a href="/docs/roles/orahost/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost"><span class="">orahost</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolespyoracledb-li">
+    <a href="/docs/roles/pyoracledb/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolespyoracledb"><span class="">pyoracledb</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_standby-li">
+    <a href="/docs/roles/oradb_standby/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_standby"><span class="">oradb_standby</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraswgi_install-li">
     <a href="/docs/roles/oraswgi_install/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoraswgi_install"><span class="">oraswgi_install</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_manage_db-li">
     <a href="/docs/roles/oradb_manage_db/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_db"><span class="">oradb_manage_db</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_standby-li">
-    <a href="/docs/roles/oradb_standby/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_standby"><span class="">oradb_standby</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost_meta-li">
     <a href="/docs/roles/orahost_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost_meta"><span class="">orahost_meta</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf-li">
     <a href="/docs/roles/ahf/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf"><span class="">ahf</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_manage_redo-li">
     <a href="/docs/roles/oradb_manage_redo/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_redo"><span class="">oradb_manage_redo</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child active-path" id="m-docsrolesorasw_meta-li">
-    <a href="/docs/roles/orasw_meta/" class="align-left ps-0 active td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="td-sidebar-nav-active-item">orasw_meta</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf_fleet_insights-li">
     <a href="/docs/roles/ahf_fleet_insights/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf_fleet_insights"><span class="">ahf_fleet_insights</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta_internal-li">
@@ -205,12 +217,6 @@ Table of contents Requirements Default Variables _www_download_bin apply_patches
     <a href="/docs/roles/oradb_rman/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_rman"><span class="">oradb_rman</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolescommon-li">
     <a href="/docs/roles/common/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolescommon"><span class="">common</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolespyoracledb-li">
-    <a href="/docs/roles/pyoracledb/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolespyoracledb"><span class="">pyoracledb</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
-    <a href="/docs/roles/orahost/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost"><span class="">orahost</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
-    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesglobal_handlers-li">
     <a href="/docs/roles/global_handlers/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesglobal_handlers"><span class="">global_handlers</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraapex-li">
@@ -1250,6 +1256,11 @@ Will be overridden by opatch_db_conflict_check and opatch_gi_conflict_check.</p>
 					<td><code>FS</code></td>
 					<td><code>FS</code> or <code>ASM</code>. <code>ASM</code> requires <code>omf: true</code>.</td>
 			</tr>
+			<tr>
+					<td>oracle_db_type</td>
+					<td><code>SI</code></td>
+					<td><code>SI</code>, <code>RAC</code>, <code>RACONENODE</code> or <code>SEHA</code> (Standard Edition High Availability: Single Instance database with ASM in a Grid Infrastructure cluster, see below).</td>
+			</tr>
 	</tbody>
 </table>
 <p>Container Databases (<code>is_container: true</code>, default) need <code>max_pdbs</code> in <code>init_parameters</code> (assert)
@@ -1419,6 +1430,32 @@ Use an own DBCA template without OMF (<code>dbca_templatename</code>) for <code>
 			</tr>
 	</tbody>
 </table>
+<p><em>SEHA</em> (<code>oracle_db_type: SEHA</code>, Standard Edition High Availability): Single Instance database of Standard Edition 2 (19.13 or later), which runs on one node of a Grid Infrastructure cluster (<code>oracle_install_option_gi: CRS_CONFIG</code>) and is relocated by the Clusterware (<code>srvctl relocate database</code>).
+The SE2 home with local binaries is installed on every node separately (<code>oraswdb_install</code>). <code>oradb_manage_db</code> creates the database with dbca on the 1st node (<code>SINGLE</code>, <code>storage_type: ASM</code>) and configures all nodes of the cluster (<code>srvctl modify database -node</code>), the password file in ASM.
+The database runs on one node only =&gt; <code>oracle_hostname: &quot;{{ oracle_scan }}&quot;</code> connects the modules over the SCAN listener, independent of the node of the database.</p>
+<p>IMPORTANT! <code>local_listener</code> of a SEHA database needs an own alias on every node. DBCA sets <code>local_listener</code> to <code>LISTENER_&lt;SID&gt;</code> and writes this alias only into the <code>tnsnames.ora</code> of the 1st node. After a relocation or failover the database runs on another node, registers at the listener of this node and resolves the alias with the <code>tnsnames.ora</code> of the ORACLE_HOME of this node. Without a matching alias there, the database does not register at the node listener.
+<code>oradb_manage_db</code> asserts <code>local_listener</code> in <code>init_parameters</code> and does not create the alias itself. The mechanism is defined in the inventory:</p>
+<ol>
+<li><code>oracle_tnsnames_config</code> with <code>tnstemplate: listener</code> defines the alias. <code>address</code> is evaluated per host, e.g. with the VIP of the node from <code>host_vars</code> (<code>oracle_node_vip</code>).</li>
+<li><code>tnsnames_installed</code> creates the alias in <code>tnsnames_ansible.ora</code> on every node (IFILE of the <code>tnsnames.ora</code> of the home).</li>
+<li><code>init_parameters</code> sets <code>local_listener</code> to the alias (<code>dbca: false</code>, the parameter is set after the creation, <code>sid</code> stays <code>*</code>: the same name on all nodes, different addresses).</li>
+</ol>
+<pre><code class="language-yaml">oracle_tnsnames_config:
+SEHADB_LOCAL:
+tnstemplate: listener
+address:
+- host: &quot;{{ oracle_node_vip }}&quot;
+port: 1521
+tnsnames_installed:
+- {tnsname: SEHADB_LOCAL, home: db19-seha-se2, state: present}
+oracle_databases:
+- home: db19-seha-se2
+oracle_db_name: SEHADB
+oracle_db_type: SEHA
+init_parameters:
+- {name: local_listener, value: 'SEHADB_LOCAL', scope: both, state: present, dbca: false}
+</code></pre>
+<p><code>remote_listener</code> is the SCAN listener and is set by DBCA.</p>
 <p>Single Instance databases (also with Oracle Restart) need <code>local_listener</code> in <code>init_parameters</code>, e.g. <code>{name: local_listener, value: '//localhost:1521', scope: both, state: present}</code>. The alias from DBCA in <code>tnsnames.ora</code> is missing after a switch of the ORACLE_HOME.</p>
 <h4 id="example-usage-11">Example usage</h4>
 <pre><code class="language-YAML">
@@ -1875,7 +1912,7 @@ Usually no need to change it.</p>
 <p>[Thorsten Bruhns]</p>
 
 	<div class="td-page-meta__lastmod">
-  Last modified November 13, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/72f6b5db288a5b264d280bf9327229000b54c10c">orasw_meta: oracle_install_version_gi 26ai by default, OPatch for 26ai (72f6b5db)</a>
+  Last modified November 29, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/e76d867ad4f0b3002aa54ad97510c60eac982a46">oradb_manage_db: SEHA local_listener from the inventory (e76d867a)</a>
 </div>
 
 </div>

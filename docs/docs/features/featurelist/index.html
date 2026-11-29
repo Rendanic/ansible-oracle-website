@@ -33,17 +33,17 @@ Older releases (11.2, 12.1, 12.2, 18c, 21c) are rejected by the assert of db_hom
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-11-13T21:42:43+01:00">
-		<meta property="article:modified_time" content="2026-11-13T21:42:43+01:00">
+		<meta property="article:published_time" content="2026-11-29T15:51:00+01:00">
+		<meta property="article:modified_time" content="2026-11-29T15:51:00+01:00">
 
 	<meta itemprop="name" content="Supported features in ansible-oracle">
 	<meta itemprop="description" content="Warning Please check the official Compatibility List from Oracle for RDBMS, Oracle Restart and Grid Infrastructure.
 ansible-oracle only supports combinations from Oracle with exceptions from the following table. Important As of ansible-oracle 5.0 only Oracle 19c and 26ai are supported for RDBMS. Installation and tests are done for Single Instance databases without and with Oracle Restart.
 Grid Infrastructure 26ai for a Cluster is supported (tested with a RAC database 26ai).
 Older releases (11.2, 12.1, 12.2, 18c, 21c) are rejected by the assert of db_homes_config, see Breaking Changes - Upgrade Guide.">
-	<meta itemprop="datePublished" content="2026-11-13T21:42:43+01:00">
-	<meta itemprop="dateModified" content="2026-11-13T21:42:43+01:00">
-	<meta itemprop="wordCount" content="948">
+	<meta itemprop="datePublished" content="2026-11-29T15:51:00+01:00">
+	<meta itemprop="dateModified" content="2026-11-29T15:51:00+01:00">
+	<meta itemprop="wordCount" content="1037">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="Supported features in ansible-oracle">
 	<meta name="twitter:description" content="Warning Please check the official Compatibility List from Oracle for RDBMS, Oracle Restart and Grid Infrastructure.
@@ -140,8 +140,12 @@ Older releases (11.2, 12.1, 12.2, 18c, 21c) are rejected by the assert of db_hom
     <a href="/docs/guides/rman-standby/dataguard/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrman-standbydataguard"><span class="">Data Guard Guide</span></a>
   </li>
     </ul>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesrestart-li">
+    <a href="/docs/guides/restart/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrestart"><span class="">Oracle Restart Guide</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesrestart_rac-li">
     <a href="/docs/guides/restart_rac/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrestart_rac"><span class="">Setup of Oracle Restart and Grid Infrastructure</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesseha-li">
+    <a href="/docs/guides/seha/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesseha"><span class="">Standard Edition High Availability (SEHA)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesahf-li">
     <a href="/docs/guides/ahf/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesahf"><span class="">Oracle Autonomous Health Framework (AHF)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesapex_ords-li">
@@ -157,6 +161,8 @@ Older releases (11.2, 12.1, 12.2, 18c, 21c) are rejected by the assert of db_hom
     <a href="/docs/examples/beginner_patching/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesbeginner_patching"><span class="">Beginner with Patching</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsexamplesdataguard-li">
     <a href="/docs/examples/dataguard/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesdataguard"><span class="">Data Guard</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsexamplesrestart-li">
+    <a href="/docs/examples/restart/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesrestart"><span class="">restart</span></a>
   </li>
     </ul>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsdevelopment-li">
@@ -173,20 +179,26 @@ Older releases (11.2, 12.1, 12.2, 18c, 21c) are rejected by the assert of db_hom
     <ul class="ul-2 foldable">
       <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoverview-li">
     <a href="/docs/roles/overview/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoverview"><span class="">Overview</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta-li">
+    <a href="/docs/roles/orasw_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="">orasw_meta</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
+    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
+    <a href="/docs/roles/orahost/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost"><span class="">orahost</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolespyoracledb-li">
+    <a href="/docs/roles/pyoracledb/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolespyoracledb"><span class="">pyoracledb</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_standby-li">
+    <a href="/docs/roles/oradb_standby/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_standby"><span class="">oradb_standby</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraswgi_install-li">
     <a href="/docs/roles/oraswgi_install/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoraswgi_install"><span class="">oraswgi_install</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_manage_db-li">
     <a href="/docs/roles/oradb_manage_db/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_db"><span class="">oradb_manage_db</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_standby-li">
-    <a href="/docs/roles/oradb_standby/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_standby"><span class="">oradb_standby</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost_meta-li">
     <a href="/docs/roles/orahost_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost_meta"><span class="">orahost_meta</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf-li">
     <a href="/docs/roles/ahf/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf"><span class="">ahf</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_manage_redo-li">
     <a href="/docs/roles/oradb_manage_redo/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_redo"><span class="">oradb_manage_redo</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta-li">
-    <a href="/docs/roles/orasw_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="">orasw_meta</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf_fleet_insights-li">
     <a href="/docs/roles/ahf_fleet_insights/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf_fleet_insights"><span class="">ahf_fleet_insights</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta_internal-li">
@@ -197,12 +209,6 @@ Older releases (11.2, 12.1, 12.2, 18c, 21c) are rejected by the assert of db_hom
     <a href="/docs/roles/oradb_rman/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_rman"><span class="">oradb_rman</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolescommon-li">
     <a href="/docs/roles/common/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolescommon"><span class="">common</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolespyoracledb-li">
-    <a href="/docs/roles/pyoracledb/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolespyoracledb"><span class="">pyoracledb</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
-    <a href="/docs/roles/orahost/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost"><span class="">orahost</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
-    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesglobal_handlers-li">
     <a href="/docs/roles/global_handlers/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesglobal_handlers"><span class="">global_handlers</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraapex-li">
@@ -396,6 +402,7 @@ Terms used in this document:<br/>
 <strong>Oracle Restart</strong>: Grid Infrastructure for a Standalone Server (<code>oracle_install_option_gi: HA_CONFIG</code>), Single Instance databases with ASM on one host.<br/>
 <strong>Grid Infrastructure</strong>: Grid Infrastructure for a Cluster (<code>oracle_install_option_gi: CRS_CONFIG</code>).<br/>
 <strong>RAC</strong> (Real Application Clusters) and <strong>RAC One Node</strong> need Grid Infrastructure.<br/>
+<strong>SEHA</strong> (Standard Edition High Availability, <code>oracle_db_type: SEHA</code>): Single Instance database of Standard Edition 2 with ASM, which is relocated between the nodes of Grid Infrastructure. Tested in the scenario <code>seha</code> with Grid Infrastructure 26ai and Oracle Database 19c, see <a href="/docs/guides/seha/">SEHA</a>.<br/>
 Both Oracle Restart and Grid Infrastructure use the software of Grid Infrastructure (<code>oracle_home_gi</code>).
 </td>
 </tr>
@@ -467,7 +474,7 @@ Redhat Enterprise Linux</p></td>
 <tr>
 <td class="tableblock halign-left valign-top" rowspan="3"><p class="tableblock">ASM</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ASM Filter Driver (ASMFD)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">19c</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">19c <a href="#table1footnote"><sup>[17]</sup></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ASMlib</p></td>
@@ -861,11 +868,23 @@ see <a href="/docs/guides/restart_rac/">Oracle Restart and Grid Infrastructure</
 Grid Infrastructure 19c, RAC databases 19c and RAC One Node are not tested.</p>
 </td>
 </tr>
+<tr>
+<td class="hdlist1">
+<a id="table1footnote"></a><sup>17</sup>
+</td>
+<td class="hdlist2">
+<p>Desupported by Oracle with Oracle AI Database 26ai.
+Not supported by <code>ansible-oracle</code> for Oracle Restart and Grid Infrastructure (cluster) 26ai:
+<code>oraswgi_install</code> stops with an assert.
+Use <code>asmlib</code>, <code>udev</code> or <code>device_persistence: &#39;&#39;</code> with own device preparation, e.g. udev rules.
+See <a href="/docs/features/breaking_changes/">Breaking Changes</a> (<em>ASM Filter Driver desupported with 26ai</em>).</p>
+</td>
+</tr>
 </tbody></table>
 </div>
 
 	<div class="td-page-meta__lastmod">
-  Last modified November 13, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/c13a454cf843e8bcce994f0da23c4f0a92a21114">oraswgi_install: Out-of-Place Patching of Grid Infrastructure (cluster) (c13a454c)</a>
+  Last modified November 29, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/fbd4e5e9e28e8484406f50d17a5f39886296c61e">seha: local_listener per node in the scenario, checks and guide (fbd4e5e9)</a>
 </div>
 
 </div>

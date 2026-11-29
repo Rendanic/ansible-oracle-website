@@ -150,7 +150,8 @@ ASM discovery string with asmfd, e.g. AFD:*.
 partition_devices
 true
 Create 1 partition on every disk of asm_diskgroups with parted (GPT). asmlib uses &lt;device&gt;&lt;partition_suffix&gt;, asmfd uses &lt;device&gt;1. Set false when the disks must not be partitioned (e.g. device_persistence: &#39;&#39; with existing devices).
-Warning Only device_persistence: &#39;&#39; is tested by the molecule scenarios of ansible-oracle. asmlib, udev and asmfd are not tested with Oracle Linux 9 and 26ai.">
+Warning Only device_persistence: &#39;&#39; is tested by the molecule scenarios of ansible-oracle. asmlib, udev and asmfd are not tested with Oracle Linux 9 and 26ai.
+The ASM Filter Driver (asmfd) is desupported with Oracle AI Database 26ai: oraswgi_install stops with an assert, when asmfd is used with oracle_install_version_gi 26ai.">
 <meta property="og:url" content="https://www.ansible-oracle.eu/docs/guides/restart_rac/">
 	<meta property="og:site_name" content="ansible-oracle Project">
 	<meta property="og:title" content="Setup of Oracle Restart and Grid Infrastructure">
@@ -285,12 +286,13 @@ ASM discovery string with asmfd, e.g. AFD:*.
 partition_devices
 true
 Create 1 partition on every disk of asm_diskgroups with parted (GPT). asmlib uses &lt;device&gt;&lt;partition_suffix&gt;, asmfd uses &lt;device&gt;1. Set false when the disks must not be partitioned (e.g. device_persistence: &#39;&#39; with existing devices).
-Warning Only device_persistence: &#39;&#39; is tested by the molecule scenarios of ansible-oracle. asmlib, udev and asmfd are not tested with Oracle Linux 9 and 26ai.">
+Warning Only device_persistence: &#39;&#39; is tested by the molecule scenarios of ansible-oracle. asmlib, udev and asmfd are not tested with Oracle Linux 9 and 26ai.
+The ASM Filter Driver (asmfd) is desupported with Oracle AI Database 26ai: oraswgi_install stops with an assert, when asmfd is used with oracle_install_version_gi 26ai.">
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-11-18T19:31:48+01:00">
-		<meta property="article:modified_time" content="2026-11-18T19:31:48+01:00">
+		<meta property="article:published_time" content="2026-11-28T11:28:35+01:00">
+		<meta property="article:modified_time" content="2026-11-28T11:28:35+01:00">
 
 	<meta itemprop="name" content="Setup of Oracle Restart and Grid Infrastructure">
 	<meta itemprop="description" content="1. Setup of Oracle Restart and Grid Infrastructure This guide describes the setup of the software of Grid Infrastructure with ansible-oracle in 2 independent parts:
@@ -424,10 +426,11 @@ ASM discovery string with asmfd, e.g. AFD:*.
 partition_devices
 true
 Create 1 partition on every disk of asm_diskgroups with parted (GPT). asmlib uses &lt;device&gt;&lt;partition_suffix&gt;, asmfd uses &lt;device&gt;1. Set false when the disks must not be partitioned (e.g. device_persistence: &#39;&#39; with existing devices).
-Warning Only device_persistence: &#39;&#39; is tested by the molecule scenarios of ansible-oracle. asmlib, udev and asmfd are not tested with Oracle Linux 9 and 26ai.">
-	<meta itemprop="datePublished" content="2026-11-18T19:31:48+01:00">
-	<meta itemprop="dateModified" content="2026-11-18T19:31:48+01:00">
-	<meta itemprop="wordCount" content="4804">
+Warning Only device_persistence: &#39;&#39; is tested by the molecule scenarios of ansible-oracle. asmlib, udev and asmfd are not tested with Oracle Linux 9 and 26ai.
+The ASM Filter Driver (asmfd) is desupported with Oracle AI Database 26ai: oraswgi_install stops with an assert, when asmfd is used with oracle_install_version_gi 26ai.">
+	<meta itemprop="datePublished" content="2026-11-28T11:28:35+01:00">
+	<meta itemprop="dateModified" content="2026-11-28T11:28:35+01:00">
+	<meta itemprop="wordCount" content="4959">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="Setup of Oracle Restart and Grid Infrastructure">
 	<meta name="twitter:description" content="1. Setup of Oracle Restart and Grid Infrastructure This guide describes the setup of the software of Grid Infrastructure with ansible-oracle in 2 independent parts:
@@ -561,7 +564,8 @@ ASM discovery string with asmfd, e.g. AFD:*.
 partition_devices
 true
 Create 1 partition on every disk of asm_diskgroups with parted (GPT). asmlib uses &lt;device&gt;&lt;partition_suffix&gt;, asmfd uses &lt;device&gt;1. Set false when the disks must not be partitioned (e.g. device_persistence: &#39;&#39; with existing devices).
-Warning Only device_persistence: &#39;&#39; is tested by the molecule scenarios of ansible-oracle. asmlib, udev and asmfd are not tested with Oracle Linux 9 and 26ai.">
+Warning Only device_persistence: &#39;&#39; is tested by the molecule scenarios of ansible-oracle. asmlib, udev and asmfd are not tested with Oracle Linux 9 and 26ai.
+The ASM Filter Driver (asmfd) is desupported with Oracle AI Database 26ai: oraswgi_install stops with an assert, when asmfd is used with oracle_install_version_gi 26ai.">
 <link href="/scss/main.css" rel="stylesheet">
 <script
   src="https://code.jquery.com/jquery-3.7.1.min.js"
@@ -652,8 +656,12 @@ Warning Only device_persistence: &#39;&#39; is tested by the molecule scenarios 
     <a href="/docs/guides/rman-standby/dataguard/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrman-standbydataguard"><span class="">Data Guard Guide</span></a>
   </li>
     </ul>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesrestart-li">
+    <a href="/docs/guides/restart/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrestart"><span class="">Oracle Restart Guide</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child active-path" id="m-docsguidesrestart_rac-li">
     <a href="/docs/guides/restart_rac/" class="align-left ps-0 active td-sidebar-link td-sidebar-link__page" id="m-docsguidesrestart_rac"><span class="td-sidebar-nav-active-item">Setup of Oracle Restart and Grid Infrastructure</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesseha-li">
+    <a href="/docs/guides/seha/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesseha"><span class="">Standard Edition High Availability (SEHA)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesahf-li">
     <a href="/docs/guides/ahf/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesahf"><span class="">Oracle Autonomous Health Framework (AHF)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesapex_ords-li">
@@ -669,6 +677,8 @@ Warning Only device_persistence: &#39;&#39; is tested by the molecule scenarios 
     <a href="/docs/examples/beginner_patching/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesbeginner_patching"><span class="">Beginner with Patching</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsexamplesdataguard-li">
     <a href="/docs/examples/dataguard/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesdataguard"><span class="">Data Guard</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsexamplesrestart-li">
+    <a href="/docs/examples/restart/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesrestart"><span class="">restart</span></a>
   </li>
     </ul>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsdevelopment-li">
@@ -685,20 +695,26 @@ Warning Only device_persistence: &#39;&#39; is tested by the molecule scenarios 
     <ul class="ul-2 foldable">
       <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoverview-li">
     <a href="/docs/roles/overview/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoverview"><span class="">Overview</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta-li">
+    <a href="/docs/roles/orasw_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="">orasw_meta</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
+    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
+    <a href="/docs/roles/orahost/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost"><span class="">orahost</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolespyoracledb-li">
+    <a href="/docs/roles/pyoracledb/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolespyoracledb"><span class="">pyoracledb</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_standby-li">
+    <a href="/docs/roles/oradb_standby/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_standby"><span class="">oradb_standby</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraswgi_install-li">
     <a href="/docs/roles/oraswgi_install/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoraswgi_install"><span class="">oraswgi_install</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_manage_db-li">
     <a href="/docs/roles/oradb_manage_db/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_db"><span class="">oradb_manage_db</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_standby-li">
-    <a href="/docs/roles/oradb_standby/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_standby"><span class="">oradb_standby</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost_meta-li">
     <a href="/docs/roles/orahost_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost_meta"><span class="">orahost_meta</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf-li">
     <a href="/docs/roles/ahf/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf"><span class="">ahf</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_manage_redo-li">
     <a href="/docs/roles/oradb_manage_redo/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_redo"><span class="">oradb_manage_redo</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta-li">
-    <a href="/docs/roles/orasw_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="">orasw_meta</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf_fleet_insights-li">
     <a href="/docs/roles/ahf_fleet_insights/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf_fleet_insights"><span class="">ahf_fleet_insights</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta_internal-li">
@@ -709,12 +725,6 @@ Warning Only device_persistence: &#39;&#39; is tested by the molecule scenarios 
     <a href="/docs/roles/oradb_rman/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_rman"><span class="">oradb_rman</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolescommon-li">
     <a href="/docs/roles/common/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolescommon"><span class="">common</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolespyoracledb-li">
-    <a href="/docs/roles/pyoracledb/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolespyoracledb"><span class="">pyoracledb</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
-    <a href="/docs/roles/orahost/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost"><span class="">orahost</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
-    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesglobal_handlers-li">
     <a href="/docs/roles/global_handlers/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesglobal_handlers"><span class="">global_handlers</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraapex-li">
@@ -1405,7 +1415,9 @@ Set <code>false</code> when the disks must not be partitioned (e.g. <code>device
 </td>
 <td class="content">
 Only <code>device_persistence: &#39;&#39;</code> is tested by the molecule scenarios of <code>ansible-oracle</code>.
-<code>asmlib</code>, <code>udev</code> and <code>asmfd</code> are not tested with Oracle Linux 9 and 26ai.
+<code>asmlib</code>, <code>udev</code> and <code>asmfd</code> are not tested with Oracle Linux 9 and 26ai.<br/>
+The ASM Filter Driver (<code>asmfd</code>) is desupported with Oracle AI Database 26ai:
+<code>oraswgi_install</code> stops with an assert, when <code>asmfd</code> is used with <code>oracle_install_version_gi</code> 26ai.
 </td>
 </tr>
 </tbody></table>
@@ -1424,6 +1436,19 @@ It manages ASM, listeners and Single Instance databases on one host.</p>
 <div class="paragraph">
 <p>Oracle Restart 26ai is supported and tested with databases 19c and 26ai (molecule scenario <code>has-ol9</code>).
 Every host is configured on its own; there is no dependency between hosts.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+A complete example with gold images from AutoUpgrade and ASM disks with udev is the
+<a href="/docs/guides/restart/">Oracle Restart Guide</a> (<code>example/restart</code>).
+</td>
+</tr>
+</tbody></table>
 </div>
 <div class="sect2">
 <h3 id="_requirements">2.1. Requirements</h3>
@@ -1702,6 +1727,27 @@ Failures of all other configuration assistants (NETCA, ASMCA) still stop the ins
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>The prerequisite check <code>cluvfy stage -pre hacfg</code> uses one of the following executables:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>cluvfy</code> of the standalone CVU (role <code>oracluvfy</code>),
+when it is installed in <code>oracluvfy_home</code> or the archive <code>oracluvfy_archive</code> (<code>cvupack_linux_ol7_x86_64.zip</code>) is available.</p>
+</li>
+<li>
+<p><code>runcluvfy.sh</code> of the unpacked installation media in <code>oracle_home_gi</code>, when the standalone CVU is not available
+and the installation media are not copied (<code>oracle_sw_copy: false</code>).
+AutoUpgrade does not download the standalone CVU as a file, the CVU of the Golden Image is used then.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The prerequisite checks need the packages and kernel parameters of Oracle.
+<code>orahost</code> installs the packages of the official lists of Oracle on RHEL/OL 8 and 9 (<code>oracle_packages_el8</code>, <code>oracle_packages_el9</code>)
+and sets the kernel parameters in <code>oracle_sysctl</code>.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="_listener_and_databases_with_oracle_restart">2.8. Listener and databases with Oracle Restart</h3>
@@ -2702,7 +2748,7 @@ PDB <code>ORCLPDB1</code>, <code>tnsnames.ora</code>, <code>sqlnet.ora</code>, w
 </div>
 
 	<div class="td-page-meta__lastmod">
-  Last modified November 18, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/ec0387c12cdf7919130181e40a98a631773c2974">molecule rac: task start after a restart of WSL/docker (ec0387c1)</a>
+  Last modified November 28, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/385df41afcffe9e82fa7588bab42939d5e314d79">oraswgi_install: runcluvfy.sh of oracle_home_gi for Oracle Restart (385df41a)</a>
 </div>
 
 </div>

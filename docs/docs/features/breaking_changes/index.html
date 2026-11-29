@@ -37,8 +37,8 @@ Note The complete list of changes is in CHANGELOG.rst. This guide only covers th
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-11-13T21:42:43+01:00">
-		<meta property="article:modified_time" content="2026-11-13T21:42:43+01:00">
+		<meta property="article:published_time" content="2026-11-28T11:28:35+01:00">
+		<meta property="article:modified_time" content="2026-11-28T11:28:35+01:00">
 
 	<meta itemprop="name" content="Breaking Changes - Upgrade Guide">
 	<meta itemprop="description" content="This guide lists all changes in ansible-oracle which require an action in your inventory, playbooks or environment when upgrading to a new major version.
@@ -47,9 +47,9 @@ Find your current version and the target version.
 Read the overview table of every major version in between.
 Check the column Affected if against your inventory. Only the rows that match need an action.
 Note The complete list of changes is in CHANGELOG.rst. This guide only covers the changes from the section Breaking Changes / Porting Guide and explains the required actions.">
-	<meta itemprop="datePublished" content="2026-11-13T21:42:43+01:00">
-	<meta itemprop="dateModified" content="2026-11-13T21:42:43+01:00">
-	<meta itemprop="wordCount" content="9352">
+	<meta itemprop="datePublished" content="2026-11-28T11:28:35+01:00">
+	<meta itemprop="dateModified" content="2026-11-28T11:28:35+01:00">
+	<meta itemprop="wordCount" content="9631">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="Breaking Changes - Upgrade Guide">
 	<meta name="twitter:description" content="This guide lists all changes in ansible-oracle which require an action in your inventory, playbooks or environment when upgrading to a new major version.
@@ -148,8 +148,12 @@ Note The complete list of changes is in CHANGELOG.rst. This guide only covers th
     <a href="/docs/guides/rman-standby/dataguard/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrman-standbydataguard"><span class="">Data Guard Guide</span></a>
   </li>
     </ul>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesrestart-li">
+    <a href="/docs/guides/restart/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrestart"><span class="">Oracle Restart Guide</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesrestart_rac-li">
     <a href="/docs/guides/restart_rac/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesrestart_rac"><span class="">Setup of Oracle Restart and Grid Infrastructure</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesseha-li">
+    <a href="/docs/guides/seha/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesseha"><span class="">Standard Edition High Availability (SEHA)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesahf-li">
     <a href="/docs/guides/ahf/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesahf"><span class="">Oracle Autonomous Health Framework (AHF)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesapex_ords-li">
@@ -165,6 +169,8 @@ Note The complete list of changes is in CHANGELOG.rst. This guide only covers th
     <a href="/docs/examples/beginner_patching/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesbeginner_patching"><span class="">Beginner with Patching</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsexamplesdataguard-li">
     <a href="/docs/examples/dataguard/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesdataguard"><span class="">Data Guard</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsexamplesrestart-li">
+    <a href="/docs/examples/restart/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsexamplesrestart"><span class="">restart</span></a>
   </li>
     </ul>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsdevelopment-li">
@@ -181,20 +187,26 @@ Note The complete list of changes is in CHANGELOG.rst. This guide only covers th
     <ul class="ul-2 foldable">
       <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoverview-li">
     <a href="/docs/roles/overview/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoverview"><span class="">Overview</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta-li">
+    <a href="/docs/roles/orasw_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="">orasw_meta</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
+    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
+    <a href="/docs/roles/orahost/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost"><span class="">orahost</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolespyoracledb-li">
+    <a href="/docs/roles/pyoracledb/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolespyoracledb"><span class="">pyoracledb</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_standby-li">
+    <a href="/docs/roles/oradb_standby/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_standby"><span class="">oradb_standby</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraswgi_install-li">
     <a href="/docs/roles/oraswgi_install/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoraswgi_install"><span class="">oraswgi_install</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_manage_db-li">
     <a href="/docs/roles/oradb_manage_db/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_db"><span class="">oradb_manage_db</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_standby-li">
-    <a href="/docs/roles/oradb_standby/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_standby"><span class="">oradb_standby</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost_meta-li">
     <a href="/docs/roles/orahost_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost_meta"><span class="">orahost_meta</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf-li">
     <a href="/docs/roles/ahf/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf"><span class="">ahf</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_manage_redo-li">
     <a href="/docs/roles/oradb_manage_redo/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_redo"><span class="">oradb_manage_redo</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta-li">
-    <a href="/docs/roles/orasw_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="">orasw_meta</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf_fleet_insights-li">
     <a href="/docs/roles/ahf_fleet_insights/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf_fleet_insights"><span class="">ahf_fleet_insights</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta_internal-li">
@@ -205,12 +217,6 @@ Note The complete list of changes is in CHANGELOG.rst. This guide only covers th
     <a href="/docs/roles/oradb_rman/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_rman"><span class="">oradb_rman</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolescommon-li">
     <a href="/docs/roles/common/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolescommon"><span class="">common</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolespyoracledb-li">
-    <a href="/docs/roles/pyoracledb/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolespyoracledb"><span class="">pyoracledb</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
-    <a href="/docs/roles/orahost/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost"><span class="">orahost</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
-    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesglobal_handlers-li">
     <a href="/docs/roles/global_handlers/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesglobal_handlers"><span class="">global_handlers</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraapex-li">
@@ -361,6 +367,7 @@ Note The complete list of changes is in CHANGELOG.rst. This guide only covers th
         <li><a href="#_role_oraswahf_install_replaced_by_ahf">1.30. Role oraswahf_install replaced by ahf</a></li>
         <li><a href="#_oracle_databases_processes_in_init_parameters">1.31. oracle_databases: processes in init_parameters</a></li>
         <li><a href="#_default_of_oracle_install_version_gi_is_26ai">1.32. Default of oracle_install_version_gi is 26ai</a></li>
+        <li><a href="#_asm_filter_driver_desupported_with_26ai">1.33. ASM Filter Driver desupported with 26ai</a></li>
       </ul>
     </li>
     <li><a href="#_adding_new_breaking_changes">2. Adding new breaking changes</a></li>
@@ -595,6 +602,11 @@ This guide only covers the changes from the section <em>Breaking Changes / Porti
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#_default_of_oracle_install_version_gi_is_26ai">Default of oracle_install_version_gi is 26ai</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle_install_option_gi</code> is <code>HA_CONFIG</code> or <code>CRS_CONFIG</code> <strong>and</strong> <code>oracle_install_version_gi</code> is not set in inventory</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Set <code>oracle_install_version_gi</code> to the base release of the installation media, e.g. <code>19.3.0.0</code> for 19c. Usually irrelevant in practice, the version must match the installation media anyway</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#_asm_filter_driver_desupported_with_26ai">ASM Filter Driver desupported with 26ai</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>device_persistence: asmfd</code> <strong>and</strong> Oracle Restart or Grid Infrastructure 26ai (<code>oracle_install_version_gi: 26.1.0.0</code>, default as of 5.0.0)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use <code>asmlib</code>, <code>udev</code> or <code>device_persistence: &#39;&#39;</code> with own device preparation for 26ai. Keep <code>asmfd</code> only for Grid Infrastructure 19c</p></td>
 </tr>
 </tbody>
 </table>
@@ -3106,6 +3118,100 @@ oracle_home_gi: /u01/app/oracle/19.3.0.0/grid   # the former default</code></pre
 </div>
 </div>
 </div>
+<div class="sect2">
+<h3 id="_asm_filter_driver_desupported_with_26ai">1.33. ASM Filter Driver desupported with 26ai</h3>
+<div class="paragraph">
+<p>Oracle desupported the ASM Filter Driver (ASMFD) with Oracle AI Database 26ai.
+ASMFD is not available for Oracle Restart and Grid Infrastructure (cluster) 26ai.
+<code>device_persistence: asmfd</code> works with Grid Infrastructure 19c only.
+<code>oraswgi_install</code> stops with an assert, when <code>device_persistence: asmfd</code> is used with <code>oracle_install_version_gi</code> 26ai.</p>
+</div>
+<div class="paragraph">
+<p>As of 5.0.0 the default of <code>oracle_install_version_gi</code> is 26ai (see <a href="#_default_of_oracle_install_version_gi_is_26ai">Default of oracle_install_version_gi is 26ai</a>).
+Inventories with <code>device_persistence: asmfd</code> must not be used for new installations or upgrades to 26ai.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 3. Device persistence for Oracle Restart and Grid Infrastructure 26ai</caption>
+<colgroup>
+<col style="width: 33.3333%;"/>
+<col style="width: 66.6667%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><code>device_persistence</code></th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>asmfd</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Not supported with 26ai (desupported by Oracle).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>asmlib</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ASMLib, recommended by Oracle as replacement for ASMFD.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>udev</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">udev rules created by <code>orahost_storage</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&#39;&#39;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No device preparation by <code>ansible-oracle</code>. The devices must exist with owner and group for ASM,
+e.g. with own udev rules (tested in the molecule scenario <code>has-ol9</code>).</p></td>
+</tr>
+</tbody>
+</table>
+<div class="listingblock">
+<div class="title">Before: Grid Infrastructure 19c with ASMFD</div>
+<div class="content">
+<pre class="highlight"><code class="language-yaml" data-lang="yaml">oracle_install_version_gi: 19.3.0.0
+device_persistence: asmfd
+oracle_asmfd_disk_string: &#34;AFD:*&#34;</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">After: Grid Infrastructure 26ai with own udev rules</div>
+<div class="content">
+<pre class="highlight"><code class="language-yaml" data-lang="yaml">oracle_install_version_gi: 26.1.0.0
+device_persistence: &#39;&#39;
+partition_devices: false
+oracle_asm_disk_string: /dev/oracleasm/*
+
+asm_diskgroups:
+  - diskgroup: data
+    ...
+    disk:
+      - {device: /dev/oracleasm/data01, asmlabel: data01}</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+Existing installations of Grid Infrastructure 19c with ASMFD must be migrated from ASMFD to another device persistence
+before the upgrade to 26ai. See the Oracle documentation <em>Migrating from Oracle ASM Filter Driver to Oracle ASMLib</em>.
+<code>ansible-oracle</code> does not migrate ASM disks.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+A complete example with udev rules is the <a href="/docs/guides/restart/">Oracle Restart Guide</a> (<code>example/restart</code>).
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -3131,7 +3237,7 @@ oracle_home_gi: /u01/app/oracle/19.3.0.0/grid   # the former default</code></pre
 </div>
 
 	<div class="td-page-meta__lastmod">
-  Last modified November 13, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/72f6b5db288a5b264d280bf9327229000b54c10c">orasw_meta: oracle_install_version_gi 26ai by default, OPatch for 26ai (72f6b5db)</a>
+  Last modified November 28, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/698c8f30006a2fdab30b2ecd7438ec7543d41ecf">oraswgi_install: assert for ASM Filter Driver with 26ai (698c8f30)</a>
 </div>
 
 </div>

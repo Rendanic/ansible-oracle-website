@@ -215,6 +215,7 @@ Terms used in this document:<br/>
 <strong>Oracle Restart</strong>: Grid Infrastructure for a Standalone Server (<code>oracle_install_option_gi: HA_CONFIG</code>), Single Instance databases with ASM on one host.<br/>
 <strong>Grid Infrastructure</strong>: Grid Infrastructure for a Cluster (<code>oracle_install_option_gi: CRS_CONFIG</code>).<br/>
 <strong>RAC</strong> (Real Application Clusters) and <strong>RAC One Node</strong> need Grid Infrastructure.<br/>
+<strong>SEHA</strong> (Standard Edition High Availability, <code>oracle_db_type: SEHA</code>): Single Instance database of Standard Edition 2 with ASM, which is relocated between the nodes of Grid Infrastructure. Tested in the scenario <code>seha</code> with Grid Infrastructure 26ai and Oracle Database 19c, see <a href="/docs/guides/seha/">SEHA</a>.<br/>
 Both Oracle Restart and Grid Infrastructure use the software of Grid Infrastructure (<code>oracle_home_gi</code>).
 </td>
 </tr>
@@ -286,7 +287,7 @@ Redhat Enterprise Linux</p></td>
 <tr>
 <td class="tableblock halign-left valign-top" rowspan="3"><p class="tableblock">ASM</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ASM Filter Driver (ASMFD)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">19c</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">19c <a href="#table1footnote"><sup>[17]</sup></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ASMlib</p></td>
@@ -680,6 +681,18 @@ see <a href="/docs/guides/restart_rac/">Oracle Restart and Grid Infrastructure</
 Grid Infrastructure 19c, RAC databases 19c and RAC One Node are not tested.</p>
 </td>
 </tr>
+<tr>
+<td class="hdlist1">
+<a id="table1footnote"></a><sup>17</sup>
+</td>
+<td class="hdlist2">
+<p>Desupported by Oracle with Oracle AI Database 26ai.
+Not supported by <code>ansible-oracle</code> for Oracle Restart and Grid Infrastructure (cluster) 26ai:
+<code>oraswgi_install</code> stops with an assert.
+Use <code>asmlib</code>, <code>udev</code> or <code>device_persistence: &#39;&#39;</code> with own device preparation, e.g. udev rules.
+See <a href="/docs/features/breaking_changes/">Breaking Changes</a> (<em>ASM Filter Driver desupported with 26ai</em>).</p>
+</td>
+</tr>
 </tbody></table>
 </div>
 
@@ -905,6 +918,11 @@ This guide only covers the changes from the section <em>Breaking Changes / Porti
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#_default_of_oracle_install_version_gi_is_26ai">Default of oracle_install_version_gi is 26ai</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle_install_option_gi</code> is <code>HA_CONFIG</code> or <code>CRS_CONFIG</code> <strong>and</strong> <code>oracle_install_version_gi</code> is not set in inventory</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Set <code>oracle_install_version_gi</code> to the base release of the installation media, e.g. <code>19.3.0.0</code> for 19c. Usually irrelevant in practice, the version must match the installation media anyway</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#_asm_filter_driver_desupported_with_26ai">ASM Filter Driver desupported with 26ai</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>device_persistence: asmfd</code> <strong>and</strong> Oracle Restart or Grid Infrastructure 26ai (<code>oracle_install_version_gi: 26.1.0.0</code>, default as of 5.0.0)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use <code>asmlib</code>, <code>udev</code> or <code>device_persistence: &#39;&#39;</code> with own device preparation for 26ai. Keep <code>asmfd</code> only for Grid Infrastructure 19c</p></td>
 </tr>
 </tbody>
 </table>
@@ -3414,6 +3432,100 @@ Set <code>oracle_install_version_gi</code> (and <code>oracle_home_gi</code>) bef
 oracle_install_version_gi: 19.3.0.0
 oracle_home_gi: /u01/app/oracle/19.3.0.0/grid   # the former default</code></pre>
 </div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_asm_filter_driver_desupported_with_26ai">1.33. ASM Filter Driver desupported with 26ai</h3>
+<div class="paragraph">
+<p>Oracle desupported the ASM Filter Driver (ASMFD) with Oracle AI Database 26ai.
+ASMFD is not available for Oracle Restart and Grid Infrastructure (cluster) 26ai.
+<code>device_persistence: asmfd</code> works with Grid Infrastructure 19c only.
+<code>oraswgi_install</code> stops with an assert, when <code>device_persistence: asmfd</code> is used with <code>oracle_install_version_gi</code> 26ai.</p>
+</div>
+<div class="paragraph">
+<p>As of 5.0.0 the default of <code>oracle_install_version_gi</code> is 26ai (see <a href="#_default_of_oracle_install_version_gi_is_26ai">Default of oracle_install_version_gi is 26ai</a>).
+Inventories with <code>device_persistence: asmfd</code> must not be used for new installations or upgrades to 26ai.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 3. Device persistence for Oracle Restart and Grid Infrastructure 26ai</caption>
+<colgroup>
+<col style="width: 33.3333%;"/>
+<col style="width: 66.6667%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><code>device_persistence</code></th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>asmfd</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Not supported with 26ai (desupported by Oracle).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>asmlib</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ASMLib, recommended by Oracle as replacement for ASMFD.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>udev</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">udev rules created by <code>orahost_storage</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&#39;&#39;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No device preparation by <code>ansible-oracle</code>. The devices must exist with owner and group for ASM,
+e.g. with own udev rules (tested in the molecule scenario <code>has-ol9</code>).</p></td>
+</tr>
+</tbody>
+</table>
+<div class="listingblock">
+<div class="title">Before: Grid Infrastructure 19c with ASMFD</div>
+<div class="content">
+<pre class="highlight"><code class="language-yaml" data-lang="yaml">oracle_install_version_gi: 19.3.0.0
+device_persistence: asmfd
+oracle_asmfd_disk_string: &#34;AFD:*&#34;</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">After: Grid Infrastructure 26ai with own udev rules</div>
+<div class="content">
+<pre class="highlight"><code class="language-yaml" data-lang="yaml">oracle_install_version_gi: 26.1.0.0
+device_persistence: &#39;&#39;
+partition_devices: false
+oracle_asm_disk_string: /dev/oracleasm/*
+
+asm_diskgroups:
+  - diskgroup: data
+    ...
+    disk:
+      - {device: /dev/oracleasm/data01, asmlabel: data01}</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+Existing installations of Grid Infrastructure 19c with ASMFD must be migrated from ASMFD to another device persistence
+before the upgrade to 26ai. See the Oracle documentation <em>Migrating from Oracle ASM Filter Driver to Oracle ASMLib</em>.
+<code>ansible-oracle</code> does not migrate ASM disks.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+A complete example with udev rules is the <a href="/docs/guides/restart/">Oracle Restart Guide</a> (<code>example/restart</code>).
+</td>
+</tr>
+</tbody></table>
 </div>
 </div>
 </div>
