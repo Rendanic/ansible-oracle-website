@@ -827,7 +827,91 @@ This is only needed for creating new Releases in <code>ansible-oracle</code> - n
 </tbody></table>
 </div>
 <div class="sect2">
-<h3 id="_install_antsibull_changelog">3.1. Install antsibull-changelog</h3>
+<h3 id="release-overview">3.1. Release overview</h3>
+<div class="paragraph">
+<p>A release is created with the <code>release:*</code> tasks from the repository root.
+All commands are executed in <code>nix-shell</code>, which provides <code>task</code>, <code>gh</code>, <code>jq</code> and <code>.venv/antsibull</code>.
+The details of each step are described in <a href="#creating-new-releases">Creating new releases</a>.</p>
+</div>
+<div class="paragraph">
+<p>Prerequisites:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>origin</code> is your fork, <code>upstream</code> is <code>oravirt/ansible-oracle</code>.</p>
+</li>
+<li>
+<p><code>gh auth status</code> shows a valid login.</p>
+</li>
+<li>
+<p>All Pull-Requests for the release are merged and contain their changelog fragments.</p>
+</li>
+<li>
+<p><code>docker</code> and <code>rsync</code> are available for the website.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Steps:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Create the release branch <code>pr/&lt;version&gt;</code> from the base branch:</p>
+<div class="listingblock">
+<div class="content">
+<pre>nix-shell
+git fetch upstream
+git switch -c pr/5.1.0 upstream/master</pre>
+</div>
+</div>
+</li>
+<li>
+<p>Check the release with a dry-run, then create the Release-Pull-Request:</p>
+<div class="listingblock">
+<div class="content">
+<pre>task release:pr -- -n
+task release:pr</pre>
+</div>
+</div>
+</li>
+<li>
+<p>Review the changelog and the fragments, then commit and push them to <code>pr/&lt;version&gt;</code> (inside <code>nix-shell</code>, because of the pre-commit hooks).</p>
+</li>
+<li>
+<p>Merge the Release-Pull-Request on GitHub.</p>
+</li>
+<li>
+<p>Create the tag, the draft release and update the website:</p>
+<div class="listingblock">
+<div class="content">
+<pre>task release:draft</pre>
+</div>
+</div>
+</li>
+<li>
+<p>Publish the draft release on GitHub.</p>
+</li>
+<li>
+<p>Deploy the collection to Ansible Galaxy:</p>
+<div class="listingblock">
+<div class="content">
+<pre>task release:galaxy</pre>
+</div>
+</div>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Only the review and commit of the changelog, the merge of the Pull-Request and the publication of the release are manual steps.</p>
+</div>
+<div class="paragraph">
+<p>For a release from a maintenance branch use <code>release/&lt;major&gt;.x</code> as base branch and add the branch or the tag to the tasks, e.g. <code>task release:pr — -b release/4.x</code> and <code>task release:galaxy — -t v4.17.1</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_install_antsibull_changelog">3.2. Install antsibull-changelog</h3>
 <div class="listingblock">
 <div class="content">
 <pre>cd ansible-oracle/docker
@@ -838,13 +922,13 @@ pip3 install antsibull-changelog</pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_working_with_antsibull_changelog">3.2. Working with antsibull-changelog</h3>
+<h3 id="_working_with_antsibull_changelog">3.3. Working with antsibull-changelog</h3>
 <div class="paragraph">
 <p>Changelogs for Collections: <a class="bare" href="https://github.com/ansible-community/antsibull-changelog/blob/main/docs/changelogs.rst#releasing-a-new-version-of-a-collection">https://github.com/ansible-community/antsibull-changelog/blob/main/docs/changelogs.rst#releasing-a-new-version-of-a-collection</a></p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_add_pr_references_to_fragments">3.3. Add PR references to fragments</h3>
+<h3 id="_add_pr_references_to_fragments">3.4. Add PR references to fragments</h3>
 <div class="paragraph">
 <p>Each entry in a fragment should end with a reference to its Pull-Request, e.g. <code>(oravirt#599)</code>.
 <code>tools/release/fix_fragments.py</code> adds missing references to all fragments in <code>changelogs/fragments</code>.</p>
@@ -917,7 +1001,7 @@ An invalid token is ignored with a warning.
 </div>
 </div>
 <div class="sect2">
-<h3 id="_collection_version_in_requirements_yml">3.4. Collection version in requirements.yml</h3>
+<h3 id="_collection_version_in_requirements_yml">3.5. Collection version in requirements.yml</h3>
 <div class="paragraph">
 <p>The examples in <code>example/*/ansible/requirements.yml</code> must reference the collection version from <code>galaxy.yml</code>.
 The same is needed for the template <code>tools/release/requirements.yml</code>.
@@ -941,7 +1025,7 @@ tools/release/galaxy_version.sh fix</pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_creating_new_releases">3.5. Creating new releases</h3>
+<h3 id="creating-new-releases">3.6. Creating new releases</h3>
 <div class="paragraph">
 <p><code>tools/release/build_release.sh</code> executes the whole release process:</p>
 </div>
@@ -978,7 +1062,7 @@ The whole release process should be done with a dedicated Pull-Request.
 </tbody></table>
 </div>
 <div class="sect3">
-<h4 id="release-branches">3.5.1. Release branches</h4>
+<h4 id="release-branches">3.6.1. Release branches</h4>
 <div class="paragraph">
 <p>Releases are built from <code>master</code> or from a maintenance branch <code>release/&lt;major&gt;.x</code> (e.g. <code>release/4.x</code>) for an older major version.
 The branch is the base of the Release-Pull-Request:</p>
@@ -1047,7 +1131,7 @@ tools/release/build_release.sh -m pr -b release/4.x</pre>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_release_pull_request_m_pr">3.5.2. Release-Pull-Request (<code>-m pr</code>)</h4>
+<h4 id="_release_pull_request_m_pr">3.6.2. Release-Pull-Request (<code>-m pr</code>)</h4>
 <div class="paragraph">
 <p>The script executes the following steps:</p>
 </div>
@@ -1095,7 +1179,7 @@ Review them, then commit and push them to the release branch.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_draft_release_m_release">3.5.3. Draft release (<code>-m release</code>)</h4>
+<h4 id="_draft_release_m_release">3.6.3. Draft release (<code>-m release</code>)</h4>
 <div class="listingblock">
 <div class="content">
 <pre>tools/release/build_release.sh -m release</pre>
@@ -1151,7 +1235,7 @@ When it fails, fix the problem and run <code>-m release</code> again: the existi
 </div>
 </div>
 <div class="sect3">
-<h4 id="_update_the_website_m_docs">3.5.4. Update the website (<code>-m docs</code>)</h4>
+<h4 id="_update_the_website_m_docs">3.6.4. Update the website (<code>-m docs</code>)</h4>
 <div class="listingblock">
 <div class="content">
 <pre>tools/release/build_release.sh -m docs</pre>
@@ -1168,7 +1252,7 @@ The step is skipped with <code>-r</code> other than <code>oravirt/ansible-oracle
 </div>
 </div>
 <div class="sect3">
-<h4 id="_sync_fork_and_deploy_to_ansible_galaxy_m_galaxy">3.5.5. Sync fork and deploy to Ansible Galaxy (<code>-m galaxy</code>)</h4>
+<h4 id="_sync_fork_and_deploy_to_ansible_galaxy_m_galaxy">3.6.5. Sync fork and deploy to Ansible Galaxy (<code>-m galaxy</code>)</h4>
 <div class="listingblock">
 <div class="content">
 <pre># latest published release
@@ -1213,7 +1297,7 @@ The sync is refused, when the branch of the fork contains own commits - no hard 
 </div>
 </div>
 <div class="sect3">
-<h4 id="_tasks">3.5.6. Tasks</h4>
+<h4 id="_tasks">3.6.6. Tasks</h4>
 <div class="paragraph">
 <p>The modes are also available as tasks from the repository root.
 Options are passed after <code>--</code>.</p>
@@ -1256,7 +1340,7 @@ Revert all changes in the working tree after the test.
 </div>
 </div>
 <div class="sect3">
-<h4 id="_options">3.5.7. Options</h4>
+<h4 id="_options">3.6.7. Options</h4>
 <div class="dlist">
 <dl>
 <dt class="hdlist1"><code>-m pr|release|galaxy|docs</code></dt>
