@@ -7826,7 +7826,7 @@ Upgrade of a whole CDB, non-CDB to PDB conversion, RAC, Oracle Restart and Data 
 <div class="title">Important</div>
 </td>
 <td class="content">
-Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart.<br/>
+Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart and for SEHA databases (<code>oracle_db_type: SEHA</code>, see <a href="/docs/guides/seha/">SEHA</a>).<br/>
 The switch of RAC and RAC One Node databases is not supported.<br/>
 The Grid Infrastructure home of Oracle Restart and of Grid Infrastructure (cluster) 26ai can be switched as well,
 see <a href="#oracle_restart_switch_gi_home">Switch of the Grid Infrastructure home (Oracle Restart and cluster)</a>.<br/>
@@ -8532,7 +8532,7 @@ No <code>stop_processes</code> needed, because no database is running from the n
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Switch <code>ORACLE_HOME</code> of database</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>oradb_manage_db</code> (<code>switch_home.yml</code>)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Change of <code>oracle_databases[].home</code>. Single Instance without and with Oracle Restart, not Grid Infrastructure (cluster).
+<td class="tableblock halign-left valign-top"><p class="tableblock">Change of <code>oracle_databases[].home</code>. Single Instance without and with Oracle Restart, SEHA (once on the primary node, <code>srvctl</code> registers the home for all nodes, <code>datapatch</code> on the node with the instance), not RAC and RAC One Node.
 Stop from old <code>ORACLE_HOME</code>, copy of SPFile/PFile/password file (when the location differs), change of <code>/etc/oratab</code>,
 start from new <code>ORACLE_HOME</code>, <code>datapatch</code>.
 Oracle Restart: stop/start with <code>srvctl</code>, <code>srvctl modify database -oraclehome</code> (and <code>-spfile</code>/<code>-pwfile</code>, when copied),
@@ -15273,7 +15273,41 @@ oraasm_manage_diskgroups_hostname: &#34;{{ ansible_fqdn }}&#34;</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_limitations">6. Limitations</h2>
+<h2 id="_out_of_place_patching_of_the_database_home">6. Out-of-place patching of the database home</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The binaries of a SEHA database are installed on every node. The new <code>ORACLE_HOME</code> is added to <code>db_homes_installed</code>
+(installed on every node by <code>oraswdb_install</code>), then <code>oracle_databases[].home</code> is changed to the new home.
+<code>oradb_manage_db</code> (<code>switch_home.yml</code>) switches the database in the Clusterware (see <a href="/docs/guides/patching/out_of_place_patching/">Out-of-Place Patching</a>):</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The switch runs once, on the primary node (<code>orasw_meta_primary_node</code>), not on every node.</p>
+</li>
+<li>
+<p>The database is stopped with <code>srvctl</code> from the old home, <code>srvctl modify database -oraclehome</code> registers the new home for all nodes,
+<code>srvctl start database</code> starts the instance from the new home on the node that was active before.</p>
+</li>
+<li>
+<p><code>datapatch</code> runs on the node with the running instance (<code>delegate_to</code>).</p>
+</li>
+<li>
+<p>The new home needs the alias for <code>local_listener</code> in its <code>tnsnames_ansible.ora</code> on every node: the <code>tnsnames_installed</code> entry of the SEHA database must use the new home as well,
+see <a href="#local_listener">[local_listener]</a>.</p>
+</li>
+<li>
+<p>The Grid Infrastructure home is not changed. Switching it is described in <a href="/docs/guides/patching/out_of_place_patching/">Out-of-Place Patching</a>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The molecule scenario <code>seha</code> does this as the last step of <code>side_effect.yml</code> (home <code>db19prev-seha-se2</code> ⇒ <code>db19curr-seha-se2</code>, one RU newer).</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_limitations">7. Limitations</h2>
 <div class="sectionbody">
 <div class="ulist">
 <ul>
@@ -15287,7 +15321,7 @@ oraasm_manage_diskgroups_hostname: &#34;{{ ansible_fqdn }}&#34;</code></pre>
 <p>One SEHA database per scenario is tested.</p>
 </li>
 <li>
-<p>Patching of the ORACLE_HOME of a SEHA database (home on every node) is not tested.</p>
+<p>Out-of-place patching: only the <code>ORACLE_HOME</code> of the SEHA database is switched (tested for 19c SE2), see <a href="#_out_of_place_patching_of_the_database_home">Out-of-place patching of the database home</a>. The Grid Infrastructure home is not switched in the scenario <code>seha</code>.</p>
 </li>
 <li>
 <p><code>storage_type: FS</code> does not work: datafiles, SPFILE and password file must be reachable from every node.</p>
@@ -15300,7 +15334,7 @@ oraasm_manage_diskgroups_hostname: &#34;{{ ansible_fqdn }}&#34;</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_test_environment_molecule_scenario_seha">7. Test environment: molecule scenario seha</h2>
+<h2 id="_test_environment_molecule_scenario_seha">8. Test environment: molecule scenario seha</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The molecule scenario <code>extensions/molecule/seha</code> installs Grid Infrastructure 26ai on 2 containers with Oracle Linux 9
@@ -22242,7 +22276,7 @@ There is no parameter to increase the timeout. Pull container manually before st
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">seha</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Oracle Standard Edition High Availability (SEHA), step 1: Grid Infrastructure 26ai as 2 node cluster (<code>seha-1</code>, <code>seha-2</code>), ASM disks as loop devices like in <code>rac</code>. Own networks and volume, runs in parallel to <code>rac</code>. Step 2: SE2 19c home on every node and the SEHA database <code>SEHADB</code> (<code>oracle_db_type: SEHA</code>). <code>local_listener</code> with an alias per node (VIP). Side-effect: relocation and failover of the database (<code>docker kill</code> of the node with the instance). <code>task start S=seha</code> starts the cluster after a restart of WSL/docker. Requires installation media in /vagrant on local host.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Oracle Standard Edition High Availability (SEHA), step 1: Grid Infrastructure 26ai as 2 node cluster (<code>seha-1</code>, <code>seha-2</code>), ASM disks as loop devices like in <code>rac</code>. Own networks and volume, runs in parallel to <code>rac</code>. Step 2: SE2 19c home on every node and the SEHA database <code>SEHADB</code> (<code>oracle_db_type: SEHA</code>). <code>local_listener</code> with an alias per node (VIP). Side-effect: relocation and failover of the database (<code>docker kill</code> of the node with the instance) and out-of-place patching of the SE2 home as last step. <code>task start S=seha</code> starts the cluster after a restart of WSL/docker. Requires installation media in /vagrant on local host.</p></td>
 </tr>
 </tbody>
 </table>
@@ -23983,86 +24017,86 @@ See <a class="bare" href="https://python-oracledb.readthedocs.io/">https://pytho
 <p>There are a lot of variables who are used by <code>orasw_meta</code></p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/orasw_meta/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/orasw_meta/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#_www_download_bin">_www_download_bin</a></li>
-<li><a href="#apply_patches_db">apply_patches_db</a></li>
-<li><a href="#assert_db_homes_config">assert_db_homes_config</a></li>
-<li><a href="#autostartup_service">autostartup_service</a></li>
-<li><a href="#autostartup_service_adopt_interval">autostartup_service_adopt_interval</a></li>
-<li><a href="#autostartup_service_dependency">autostartup_service_dependency</a></li>
-<li><a href="#autostartup_service_mode">autostartup_service_mode</a></li>
-<li><a href="#autostartup_service_restart">autostartup_service_restart</a></li>
-<li><a href="#autostartup_service_restart_sec">autostartup_service_restart_sec</a></li>
-<li><a href="#autostartup_service_shutdown_mode">autostartup_service_shutdown_mode</a></li>
-<li><a href="#autostartup_service_start_timeout">autostartup_service_start_timeout</a></li>
-<li><a href="#autostartup_service_stop_timeout">autostartup_service_stop_timeout</a></li>
-<li><a href="#db_homes_config">db_homes_config</a></li>
-<li><a href="#db_homes_installed">db_homes_installed</a></li>
-<li><a href="#db_standby_config">db_standby_config</a></li>
-<li><a href="#dbenvdir">dbenvdir</a></li>
-<li><a href="#dbpasswords">dbpasswords</a></li>
-<li><a href="#default_dbpass">default_dbpass</a></li>
-<li><a href="#deploy_ocenv">deploy_ocenv</a></li>
-<li><a href="#disable_ee_options">disable_ee_options</a></li>
-<li><a href="#get_url_ssl_client_cert">get_url_ssl_client_cert</a></li>
-<li><a href="#get_url_ssl_client_key">get_url_ssl_client_key</a></li>
-<li><a href="#grid_base">grid_base</a></li>
-<li><a href="#hostgroup">hostgroup</a></li>
-<li><a href="#http_proxy">http_proxy</a></li>
-<li><a href="#https_proxy">https_proxy</a></li>
-<li><a href="#install_from_nfs">install_from_nfs</a></li>
-<li><a href="#is_sw_source_local">is_sw_source_local</a></li>
-<li><a href="#listener_port">listener_port</a></li>
-<li><a href="#nfs_server_sw">nfs_server_sw</a></li>
-<li><a href="#nfs_server_sw_path">nfs_server_sw_path</a></li>
-<li><a href="#no_proxy">no_proxy</a></li>
-<li><a href="#ocenv_bashrc_init">ocenv_bashrc_init</a></li>
-<li><a href="#ocenv_bashrc_init_section">ocenv_bashrc_init_section</a></li>
-<li><a href="#opatch_conflict_check">opatch_conflict_check</a></li>
-<li><a href="#oracle_all_editions_options_state">oracle_all_editions_options_state</a></li>
-<li><a href="#oracle_asm_disk_string">oracle_asm_disk_string</a></li>
-<li><a href="#oracle_base">oracle_base</a></li>
-<li><a href="#oracle_databases">oracle_databases</a></li>
-<li><a href="#oracle_dbf_dir_fs">oracle_dbf_dir_fs</a></li>
-<li><a href="#oracle_ee_options_112">oracle_ee_options_112</a></li>
-<li><a href="#oracle_ee_options_121">oracle_ee_options_121</a></li>
-<li><a href="#oracle_ee_options_122">oracle_ee_options_122</a></li>
-<li><a href="#oracle_ee_options_183">oracle_ee_options_183</a></li>
-<li><a href="#oracle_ee_options_193">oracle_ee_options_193</a></li>
-<li><a href="#oracle_ee_options_213">oracle_ee_options_213</a></li>
-<li><a href="#oracle_ee_options_261">oracle_ee_options_261</a></li>
-<li><a href="#oracle_home_gi_cl">oracle_home_gi_cl</a></li>
-<li><a href="#oracle_home_gi_so">oracle_home_gi_so</a></li>
-<li><a href="#oracle_hostname">oracle_hostname</a></li>
-<li><a href="#oracle_install_option_gi">oracle_install_option_gi</a></li>
-<li><a href="#oracle_install_version_gi">oracle_install_version_gi</a></li>
-<li><a href="#oracle_opatch_patch">oracle_opatch_patch</a></li>
-<li><a href="#oracle_pdbs">oracle_pdbs</a></li>
-<li><a href="#oracle_profile_template">oracle_profile_template</a></li>
-<li><a href="#oracle_reco_dir_fs">oracle_reco_dir_fs</a></li>
-<li><a href="#oracle_stage_remote">oracle_stage_remote</a></li>
-<li><a href="#oracle_sw_patches">oracle_sw_patches</a></li>
-<li><a href="#oracle_sw_source_local">oracle_sw_source_local</a></li>
-<li><a href="#oracle_sw_source_www">oracle_sw_source_www</a></li>
-<li><a href="#orasw_meta_assert_db_standby_config">orasw_meta_assert_db_standby_config</a></li>
-<li><a href="#orasw_meta_assert_oracle_databases">orasw_meta_assert_oracle_databases</a></li>
-<li><a href="#orasw_meta_cluster_hostgroup">orasw_meta_cluster_hostgroup</a></li>
-<li><a href="#orasw_meta_forced_lang">orasw_meta_forced_lang</a></li>
-<li><a href="#proxy_env">proxy_env</a></li>
-<li><a href="#set_oracle_all_editions_options_state">set_oracle_all_editions_options_state</a></li>
-<li><a href="#shell_aliases">shell_aliases</a></li>
-<li><a href="#shell_ps1">shell_ps1</a></li>
-<li><a href="#ulimit_systemd_mapping">ulimit_systemd_mapping</a></li>
-<li><a href="#use_proxy">use_proxy</a></li>
+<li><a href="/docs/roles/orasw_meta/#_www_download_bin">_www_download_bin</a></li>
+<li><a href="/docs/roles/orasw_meta/#apply_patches_db">apply_patches_db</a></li>
+<li><a href="/docs/roles/orasw_meta/#assert_db_homes_config">assert_db_homes_config</a></li>
+<li><a href="/docs/roles/orasw_meta/#autostartup_service">autostartup_service</a></li>
+<li><a href="/docs/roles/orasw_meta/#autostartup_service_adopt_interval">autostartup_service_adopt_interval</a></li>
+<li><a href="/docs/roles/orasw_meta/#autostartup_service_dependency">autostartup_service_dependency</a></li>
+<li><a href="/docs/roles/orasw_meta/#autostartup_service_mode">autostartup_service_mode</a></li>
+<li><a href="/docs/roles/orasw_meta/#autostartup_service_restart">autostartup_service_restart</a></li>
+<li><a href="/docs/roles/orasw_meta/#autostartup_service_restart_sec">autostartup_service_restart_sec</a></li>
+<li><a href="/docs/roles/orasw_meta/#autostartup_service_shutdown_mode">autostartup_service_shutdown_mode</a></li>
+<li><a href="/docs/roles/orasw_meta/#autostartup_service_start_timeout">autostartup_service_start_timeout</a></li>
+<li><a href="/docs/roles/orasw_meta/#autostartup_service_stop_timeout">autostartup_service_stop_timeout</a></li>
+<li><a href="/docs/roles/orasw_meta/#db_homes_config">db_homes_config</a></li>
+<li><a href="/docs/roles/orasw_meta/#db_homes_installed">db_homes_installed</a></li>
+<li><a href="/docs/roles/orasw_meta/#db_standby_config">db_standby_config</a></li>
+<li><a href="/docs/roles/orasw_meta/#dbenvdir">dbenvdir</a></li>
+<li><a href="/docs/roles/orasw_meta/#dbpasswords">dbpasswords</a></li>
+<li><a href="/docs/roles/orasw_meta/#default_dbpass">default_dbpass</a></li>
+<li><a href="/docs/roles/orasw_meta/#deploy_ocenv">deploy_ocenv</a></li>
+<li><a href="/docs/roles/orasw_meta/#disable_ee_options">disable_ee_options</a></li>
+<li><a href="/docs/roles/orasw_meta/#get_url_ssl_client_cert">get_url_ssl_client_cert</a></li>
+<li><a href="/docs/roles/orasw_meta/#get_url_ssl_client_key">get_url_ssl_client_key</a></li>
+<li><a href="/docs/roles/orasw_meta/#grid_base">grid_base</a></li>
+<li><a href="/docs/roles/orasw_meta/#hostgroup">hostgroup</a></li>
+<li><a href="/docs/roles/orasw_meta/#http_proxy">http_proxy</a></li>
+<li><a href="/docs/roles/orasw_meta/#https_proxy">https_proxy</a></li>
+<li><a href="/docs/roles/orasw_meta/#install_from_nfs">install_from_nfs</a></li>
+<li><a href="/docs/roles/orasw_meta/#is_sw_source_local">is_sw_source_local</a></li>
+<li><a href="/docs/roles/orasw_meta/#listener_port">listener_port</a></li>
+<li><a href="/docs/roles/orasw_meta/#nfs_server_sw">nfs_server_sw</a></li>
+<li><a href="/docs/roles/orasw_meta/#nfs_server_sw_path">nfs_server_sw_path</a></li>
+<li><a href="/docs/roles/orasw_meta/#no_proxy">no_proxy</a></li>
+<li><a href="/docs/roles/orasw_meta/#ocenv_bashrc_init">ocenv_bashrc_init</a></li>
+<li><a href="/docs/roles/orasw_meta/#ocenv_bashrc_init_section">ocenv_bashrc_init_section</a></li>
+<li><a href="/docs/roles/orasw_meta/#opatch_conflict_check">opatch_conflict_check</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_all_editions_options_state">oracle_all_editions_options_state</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_asm_disk_string">oracle_asm_disk_string</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_base">oracle_base</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_databases">oracle_databases</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_dbf_dir_fs">oracle_dbf_dir_fs</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_ee_options_112">oracle_ee_options_112</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_ee_options_121">oracle_ee_options_121</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_ee_options_122">oracle_ee_options_122</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_ee_options_183">oracle_ee_options_183</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_ee_options_193">oracle_ee_options_193</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_ee_options_213">oracle_ee_options_213</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_ee_options_261">oracle_ee_options_261</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_home_gi_cl">oracle_home_gi_cl</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_home_gi_so">oracle_home_gi_so</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_hostname">oracle_hostname</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_install_option_gi">oracle_install_option_gi</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_install_version_gi">oracle_install_version_gi</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_opatch_patch">oracle_opatch_patch</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_pdbs">oracle_pdbs</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_profile_template">oracle_profile_template</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_reco_dir_fs">oracle_reco_dir_fs</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_stage_remote">oracle_stage_remote</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_sw_patches">oracle_sw_patches</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_sw_source_local">oracle_sw_source_local</a></li>
+<li><a href="/docs/roles/orasw_meta/#oracle_sw_source_www">oracle_sw_source_www</a></li>
+<li><a href="/docs/roles/orasw_meta/#orasw_meta_assert_db_standby_config">orasw_meta_assert_db_standby_config</a></li>
+<li><a href="/docs/roles/orasw_meta/#orasw_meta_assert_oracle_databases">orasw_meta_assert_oracle_databases</a></li>
+<li><a href="/docs/roles/orasw_meta/#orasw_meta_cluster_hostgroup">orasw_meta_cluster_hostgroup</a></li>
+<li><a href="/docs/roles/orasw_meta/#orasw_meta_forced_lang">orasw_meta_forced_lang</a></li>
+<li><a href="/docs/roles/orasw_meta/#proxy_env">proxy_env</a></li>
+<li><a href="/docs/roles/orasw_meta/#set_oracle_all_editions_options_state">set_oracle_all_editions_options_state</a></li>
+<li><a href="/docs/roles/orasw_meta/#shell_aliases">shell_aliases</a></li>
+<li><a href="/docs/roles/orasw_meta/#shell_ps1">shell_ps1</a></li>
+<li><a href="/docs/roles/orasw_meta/#ulimit_systemd_mapping">ulimit_systemd_mapping</a></li>
+<li><a href="/docs/roles/orasw_meta/#use_proxy">use_proxy</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#open-tasks">Open Tasks</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/orasw_meta/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/orasw_meta/#open-tasks">Open Tasks</a></li>
+<li><a href="/docs/roles/orasw_meta/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/orasw_meta/#license">License</a></li>
+<li><a href="/docs/roles/orasw_meta/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -25226,58 +25260,58 @@ Each area of AutoUpgrade has its own task file, which must be called with <code>
 <p>See <code>doc/guides/autoupgrade_upgrade.adoc</code> for the upgrade of PDBs.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/autoupgrade/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/autoupgrade/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#autoupgrade_download_dir">autoupgrade_download_dir</a></li>
-<li><a href="#autoupgrade_download_filename_regex">autoupgrade_download_filename_regex</a></li>
-<li><a href="#autoupgrade_download_gold_image">autoupgrade_download_gold_image</a></li>
-<li><a href="#autoupgrade_download_gold_image_latest">autoupgrade_download_gold_image_latest</a></li>
-<li><a href="#autoupgrade_download_gold_image_prefix">autoupgrade_download_gold_image_prefix</a></li>
-<li><a href="#autoupgrade_download_gold_image_prefix_gi">autoupgrade_download_gold_image_prefix_gi</a></li>
-<li><a href="#autoupgrade_download_gold_image_rename">autoupgrade_download_gold_image_rename</a></li>
-<li><a href="#autoupgrade_download_latest">autoupgrade_download_latest</a></li>
-<li><a href="#autoupgrade_download_patches">autoupgrade_download_patches</a></li>
-<li><a href="#autoupgrade_download_platform">autoupgrade_download_platform</a></li>
-<li><a href="#autoupgrade_download_supported_releases">autoupgrade_download_supported_releases</a></li>
-<li><a href="#autoupgrade_download_use_oracle_sw_patches">autoupgrade_download_use_oracle_sw_patches</a></li>
-<li><a href="#autoupgrade_force_update">autoupgrade_force_update</a></li>
-<li><a href="#autoupgrade_home">autoupgrade_home</a></li>
-<li><a href="#autoupgrade_jar">autoupgrade_jar</a></li>
-<li><a href="#autoupgrade_jar_filesource">autoupgrade_jar_filesource</a></li>
-<li><a href="#autoupgrade_jar_url">autoupgrade_jar_url</a></li>
-<li><a href="#autoupgrade_java_home">autoupgrade_java_home</a></li>
-<li><a href="#autoupgrade_java_options">autoupgrade_java_options</a></li>
-<li><a href="#autoupgrade_keystore">autoupgrade_keystore</a></li>
-<li><a href="#autoupgrade_keystore_fail_on_invalid_credentials">autoupgrade_keystore_fail_on_invalid_credentials</a></li>
-<li><a href="#autoupgrade_keystore_manage">autoupgrade_keystore_manage</a></li>
-<li><a href="#autoupgrade_keystore_no_log">autoupgrade_keystore_no_log</a></li>
-<li><a href="#autoupgrade_keystore_password">autoupgrade_keystore_password</a></li>
-<li><a href="#autoupgrade_keystore_recreate">autoupgrade_keystore_recreate</a></li>
-<li><a href="#autoupgrade_keystore_timeout">autoupgrade_keystore_timeout</a></li>
-<li><a href="#autoupgrade_local_home">autoupgrade_local_home</a></li>
-<li><a href="#autoupgrade_local_java_home">autoupgrade_local_java_home</a></li>
-<li><a href="#autoupgrade_log_dir">autoupgrade_log_dir</a></li>
-<li><a href="#autoupgrade_proxy_check">autoupgrade_proxy_check</a></li>
-<li><a href="#autoupgrade_proxy_check_timeout">autoupgrade_proxy_check_timeout</a></li>
-<li><a href="#autoupgrade_proxy_check_urls">autoupgrade_proxy_check_urls</a></li>
-<li><a href="#autoupgrade_proxy_password">autoupgrade_proxy_password</a></li>
-<li><a href="#autoupgrade_proxy_username">autoupgrade_proxy_username</a></li>
-<li><a href="#autoupgrade_run_local">autoupgrade_run_local</a></li>
-<li><a href="#autoupgrade_upgrade_clear_recovery_data">autoupgrade_upgrade_clear_recovery_data</a></li>
-<li><a href="#autoupgrade_upgrade_fail_on_precheck_errors">autoupgrade_upgrade_fail_on_precheck_errors</a></li>
-<li><a href="#autoupgrade_upgrade_global_parameters">autoupgrade_upgrade_global_parameters</a></li>
-<li><a href="#autoupgrade_upgrade_parameters">autoupgrade_upgrade_parameters</a></li>
-<li><a href="#autoupgrade_upgrade_pdbs">autoupgrade_upgrade_pdbs</a></li>
-<li><a href="#autoupgrade_upgrade_poll">autoupgrade_upgrade_poll</a></li>
-<li><a href="#autoupgrade_upgrade_restoration">autoupgrade_upgrade_restoration</a></li>
-<li><a href="#autoupgrade_upgrade_timeout">autoupgrade_upgrade_timeout</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_dir">autoupgrade_download_dir</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_filename_regex">autoupgrade_download_filename_regex</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image">autoupgrade_download_gold_image</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image_latest">autoupgrade_download_gold_image_latest</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image_prefix">autoupgrade_download_gold_image_prefix</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image_prefix_gi">autoupgrade_download_gold_image_prefix_gi</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image_rename">autoupgrade_download_gold_image_rename</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_latest">autoupgrade_download_latest</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_patches">autoupgrade_download_patches</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_platform">autoupgrade_download_platform</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_supported_releases">autoupgrade_download_supported_releases</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_use_oracle_sw_patches">autoupgrade_download_use_oracle_sw_patches</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_force_update">autoupgrade_force_update</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_home">autoupgrade_home</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_jar">autoupgrade_jar</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_jar_filesource">autoupgrade_jar_filesource</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_jar_url">autoupgrade_jar_url</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_java_home">autoupgrade_java_home</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_java_options">autoupgrade_java_options</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore">autoupgrade_keystore</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_fail_on_invalid_credentials">autoupgrade_keystore_fail_on_invalid_credentials</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_manage">autoupgrade_keystore_manage</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_no_log">autoupgrade_keystore_no_log</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_password">autoupgrade_keystore_password</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_recreate">autoupgrade_keystore_recreate</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_timeout">autoupgrade_keystore_timeout</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_local_home">autoupgrade_local_home</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_local_java_home">autoupgrade_local_java_home</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_log_dir">autoupgrade_log_dir</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_check">autoupgrade_proxy_check</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_check_timeout">autoupgrade_proxy_check_timeout</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_check_urls">autoupgrade_proxy_check_urls</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_password">autoupgrade_proxy_password</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_username">autoupgrade_proxy_username</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_run_local">autoupgrade_run_local</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_clear_recovery_data">autoupgrade_upgrade_clear_recovery_data</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_fail_on_precheck_errors">autoupgrade_upgrade_fail_on_precheck_errors</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_global_parameters">autoupgrade_upgrade_global_parameters</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_parameters">autoupgrade_upgrade_parameters</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_pdbs">autoupgrade_upgrade_pdbs</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_poll">autoupgrade_upgrade_poll</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_restoration">autoupgrade_upgrade_restoration</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_timeout">autoupgrade_upgrade_timeout</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/autoupgrade/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/autoupgrade/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/autoupgrade/#license">License</a></li>
+<li><a href="/docs/roles/autoupgrade/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -25888,74 +25922,74 @@ Requires a Fast Recovery Area and Enterprise Edition.</p>
 	<p>Role to configure the hostsystem for ansible-oracle</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/orahost/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/orahost/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#asmlib_rpm">asmlib_rpm</a></li>
-<li><a href="#asmlib_rpm_el6">asmlib_rpm_el6</a></li>
-<li><a href="#asmlib_rpm_el7">asmlib_rpm_el7</a></li>
-<li><a href="#asmlib_rpm_el8">asmlib_rpm_el8</a></li>
-<li><a href="#asmlib_rpm_sles">asmlib_rpm_sles</a></li>
-<li><a href="#asmlibsupport_rpm">asmlibsupport_rpm</a></li>
-<li><a href="#asmlibsupport_rpm_el6">asmlibsupport_rpm_el6</a></li>
-<li><a href="#asmlibsupport_rpm_el7">asmlibsupport_rpm_el7</a></li>
-<li><a href="#asmlibsupport_rpm_el8">asmlibsupport_rpm_el8</a></li>
-<li><a href="#configure_etc_hosts">configure_etc_hosts</a></li>
-<li><a href="#configure_hugepages">configure_hugepages</a></li>
-<li><a href="#configure_hugepages_by">configure_hugepages_by</a></li>
-<li><a href="#configure_interconnect">configure_interconnect</a></li>
-<li><a href="#configure_limits">configure_limits</a></li>
-<li><a href="#configure_limits_pam">configure_limits_pam</a></li>
-<li><a href="#configure_oracle_sudo">configure_oracle_sudo</a></li>
-<li><a href="#configure_ssh">configure_ssh</a></li>
-<li><a href="#disable_firewall">disable_firewall</a></li>
-<li><a href="#disable_numa_boot">disable_numa_boot</a></li>
-<li><a href="#disable_selinux">disable_selinux</a></li>
-<li><a href="#etc_hosts_entries">etc_hosts_entries</a></li>
-<li><a href="#etc_hosts_ip">etc_hosts_ip</a></li>
-<li><a href="#extra_hugepages_per_instance">extra_hugepages_per_instance</a></li>
-<li><a href="#extrarepos_disabled">extrarepos_disabled</a></li>
-<li><a href="#extrarepos_enabled">extrarepos_enabled</a></li>
-<li><a href="#firewall_open_listener_ports">firewall_open_listener_ports</a></li>
-<li><a href="#firewall_service">firewall_service</a></li>
-<li><a href="#grid_users">grid_users</a></li>
-<li><a href="#host_fs_layout">host_fs_layout</a></li>
-<li><a href="#install_os_packages">install_os_packages</a></li>
-<li><a href="#keyfile">keyfile</a></li>
-<li><a href="#max_size_in_gb_hugepages">max_size_in_gb_hugepages</a></li>
-<li><a href="#nr_hugepages">nr_hugepages</a></li>
-<li><a href="#nr_hugepages_memory">nr_hugepages_memory</a></li>
-<li><a href="#nr_hugepages_percent">nr_hugepages_percent</a></li>
-<li><a href="#old_ssh_config">old_ssh_config</a></li>
-<li><a href="#oracle_asm_packages">oracle_asm_packages</a></li>
-<li><a href="#oracle_asm_packages_sles">oracle_asm_packages_sles</a></li>
-<li><a href="#oracle_extra_firewall_ports">oracle_extra_firewall_ports</a></li>
-<li><a href="#oracle_groups">oracle_groups</a></li>
-<li><a href="#oracle_hugepages">oracle_hugepages</a></li>
-<li><a href="#oracle_hugepages_sysctl_file">oracle_hugepages_sysctl_file</a></li>
-<li><a href="#oracle_ic_net">oracle_ic_net</a></li>
-<li><a href="#oracle_packages">oracle_packages</a></li>
-<li><a href="#oracle_packages_el8">oracle_packages_el8</a></li>
-<li><a href="#oracle_packages_el9">oracle_packages_el9</a></li>
-<li><a href="#oracle_packages_sles_multi">oracle_packages_sles_multi</a></li>
-<li><a href="#oracle_sysctl">oracle_sysctl</a></li>
-<li><a href="#oracle_sysctl_file">oracle_sysctl_file</a></li>
-<li><a href="#oracle_users">oracle_users</a></li>
-<li><a href="#os_family_supported">os_family_supported</a></li>
-<li><a href="#os_min_supported_version">os_min_supported_version</a></li>
-<li><a href="#percent_hugepages">percent_hugepages</a></li>
-<li><a href="#size_in_gb_hugepages">size_in_gb_hugepages</a></li>
-<li><a href="#ssh_keys">ssh_keys</a></li>
-<li><a href="#sudoers_template">sudoers_template</a></li>
-<li><a href="#transparent_hugepage_disable">transparent_hugepage_disable</a></li>
-<li><a href="#transparent_hugepage_disable_by_grub">transparent_hugepage_disable_by_grub</a></li>
+<li><a href="/docs/roles/orahost/#asmlib_rpm">asmlib_rpm</a></li>
+<li><a href="/docs/roles/orahost/#asmlib_rpm_el6">asmlib_rpm_el6</a></li>
+<li><a href="/docs/roles/orahost/#asmlib_rpm_el7">asmlib_rpm_el7</a></li>
+<li><a href="/docs/roles/orahost/#asmlib_rpm_el8">asmlib_rpm_el8</a></li>
+<li><a href="/docs/roles/orahost/#asmlib_rpm_sles">asmlib_rpm_sles</a></li>
+<li><a href="/docs/roles/orahost/#asmlibsupport_rpm">asmlibsupport_rpm</a></li>
+<li><a href="/docs/roles/orahost/#asmlibsupport_rpm_el6">asmlibsupport_rpm_el6</a></li>
+<li><a href="/docs/roles/orahost/#asmlibsupport_rpm_el7">asmlibsupport_rpm_el7</a></li>
+<li><a href="/docs/roles/orahost/#asmlibsupport_rpm_el8">asmlibsupport_rpm_el8</a></li>
+<li><a href="/docs/roles/orahost/#configure_etc_hosts">configure_etc_hosts</a></li>
+<li><a href="/docs/roles/orahost/#configure_hugepages">configure_hugepages</a></li>
+<li><a href="/docs/roles/orahost/#configure_hugepages_by">configure_hugepages_by</a></li>
+<li><a href="/docs/roles/orahost/#configure_interconnect">configure_interconnect</a></li>
+<li><a href="/docs/roles/orahost/#configure_limits">configure_limits</a></li>
+<li><a href="/docs/roles/orahost/#configure_limits_pam">configure_limits_pam</a></li>
+<li><a href="/docs/roles/orahost/#configure_oracle_sudo">configure_oracle_sudo</a></li>
+<li><a href="/docs/roles/orahost/#configure_ssh">configure_ssh</a></li>
+<li><a href="/docs/roles/orahost/#disable_firewall">disable_firewall</a></li>
+<li><a href="/docs/roles/orahost/#disable_numa_boot">disable_numa_boot</a></li>
+<li><a href="/docs/roles/orahost/#disable_selinux">disable_selinux</a></li>
+<li><a href="/docs/roles/orahost/#etc_hosts_entries">etc_hosts_entries</a></li>
+<li><a href="/docs/roles/orahost/#etc_hosts_ip">etc_hosts_ip</a></li>
+<li><a href="/docs/roles/orahost/#extra_hugepages_per_instance">extra_hugepages_per_instance</a></li>
+<li><a href="/docs/roles/orahost/#extrarepos_disabled">extrarepos_disabled</a></li>
+<li><a href="/docs/roles/orahost/#extrarepos_enabled">extrarepos_enabled</a></li>
+<li><a href="/docs/roles/orahost/#firewall_open_listener_ports">firewall_open_listener_ports</a></li>
+<li><a href="/docs/roles/orahost/#firewall_service">firewall_service</a></li>
+<li><a href="/docs/roles/orahost/#grid_users">grid_users</a></li>
+<li><a href="/docs/roles/orahost/#host_fs_layout">host_fs_layout</a></li>
+<li><a href="/docs/roles/orahost/#install_os_packages">install_os_packages</a></li>
+<li><a href="/docs/roles/orahost/#keyfile">keyfile</a></li>
+<li><a href="/docs/roles/orahost/#max_size_in_gb_hugepages">max_size_in_gb_hugepages</a></li>
+<li><a href="/docs/roles/orahost/#nr_hugepages">nr_hugepages</a></li>
+<li><a href="/docs/roles/orahost/#nr_hugepages_memory">nr_hugepages_memory</a></li>
+<li><a href="/docs/roles/orahost/#nr_hugepages_percent">nr_hugepages_percent</a></li>
+<li><a href="/docs/roles/orahost/#old_ssh_config">old_ssh_config</a></li>
+<li><a href="/docs/roles/orahost/#oracle_asm_packages">oracle_asm_packages</a></li>
+<li><a href="/docs/roles/orahost/#oracle_asm_packages_sles">oracle_asm_packages_sles</a></li>
+<li><a href="/docs/roles/orahost/#oracle_extra_firewall_ports">oracle_extra_firewall_ports</a></li>
+<li><a href="/docs/roles/orahost/#oracle_groups">oracle_groups</a></li>
+<li><a href="/docs/roles/orahost/#oracle_hugepages">oracle_hugepages</a></li>
+<li><a href="/docs/roles/orahost/#oracle_hugepages_sysctl_file">oracle_hugepages_sysctl_file</a></li>
+<li><a href="/docs/roles/orahost/#oracle_ic_net">oracle_ic_net</a></li>
+<li><a href="/docs/roles/orahost/#oracle_packages">oracle_packages</a></li>
+<li><a href="/docs/roles/orahost/#oracle_packages_el8">oracle_packages_el8</a></li>
+<li><a href="/docs/roles/orahost/#oracle_packages_el9">oracle_packages_el9</a></li>
+<li><a href="/docs/roles/orahost/#oracle_packages_sles_multi">oracle_packages_sles_multi</a></li>
+<li><a href="/docs/roles/orahost/#oracle_sysctl">oracle_sysctl</a></li>
+<li><a href="/docs/roles/orahost/#oracle_sysctl_file">oracle_sysctl_file</a></li>
+<li><a href="/docs/roles/orahost/#oracle_users">oracle_users</a></li>
+<li><a href="/docs/roles/orahost/#os_family_supported">os_family_supported</a></li>
+<li><a href="/docs/roles/orahost/#os_min_supported_version">os_min_supported_version</a></li>
+<li><a href="/docs/roles/orahost/#percent_hugepages">percent_hugepages</a></li>
+<li><a href="/docs/roles/orahost/#size_in_gb_hugepages">size_in_gb_hugepages</a></li>
+<li><a href="/docs/roles/orahost/#ssh_keys">ssh_keys</a></li>
+<li><a href="/docs/roles/orahost/#sudoers_template">sudoers_template</a></li>
+<li><a href="/docs/roles/orahost/#transparent_hugepage_disable">transparent_hugepage_disable</a></li>
+<li><a href="/docs/roles/orahost/#transparent_hugepage_disable_by_grub">transparent_hugepage_disable_by_grub</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#open-tasks">Open Tasks</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/orahost/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/orahost/#open-tasks">Open Tasks</a></li>
+<li><a href="/docs/roles/orahost/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/orahost/#license">License</a></li>
+<li><a href="/docs/roles/orahost/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -26596,26 +26630,26 @@ The role replaces the removed role <code>cxoracle</code>.</p>
 <p>This role has a dependency to <code>orasw_meta</code>.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/pyoracledb/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/pyoracledb/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#pyoracledb_extra_args">pyoracledb_extra_args</a></li>
-<li><a href="#pyoracledb_http_proxy">pyoracledb_http_proxy</a></li>
-<li><a href="#pyoracledb_install">pyoracledb_install</a></li>
-<li><a href="#pyoracledb_umask">pyoracledb_umask</a></li>
-<li><a href="#pyoracledb_use_proxy">pyoracledb_use_proxy</a></li>
-<li><a href="#pyoracledb_version">pyoracledb_version</a></li>
-<li><a href="#pyoracledb_version_py36">pyoracledb_version_py36</a></li>
-<li><a href="#pyoracledb_version_py37">pyoracledb_version_py37</a></li>
-<li><a href="#pyoracledb_version_py38">pyoracledb_version_py38</a></li>
-<li><a href="#pyoracledb_version_py39">pyoracledb_version_py39</a></li>
-<li><a href="#pyoracledb_wheel_dir">pyoracledb_wheel_dir</a></li>
+<li><a href="/docs/roles/pyoracledb/#pyoracledb_extra_args">pyoracledb_extra_args</a></li>
+<li><a href="/docs/roles/pyoracledb/#pyoracledb_http_proxy">pyoracledb_http_proxy</a></li>
+<li><a href="/docs/roles/pyoracledb/#pyoracledb_install">pyoracledb_install</a></li>
+<li><a href="/docs/roles/pyoracledb/#pyoracledb_umask">pyoracledb_umask</a></li>
+<li><a href="/docs/roles/pyoracledb/#pyoracledb_use_proxy">pyoracledb_use_proxy</a></li>
+<li><a href="/docs/roles/pyoracledb/#pyoracledb_version">pyoracledb_version</a></li>
+<li><a href="/docs/roles/pyoracledb/#pyoracledb_version_py36">pyoracledb_version_py36</a></li>
+<li><a href="/docs/roles/pyoracledb/#pyoracledb_version_py37">pyoracledb_version_py37</a></li>
+<li><a href="/docs/roles/pyoracledb/#pyoracledb_version_py38">pyoracledb_version_py38</a></li>
+<li><a href="/docs/roles/pyoracledb/#pyoracledb_version_py39">pyoracledb_version_py39</a></li>
+<li><a href="/docs/roles/pyoracledb/#pyoracledb_wheel_dir">pyoracledb_wheel_dir</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/pyoracledb/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/pyoracledb/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/pyoracledb/#license">License</a></li>
+<li><a href="/docs/roles/pyoracledb/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -26735,22 +26769,22 @@ Add a pip wheel to the directory for target hosts with an older pip, e.g. <code>
 <p>The inventory structure is described in <code>doc/guides/standby_databases.adoc</code>.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oradb_standby/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_standby/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#oradb_standby_broker_create">oradb_standby_broker_create</a></li>
-<li><a href="#oradb_standby_flashback_delay">oradb_standby_flashback_delay</a></li>
-<li><a href="#oradb_standby_flashback_retries">oradb_standby_flashback_retries</a></li>
-<li><a href="#oradb_standby_rman_compressed">oradb_standby_rman_compressed</a></li>
-<li><a href="#oradb_standby_rman_logdir">oradb_standby_rman_logdir</a></li>
-<li><a href="#oradb_standby_rman_parallel">oradb_standby_rman_parallel</a></li>
-<li><a href="#oradb_standby_start_apply">oradb_standby_start_apply</a></li>
+<li><a href="/docs/roles/oradb_standby/#oradb_standby_broker_create">oradb_standby_broker_create</a></li>
+<li><a href="/docs/roles/oradb_standby/#oradb_standby_flashback_delay">oradb_standby_flashback_delay</a></li>
+<li><a href="/docs/roles/oradb_standby/#oradb_standby_flashback_retries">oradb_standby_flashback_retries</a></li>
+<li><a href="/docs/roles/oradb_standby/#oradb_standby_rman_compressed">oradb_standby_rman_compressed</a></li>
+<li><a href="/docs/roles/oradb_standby/#oradb_standby_rman_logdir">oradb_standby_rman_logdir</a></li>
+<li><a href="/docs/roles/oradb_standby/#oradb_standby_rman_parallel">oradb_standby_rman_parallel</a></li>
+<li><a href="/docs/roles/oradb_standby/#oradb_standby_start_apply">oradb_standby_start_apply</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_standby/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_standby/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_standby/#license">License</a></li>
+<li><a href="/docs/roles/oradb_standby/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -26843,38 +26877,38 @@ of the standby database.</p>
 </ul>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oraswgi_install/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oraswgi_install/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#cvuqdisk_rpm">cvuqdisk_rpm</a></li>
-<li><a href="#default_dbpass">default_dbpass</a></li>
-<li><a href="#default_gipass">default_gipass</a></li>
-<li><a href="#endoracle_scan_port">endoracle_scan_port</a></li>
-<li><a href="#gi_ignoreprereq">gi_ignoreprereq</a></li>
-<li><a href="#gi_switch_back">gi_switch_back</a></li>
-<li><a href="#oracle_asm_init_dg">oracle_asm_init_dg</a></li>
-<li><a href="#oracle_asm_storage_option">oracle_asm_storage_option</a></li>
-<li><a href="#oracle_cluster_mgmdb">oracle_cluster_mgmdb</a></li>
-<li><a href="#oracle_cluster_name">oracle_cluster_name</a></li>
-<li><a href="#oracle_gi_cluster_type">oracle_gi_cluster_type</a></li>
-<li><a href="#oracle_gi_gns_subdomain">oracle_gi_gns_subdomain</a></li>
-<li><a href="#oracle_gi_gns_vip">oracle_gi_gns_vip</a></li>
-<li><a href="#oracle_gi_nic_priv">oracle_gi_nic_priv</a></li>
-<li><a href="#oracle_gi_nic_pub">oracle_gi_nic_pub</a></li>
-<li><a href="#oracle_ic_net">oracle_ic_net</a></li>
-<li><a href="#oracle_scan">oracle_scan</a></li>
-<li><a href="#oracle_scan_port">oracle_scan_port</a></li>
-<li><a href="#oracle_sw_image_gi">oracle_sw_image_gi</a></li>
-<li><a href="#oracle_vip">oracle_vip</a></li>
-<li><a href="#oraswgi_install_remove_obsolete_homes">oraswgi_install_remove_obsolete_homes</a></li>
-<li><a href="#run_configtoolallcommand">run_configtoolallcommand</a></li>
+<li><a href="/docs/roles/oraswgi_install/#cvuqdisk_rpm">cvuqdisk_rpm</a></li>
+<li><a href="/docs/roles/oraswgi_install/#default_dbpass">default_dbpass</a></li>
+<li><a href="/docs/roles/oraswgi_install/#default_gipass">default_gipass</a></li>
+<li><a href="/docs/roles/oraswgi_install/#endoracle_scan_port">endoracle_scan_port</a></li>
+<li><a href="/docs/roles/oraswgi_install/#gi_ignoreprereq">gi_ignoreprereq</a></li>
+<li><a href="/docs/roles/oraswgi_install/#gi_switch_back">gi_switch_back</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oracle_asm_init_dg">oracle_asm_init_dg</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oracle_asm_storage_option">oracle_asm_storage_option</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oracle_cluster_mgmdb">oracle_cluster_mgmdb</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oracle_cluster_name">oracle_cluster_name</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oracle_gi_cluster_type">oracle_gi_cluster_type</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oracle_gi_gns_subdomain">oracle_gi_gns_subdomain</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oracle_gi_gns_vip">oracle_gi_gns_vip</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oracle_gi_nic_priv">oracle_gi_nic_priv</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oracle_gi_nic_pub">oracle_gi_nic_pub</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oracle_ic_net">oracle_ic_net</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oracle_scan">oracle_scan</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oracle_scan_port">oracle_scan_port</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oracle_sw_image_gi">oracle_sw_image_gi</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oracle_vip">oracle_vip</a></li>
+<li><a href="/docs/roles/oraswgi_install/#oraswgi_install_remove_obsolete_homes">oraswgi_install_remove_obsolete_homes</a></li>
+<li><a href="/docs/roles/oraswgi_install/#run_configtoolallcommand">run_configtoolallcommand</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#open-tasks">Open Tasks</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oraswgi_install/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oraswgi_install/#open-tasks">Open Tasks</a></li>
+<li><a href="/docs/roles/oraswgi_install/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oraswgi_install/#license">License</a></li>
+<li><a href="/docs/roles/oraswgi_install/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -27093,21 +27127,21 @@ e.g. the old home after an Out-of-Place Patching.</p>
 	<p>Create, modify and remove Oracle Databases</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oradb_manage_db/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_manage_db/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#dbca_templatename">dbca_templatename</a></li>
-<li><a href="#hostgroup_hub">hostgroup_hub</a></li>
-<li><a href="#listener_name">listener_name</a></li>
-<li><a href="#oracle_gi_cluster_type">oracle_gi_cluster_type</a></li>
-<li><a href="#oradb_manage_db_dbca_ignore_prereq_failure">oradb_manage_db_dbca_ignore_prereq_failure</a></li>
+<li><a href="/docs/roles/oradb_manage_db/#dbca_templatename">dbca_templatename</a></li>
+<li><a href="/docs/roles/oradb_manage_db/#hostgroup_hub">hostgroup_hub</a></li>
+<li><a href="/docs/roles/oradb_manage_db/#listener_name">listener_name</a></li>
+<li><a href="/docs/roles/oradb_manage_db/#oracle_gi_cluster_type">oracle_gi_cluster_type</a></li>
+<li><a href="/docs/roles/oradb_manage_db/#oradb_manage_db_dbca_ignore_prereq_failure">oradb_manage_db_dbca_ignore_prereq_failure</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#open-tasks">Open Tasks</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_manage_db/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_manage_db/#open-tasks">Open Tasks</a></li>
+<li><a href="/docs/roles/oradb_manage_db/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_manage_db/#license">License</a></li>
+<li><a href="/docs/roles/oradb_manage_db/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -27203,48 +27237,48 @@ of the database (e.g. a SCAN without DNS for RAC databases).</p>
 	<p>Meta role used by other roles to share variable defaults.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/orahost_meta/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/orahost_meta/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#asm_diskgroups">asm_diskgroups</a></li>
-<li><a href="#asmadmin_group">asmadmin_group</a></li>
-<li><a href="#asmdba_group">asmdba_group</a></li>
-<li><a href="#asmoper_group">asmoper_group</a></li>
-<li><a href="#configure_host_disks">configure_host_disks</a></li>
-<li><a href="#dba_group">dba_group</a></li>
-<li><a href="#device_persistence">device_persistence</a></li>
-<li><a href="#grid_user">grid_user</a></li>
-<li><a href="#grid_user_home">grid_user_home</a></li>
-<li><a href="#oper_group">oper_group</a></li>
-<li><a href="#oracle_group">oracle_group</a></li>
-<li><a href="#oracle_inventory_loc">oracle_inventory_loc</a></li>
-<li><a href="#oracle_nr_bg_processes">oracle_nr_bg_processes</a></li>
-<li><a href="#oracle_rsp_stage">oracle_rsp_stage</a></li>
-<li><a href="#oracle_script_env">oracle_script_env</a></li>
-<li><a href="#oracle_seclimits">oracle_seclimits</a></li>
-<li><a href="#oracle_stage">oracle_stage</a></li>
-<li><a href="#oracle_tmp_stage">oracle_tmp_stage</a></li>
-<li><a href="#oracle_user">oracle_user</a></li>
-<li><a href="#oracle_user_home">oracle_user_home</a></li>
-<li><a href="#orahost_meta_cv_assume_distid">orahost_meta_cv_assume_distid</a></li>
-<li><a href="#orahost_meta_java_env">orahost_meta_java_env</a></li>
-<li><a href="#orahost_meta_java_options">orahost_meta_java_options</a></li>
-<li><a href="#orahost_meta_tmp_stage_os_managed">orahost_meta_tmp_stage_os_managed</a></li>
-<li><a href="#orahost_meta_tmpdir">orahost_meta_tmpdir</a></li>
-<li><a href="#orahost_min_swap_mb">orahost_min_swap_mb</a></li>
-<li><a href="#orahost_ssh_hostkeytypes">orahost_ssh_hostkeytypes</a></li>
-<li><a href="#orahost_ssh_key_size">orahost_ssh_key_size</a></li>
-<li><a href="#orahost_ssh_key_type">orahost_ssh_key_type</a></li>
-<li><a href="#orasw_meta_primary_node">orasw_meta_primary_node</a></li>
-<li><a href="#role_separation">role_separation</a></li>
-<li><a href="#scripts_folder">scripts_folder</a></li>
-<li><a href="#sysctl_kernel_sem_force">sysctl_kernel_sem_force</a></li>
+<li><a href="/docs/roles/orahost_meta/#asm_diskgroups">asm_diskgroups</a></li>
+<li><a href="/docs/roles/orahost_meta/#asmadmin_group">asmadmin_group</a></li>
+<li><a href="/docs/roles/orahost_meta/#asmdba_group">asmdba_group</a></li>
+<li><a href="/docs/roles/orahost_meta/#asmoper_group">asmoper_group</a></li>
+<li><a href="/docs/roles/orahost_meta/#configure_host_disks">configure_host_disks</a></li>
+<li><a href="/docs/roles/orahost_meta/#dba_group">dba_group</a></li>
+<li><a href="/docs/roles/orahost_meta/#device_persistence">device_persistence</a></li>
+<li><a href="/docs/roles/orahost_meta/#grid_user">grid_user</a></li>
+<li><a href="/docs/roles/orahost_meta/#grid_user_home">grid_user_home</a></li>
+<li><a href="/docs/roles/orahost_meta/#oper_group">oper_group</a></li>
+<li><a href="/docs/roles/orahost_meta/#oracle_group">oracle_group</a></li>
+<li><a href="/docs/roles/orahost_meta/#oracle_inventory_loc">oracle_inventory_loc</a></li>
+<li><a href="/docs/roles/orahost_meta/#oracle_nr_bg_processes">oracle_nr_bg_processes</a></li>
+<li><a href="/docs/roles/orahost_meta/#oracle_rsp_stage">oracle_rsp_stage</a></li>
+<li><a href="/docs/roles/orahost_meta/#oracle_script_env">oracle_script_env</a></li>
+<li><a href="/docs/roles/orahost_meta/#oracle_seclimits">oracle_seclimits</a></li>
+<li><a href="/docs/roles/orahost_meta/#oracle_stage">oracle_stage</a></li>
+<li><a href="/docs/roles/orahost_meta/#oracle_tmp_stage">oracle_tmp_stage</a></li>
+<li><a href="/docs/roles/orahost_meta/#oracle_user">oracle_user</a></li>
+<li><a href="/docs/roles/orahost_meta/#oracle_user_home">oracle_user_home</a></li>
+<li><a href="/docs/roles/orahost_meta/#orahost_meta_cv_assume_distid">orahost_meta_cv_assume_distid</a></li>
+<li><a href="/docs/roles/orahost_meta/#orahost_meta_java_env">orahost_meta_java_env</a></li>
+<li><a href="/docs/roles/orahost_meta/#orahost_meta_java_options">orahost_meta_java_options</a></li>
+<li><a href="/docs/roles/orahost_meta/#orahost_meta_tmp_stage_os_managed">orahost_meta_tmp_stage_os_managed</a></li>
+<li><a href="/docs/roles/orahost_meta/#orahost_meta_tmpdir">orahost_meta_tmpdir</a></li>
+<li><a href="/docs/roles/orahost_meta/#orahost_min_swap_mb">orahost_min_swap_mb</a></li>
+<li><a href="/docs/roles/orahost_meta/#orahost_ssh_hostkeytypes">orahost_ssh_hostkeytypes</a></li>
+<li><a href="/docs/roles/orahost_meta/#orahost_ssh_key_size">orahost_ssh_key_size</a></li>
+<li><a href="/docs/roles/orahost_meta/#orahost_ssh_key_type">orahost_ssh_key_type</a></li>
+<li><a href="/docs/roles/orahost_meta/#orasw_meta_primary_node">orasw_meta_primary_node</a></li>
+<li><a href="/docs/roles/orahost_meta/#role_separation">role_separation</a></li>
+<li><a href="/docs/roles/orahost_meta/#scripts_folder">scripts_folder</a></li>
+<li><a href="/docs/roles/orahost_meta/#sysctl_kernel_sem_force">sysctl_kernel_sem_force</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/orahost_meta/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/orahost_meta/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/orahost_meta/#license">License</a></li>
+<li><a href="/docs/roles/orahost_meta/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -27632,47 +27666,47 @@ as client of AHF Fleet Insights (role <code>ahf_fleet_insights</code>).</p>
 <p>See <code>doc/guides/ahf.adoc</code> for decisions about the installation.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/ahf/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/ahf/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#ahf_ansible_state_file">ahf_ansible_state_file</a></li>
-<li><a href="#ahf_command_timeout">ahf_command_timeout</a></li>
-<li><a href="#ahf_compliance_autostart">ahf_compliance_autostart</a></li>
-<li><a href="#ahf_compliance_settings">ahf_compliance_settings</a></li>
-<li><a href="#ahf_data_dir">ahf_data_dir</a></li>
-<li><a href="#ahf_data_dir_min_free_mb">ahf_data_dir_min_free_mb</a></li>
-<li><a href="#ahf_fleet_insights_client">ahf_fleet_insights_client</a></li>
-<li><a href="#ahf_fleet_insights_force_register">ahf_fleet_insights_force_register</a></li>
-<li><a href="#ahf_fleet_insights_manage">ahf_fleet_insights_manage</a></li>
-<li><a href="#ahf_fleet_insights_os_user">ahf_fleet_insights_os_user</a></li>
-<li><a href="#ahf_fleet_insights_password">ahf_fleet_insights_password</a></li>
-<li><a href="#ahf_fleet_insights_public_cert">ahf_fleet_insights_public_cert</a></li>
-<li><a href="#ahf_fleet_insights_url">ahf_fleet_insights_url</a></li>
-<li><a href="#ahf_fleet_insights_user">ahf_fleet_insights_user</a></li>
-<li><a href="#ahf_install_mode">ahf_install_mode</a></li>
-<li><a href="#ahf_installer_archive">ahf_installer_archive</a></li>
-<li><a href="#ahf_installer_patterns">ahf_installer_patterns</a></li>
-<li><a href="#ahf_installer_version">ahf_installer_version</a></li>
-<li><a href="#ahf_loc">ahf_loc</a></li>
-<li><a href="#ahf_manage_packages">ahf_manage_packages</a></li>
-<li><a href="#ahf_packages">ahf_packages</a></li>
-<li><a href="#ahf_perl_home">ahf_perl_home</a></li>
-<li><a href="#ahf_properties">ahf_properties</a></li>
-<li><a href="#ahf_settings_force">ahf_settings_force</a></li>
-<li><a href="#ahf_setup_extra_args">ahf_setup_extra_args</a></li>
-<li><a href="#ahf_stage_dir">ahf_stage_dir</a></li>
-<li><a href="#ahf_state">ahf_state</a></li>
-<li><a href="#ahf_tfa_directories">ahf_tfa_directories</a></li>
-<li><a href="#ahf_tfa_enabled">ahf_tfa_enabled</a></li>
-<li><a href="#ahf_tfa_settings">ahf_tfa_settings</a></li>
-<li><a href="#ahf_uninstall_delete_repo">ahf_uninstall_delete_repo</a></li>
-<li><a href="#ahf_upgrade">ahf_upgrade</a></li>
-<li><a href="#ahf_verify_signature">ahf_verify_signature</a></li>
+<li><a href="/docs/roles/ahf/#ahf_ansible_state_file">ahf_ansible_state_file</a></li>
+<li><a href="/docs/roles/ahf/#ahf_command_timeout">ahf_command_timeout</a></li>
+<li><a href="/docs/roles/ahf/#ahf_compliance_autostart">ahf_compliance_autostart</a></li>
+<li><a href="/docs/roles/ahf/#ahf_compliance_settings">ahf_compliance_settings</a></li>
+<li><a href="/docs/roles/ahf/#ahf_data_dir">ahf_data_dir</a></li>
+<li><a href="/docs/roles/ahf/#ahf_data_dir_min_free_mb">ahf_data_dir_min_free_mb</a></li>
+<li><a href="/docs/roles/ahf/#ahf_fleet_insights_client">ahf_fleet_insights_client</a></li>
+<li><a href="/docs/roles/ahf/#ahf_fleet_insights_force_register">ahf_fleet_insights_force_register</a></li>
+<li><a href="/docs/roles/ahf/#ahf_fleet_insights_manage">ahf_fleet_insights_manage</a></li>
+<li><a href="/docs/roles/ahf/#ahf_fleet_insights_os_user">ahf_fleet_insights_os_user</a></li>
+<li><a href="/docs/roles/ahf/#ahf_fleet_insights_password">ahf_fleet_insights_password</a></li>
+<li><a href="/docs/roles/ahf/#ahf_fleet_insights_public_cert">ahf_fleet_insights_public_cert</a></li>
+<li><a href="/docs/roles/ahf/#ahf_fleet_insights_url">ahf_fleet_insights_url</a></li>
+<li><a href="/docs/roles/ahf/#ahf_fleet_insights_user">ahf_fleet_insights_user</a></li>
+<li><a href="/docs/roles/ahf/#ahf_install_mode">ahf_install_mode</a></li>
+<li><a href="/docs/roles/ahf/#ahf_installer_archive">ahf_installer_archive</a></li>
+<li><a href="/docs/roles/ahf/#ahf_installer_patterns">ahf_installer_patterns</a></li>
+<li><a href="/docs/roles/ahf/#ahf_installer_version">ahf_installer_version</a></li>
+<li><a href="/docs/roles/ahf/#ahf_loc">ahf_loc</a></li>
+<li><a href="/docs/roles/ahf/#ahf_manage_packages">ahf_manage_packages</a></li>
+<li><a href="/docs/roles/ahf/#ahf_packages">ahf_packages</a></li>
+<li><a href="/docs/roles/ahf/#ahf_perl_home">ahf_perl_home</a></li>
+<li><a href="/docs/roles/ahf/#ahf_properties">ahf_properties</a></li>
+<li><a href="/docs/roles/ahf/#ahf_settings_force">ahf_settings_force</a></li>
+<li><a href="/docs/roles/ahf/#ahf_setup_extra_args">ahf_setup_extra_args</a></li>
+<li><a href="/docs/roles/ahf/#ahf_stage_dir">ahf_stage_dir</a></li>
+<li><a href="/docs/roles/ahf/#ahf_state">ahf_state</a></li>
+<li><a href="/docs/roles/ahf/#ahf_tfa_directories">ahf_tfa_directories</a></li>
+<li><a href="/docs/roles/ahf/#ahf_tfa_enabled">ahf_tfa_enabled</a></li>
+<li><a href="/docs/roles/ahf/#ahf_tfa_settings">ahf_tfa_settings</a></li>
+<li><a href="/docs/roles/ahf/#ahf_uninstall_delete_repo">ahf_uninstall_delete_repo</a></li>
+<li><a href="/docs/roles/ahf/#ahf_upgrade">ahf_upgrade</a></li>
+<li><a href="/docs/roles/ahf/#ahf_verify_signature">ahf_verify_signature</a></li>
 </ul>
 </li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/ahf/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/ahf/#license">License</a></li>
+<li><a href="/docs/roles/ahf/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -28104,11 +28138,11 @@ from the installation media before the installation.</p>
 	<p>Manage redolog groups in Oracle</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_manage_redo/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_manage_redo/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_manage_redo/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_manage_redo/#license">License</a></li>
+<li><a href="/docs/roles/oradb_manage_redo/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -28161,43 +28195,43 @@ and waits for the web application on <code>ahf_fi_port</code>.</p>
 <p>See <code>doc/guides/ahf.adoc</code>.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/ahf_fleet_insights/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#ahf_fi_cert_days">ahf_fi_cert_days</a></li>
-<li><a href="#ahf_fi_cert_file">ahf_fi_cert_file</a></li>
-<li><a href="#ahf_fi_cert_generate">ahf_fi_cert_generate</a></li>
-<li><a href="#ahf_fi_cert_key_file">ahf_fi_cert_key_file</a></li>
-<li><a href="#ahf_fi_cert_names">ahf_fi_cert_names</a></li>
-<li><a href="#ahf_fi_clamscan">ahf_fi_clamscan</a></li>
-<li><a href="#ahf_fi_db_host">ahf_fi_db_host</a></li>
-<li><a href="#ahf_fi_db_password">ahf_fi_db_password</a></li>
-<li><a href="#ahf_fi_db_port">ahf_fi_db_port</a></li>
-<li><a href="#ahf_fi_db_service">ahf_fi_db_service</a></li>
-<li><a href="#ahf_fi_db_user">ahf_fi_db_user</a></li>
-<li><a href="#ahf_fi_db_wallet">ahf_fi_db_wallet</a></li>
-<li><a href="#ahf_fi_firewall">ahf_fi_firewall</a></li>
-<li><a href="#ahf_fi_install_dir">ahf_fi_install_dir</a></li>
-<li><a href="#ahf_fi_install_user">ahf_fi_install_user</a></li>
-<li><a href="#ahf_fi_installer_archive">ahf_fi_installer_archive</a></li>
-<li><a href="#ahf_fi_instant_client">ahf_fi_instant_client</a></li>
-<li><a href="#ahf_fi_instantclient_repo">ahf_fi_instantclient_repo</a></li>
-<li><a href="#ahf_fi_java_home">ahf_fi_java_home</a></li>
-<li><a href="#ahf_fi_manage_packages">ahf_fi_manage_packages</a></li>
-<li><a href="#ahf_fi_packages">ahf_fi_packages</a></li>
-<li><a href="#ahf_fi_port">ahf_fi_port</a></li>
-<li><a href="#ahf_fi_public_cert_fetch">ahf_fi_public_cert_fetch</a></li>
-<li><a href="#ahf_fi_registration_password">ahf_fi_registration_password</a></li>
-<li><a href="#ahf_fi_registration_user">ahf_fi_registration_user</a></li>
-<li><a href="#ahf_fi_stage_dir">ahf_fi_stage_dir</a></li>
-<li><a href="#ahf_fi_start_timeout">ahf_fi_start_timeout</a></li>
-<li><a href="#ahf_fi_upgrade">ahf_fi_upgrade</a></li>
-<li><a href="#ahf_fi_verify_signature">ahf_fi_verify_signature</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_cert_days">ahf_fi_cert_days</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_cert_file">ahf_fi_cert_file</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_cert_generate">ahf_fi_cert_generate</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_cert_key_file">ahf_fi_cert_key_file</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_cert_names">ahf_fi_cert_names</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_clamscan">ahf_fi_clamscan</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_db_host">ahf_fi_db_host</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_db_password">ahf_fi_db_password</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_db_port">ahf_fi_db_port</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_db_service">ahf_fi_db_service</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_db_user">ahf_fi_db_user</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_db_wallet">ahf_fi_db_wallet</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_firewall">ahf_fi_firewall</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_install_dir">ahf_fi_install_dir</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_install_user">ahf_fi_install_user</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_installer_archive">ahf_fi_installer_archive</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_instant_client">ahf_fi_instant_client</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_instantclient_repo">ahf_fi_instantclient_repo</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_java_home">ahf_fi_java_home</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_manage_packages">ahf_fi_manage_packages</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_packages">ahf_fi_packages</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_port">ahf_fi_port</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_public_cert_fetch">ahf_fi_public_cert_fetch</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_registration_password">ahf_fi_registration_password</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_registration_user">ahf_fi_registration_user</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_stage_dir">ahf_fi_stage_dir</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_start_timeout">ahf_fi_start_timeout</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_upgrade">ahf_fi_upgrade</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#ahf_fi_verify_signature">ahf_fi_verify_signature</a></li>
 </ul>
 </li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#license">License</a></li>
+<li><a href="/docs/roles/ahf_fleet_insights/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -28429,64 +28463,64 @@ The role starts Fleet Insights (<code>ahffi start</code>), when <code>ahffi stat
 <p>This will create issues and problems in <code>ansible-oracle</code> and is not supported.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/orasw_meta_internal/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#_db_password_cdb">_db_password_cdb</a></li>
-<li><a href="#_db_password_pdb">_db_password_pdb</a></li>
-<li><a href="#_db_service_name">_db_service_name</a></li>
-<li><a href="#_db_service_pdb">_db_service_pdb</a></li>
-<li><a href="#_db_unique_name_for_pdb">_db_unique_name_for_pdb</a></li>
-<li><a href="#_grid_env">_grid_env</a></li>
-<li><a href="#_listener_port_cdb">_listener_port_cdb</a></li>
-<li><a href="#_listener_port_pdb">_listener_port_pdb</a></li>
-<li><a href="#_odb_loop_helper">_odb_loop_helper</a></li>
-<li><a href="#_odb_standby_archivelog_deletion_policy">_odb_standby_archivelog_deletion_policy</a></li>
-<li><a href="#_odb_standby_config">_odb_standby_config</a></li>
-<li><a href="#_odb_standby_create_method">_odb_standby_create_method</a></li>
-<li><a href="#_odb_standby_member">_odb_standby_member</a></li>
-<li><a href="#_odb_standby_others">_odb_standby_others</a></li>
-<li><a href="#_opdb_home">_opdb_home</a></li>
-<li><a href="#_opdb_loop_helper">_opdb_loop_helper</a></li>
-<li><a href="#_oracle_all_editions_options">_oracle_all_editions_options</a></li>
-<li><a href="#_oracle_db_instance_name">_oracle_db_instance_name</a></li>
-<li><a href="#_oracle_db_unique_name">_oracle_db_unique_name</a></li>
-<li><a href="#_oracle_ee_opiton_dict">_oracle_ee_opiton_dict</a></li>
-<li><a href="#_oracle_ee_options_link">_oracle_ee_options_link</a></li>
-<li><a href="#_oracle_ee_options_valid">_oracle_ee_options_valid</a></li>
-<li><a href="#_oracle_env">_oracle_env</a></li>
-<li><a href="#_oracle_env_pdb">_oracle_env_pdb</a></li>
-<li><a href="#_oracle_home_db">_oracle_home_db</a></li>
-<li><a href="#_oracle_home_db_pdb">_oracle_home_db_pdb</a></li>
-<li><a href="#_orasw_meta_standby_sid">_orasw_meta_standby_sid</a></li>
-<li><a href="#cluster_master">cluster_master</a></li>
-<li><a href="#db_mode">db_mode</a></li>
-<li><a href="#db_password">db_password</a></li>
-<li><a href="#db_service_name">db_service_name</a></li>
-<li><a href="#db_user">db_user</a></li>
-<li><a href="#db_version">db_version</a></li>
-<li><a href="#grid_env">grid_env</a></li>
-<li><a href="#listener_home">listener_home</a></li>
-<li><a href="#listener_port_template">listener_port_template</a></li>
-<li><a href="#listener_protocols">listener_protocols</a></li>
-<li><a href="#ocm_response_file">ocm_response_file</a></li>
-<li><a href="#oracle_all_editions_options">oracle_all_editions_options</a></li>
-<li><a href="#oracle_env">oracle_env</a></li>
-<li><a href="#oracle_env_lsnrctl">oracle_env_lsnrctl</a></li>
-<li><a href="#oracle_home_db">oracle_home_db</a></li>
-<li><a href="#oracle_home_gi">oracle_home_gi</a></li>
-<li><a href="#oracle_patch_install">oracle_patch_install</a></li>
-<li><a href="#oracle_patch_stage">oracle_patch_stage</a></li>
-<li><a href="#oracle_patch_stage_remote">oracle_patch_stage_remote</a></li>
-<li><a href="#oracle_stage_install">oracle_stage_install</a></li>
-<li><a href="#oracle_sw_copy">oracle_sw_copy</a></li>
-<li><a href="#oracle_sw_extract_path">oracle_sw_extract_path</a></li>
-<li><a href="#oracle_sw_unpack">oracle_sw_unpack</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_db_password_cdb">_db_password_cdb</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_db_password_pdb">_db_password_pdb</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_db_service_name">_db_service_name</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_db_service_pdb">_db_service_pdb</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_db_unique_name_for_pdb">_db_unique_name_for_pdb</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_grid_env">_grid_env</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_listener_port_cdb">_listener_port_cdb</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_listener_port_pdb">_listener_port_pdb</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_odb_loop_helper">_odb_loop_helper</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_odb_standby_archivelog_deletion_policy">_odb_standby_archivelog_deletion_policy</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_odb_standby_config">_odb_standby_config</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_odb_standby_create_method">_odb_standby_create_method</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_odb_standby_member">_odb_standby_member</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_odb_standby_others">_odb_standby_others</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_opdb_home">_opdb_home</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_opdb_loop_helper">_opdb_loop_helper</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_oracle_all_editions_options">_oracle_all_editions_options</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_oracle_db_instance_name">_oracle_db_instance_name</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_oracle_db_unique_name">_oracle_db_unique_name</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_oracle_ee_opiton_dict">_oracle_ee_opiton_dict</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_oracle_ee_options_link">_oracle_ee_options_link</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_oracle_ee_options_valid">_oracle_ee_options_valid</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_oracle_env">_oracle_env</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_oracle_env_pdb">_oracle_env_pdb</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_oracle_home_db">_oracle_home_db</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_oracle_home_db_pdb">_oracle_home_db_pdb</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#_orasw_meta_standby_sid">_orasw_meta_standby_sid</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#cluster_master">cluster_master</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#db_mode">db_mode</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#db_password">db_password</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#db_service_name">db_service_name</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#db_user">db_user</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#db_version">db_version</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#grid_env">grid_env</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#listener_home">listener_home</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#listener_port_template">listener_port_template</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#listener_protocols">listener_protocols</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#ocm_response_file">ocm_response_file</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#oracle_all_editions_options">oracle_all_editions_options</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#oracle_env">oracle_env</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#oracle_env_lsnrctl">oracle_env_lsnrctl</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#oracle_home_db">oracle_home_db</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#oracle_home_gi">oracle_home_gi</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#oracle_patch_install">oracle_patch_install</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#oracle_patch_stage">oracle_patch_stage</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#oracle_patch_stage_remote">oracle_patch_stage_remote</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#oracle_stage_install">oracle_stage_install</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#oracle_sw_copy">oracle_sw_copy</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#oracle_sw_extract_path">oracle_sw_extract_path</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#oracle_sw_unpack">oracle_sw_unpack</a></li>
 </ul>
 </li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#license">License</a></li>
+<li><a href="/docs/roles/orasw_meta_internal/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -28889,28 +28923,28 @@ Same as the options in <code>$ORACLE_HOME/bin/chopt.ini</code>.
 	<p>Install Oracle Database Software</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oraswdb_install/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oraswdb_install/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#autostartup_service">autostartup_service</a></li>
-<li><a href="#configure_oracle_profile">configure_oracle_profile</a></li>
-<li><a href="#glogin_default_cdb">glogin_default_cdb</a></li>
-<li><a href="#glogin_default_nocdb">glogin_default_nocdb</a></li>
-<li><a href="#hostgroup">hostgroup</a></li>
-<li><a href="#hostgroup_hub">hostgroup_hub</a></li>
-<li><a href="#hostgroup_leaf">hostgroup_leaf</a></li>
-<li><a href="#hostinitdaemon">hostinitdaemon</a></li>
-<li><a href="#oracle_ee_options">oracle_ee_options</a></li>
-<li><a href="#oracle_sw_image_db">oracle_sw_image_db</a></li>
-<li><a href="#oraswdb_install_forcechopt">oraswdb_install_forcechopt</a></li>
-<li><a href="#oraswdb_install_remove_install_images">oraswdb_install_remove_install_images</a></li>
+<li><a href="/docs/roles/oraswdb_install/#autostartup_service">autostartup_service</a></li>
+<li><a href="/docs/roles/oraswdb_install/#configure_oracle_profile">configure_oracle_profile</a></li>
+<li><a href="/docs/roles/oraswdb_install/#glogin_default_cdb">glogin_default_cdb</a></li>
+<li><a href="/docs/roles/oraswdb_install/#glogin_default_nocdb">glogin_default_nocdb</a></li>
+<li><a href="/docs/roles/oraswdb_install/#hostgroup">hostgroup</a></li>
+<li><a href="/docs/roles/oraswdb_install/#hostgroup_hub">hostgroup_hub</a></li>
+<li><a href="/docs/roles/oraswdb_install/#hostgroup_leaf">hostgroup_leaf</a></li>
+<li><a href="/docs/roles/oraswdb_install/#hostinitdaemon">hostinitdaemon</a></li>
+<li><a href="/docs/roles/oraswdb_install/#oracle_ee_options">oracle_ee_options</a></li>
+<li><a href="/docs/roles/oraswdb_install/#oracle_sw_image_db">oracle_sw_image_db</a></li>
+<li><a href="/docs/roles/oraswdb_install/#oraswdb_install_forcechopt">oraswdb_install_forcechopt</a></li>
+<li><a href="/docs/roles/oraswdb_install/#oraswdb_install_remove_install_images">oraswdb_install_remove_install_images</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#open-tasks">Open Tasks</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oraswdb_install/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oraswdb_install/#open-tasks">Open Tasks</a></li>
+<li><a href="/docs/roles/oraswdb_install/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oraswdb_install/#license">License</a></li>
+<li><a href="/docs/roles/oraswdb_install/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -29085,29 +29119,29 @@ unless a <code>filesource</code> dict element provides a full path / complete UR
 <p>All other role variables from <code>oradb_rman</code> are deprecated and will be removed in a future release.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oradb_rman/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_rman/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#oradb_rman_assert_control_file_record_keep_time">oradb_rman_assert_control_file_record_keep_time</a></li>
-<li><a href="#oradb_rman_autofs">oradb_rman_autofs</a></li>
-<li><a href="#oradb_rman_channel_disk_default">oradb_rman_channel_disk_default</a></li>
-<li><a href="#oradb_rman_controlfile_autobackup_disk_default">oradb_rman_controlfile_autobackup_disk_default</a></li>
-<li><a href="#oradb_rman_cron_mkjob">oradb_rman_cron_mkjob</a></li>
-<li><a href="#oradb_rman_cronfile">oradb_rman_cronfile</a></li>
-<li><a href="#oradb_rman_log_dir">oradb_rman_log_dir</a></li>
-<li><a href="#oradb_rman_log_retention">oradb_rman_log_retention</a></li>
-<li><a href="#oradb_rman_retention_policy_default">oradb_rman_retention_policy_default</a></li>
-<li><a href="#oradb_rman_script_dir">oradb_rman_script_dir</a></li>
-<li><a href="#oradb_rman_tns_admin">oradb_rman_tns_admin</a></li>
-<li><a href="#oradb_rman_tnsnames_installed">oradb_rman_tnsnames_installed</a></li>
-<li><a href="#oradb_rman_wallet_loc">oradb_rman_wallet_loc</a></li>
-<li><a href="#oradb_rman_wallet_password">oradb_rman_wallet_password</a></li>
+<li><a href="/docs/roles/oradb_rman/#oradb_rman_assert_control_file_record_keep_time">oradb_rman_assert_control_file_record_keep_time</a></li>
+<li><a href="/docs/roles/oradb_rman/#oradb_rman_autofs">oradb_rman_autofs</a></li>
+<li><a href="/docs/roles/oradb_rman/#oradb_rman_channel_disk_default">oradb_rman_channel_disk_default</a></li>
+<li><a href="/docs/roles/oradb_rman/#oradb_rman_controlfile_autobackup_disk_default">oradb_rman_controlfile_autobackup_disk_default</a></li>
+<li><a href="/docs/roles/oradb_rman/#oradb_rman_cron_mkjob">oradb_rman_cron_mkjob</a></li>
+<li><a href="/docs/roles/oradb_rman/#oradb_rman_cronfile">oradb_rman_cronfile</a></li>
+<li><a href="/docs/roles/oradb_rman/#oradb_rman_log_dir">oradb_rman_log_dir</a></li>
+<li><a href="/docs/roles/oradb_rman/#oradb_rman_log_retention">oradb_rman_log_retention</a></li>
+<li><a href="/docs/roles/oradb_rman/#oradb_rman_retention_policy_default">oradb_rman_retention_policy_default</a></li>
+<li><a href="/docs/roles/oradb_rman/#oradb_rman_script_dir">oradb_rman_script_dir</a></li>
+<li><a href="/docs/roles/oradb_rman/#oradb_rman_tns_admin">oradb_rman_tns_admin</a></li>
+<li><a href="/docs/roles/oradb_rman/#oradb_rman_tnsnames_installed">oradb_rman_tnsnames_installed</a></li>
+<li><a href="/docs/roles/oradb_rman/#oradb_rman_wallet_loc">oradb_rman_wallet_loc</a></li>
+<li><a href="/docs/roles/oradb_rman/#oradb_rman_wallet_password">oradb_rman_wallet_password</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_rman/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_rman/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_rman/#license">License</a></li>
+<li><a href="/docs/roles/oradb_rman/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -29244,41 +29278,41 @@ This is needed for RMAN-Catalogconnections.</p>
 	<p>sets up the host generic stuff</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/common/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/common/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#common_packages">common_packages</a></li>
-<li><a href="#common_packages_el10">common_packages_el10</a></li>
-<li><a href="#common_packages_el6">common_packages_el6</a></li>
-<li><a href="#common_packages_el7">common_packages_el7</a></li>
-<li><a href="#common_packages_el8">common_packages_el8</a></li>
-<li><a href="#common_packages_el9">common_packages_el9</a></li>
-<li><a href="#common_packages_sles">common_packages_sles</a></li>
-<li><a href="#configure_epel_repo">configure_epel_repo</a></li>
-<li><a href="#configure_motd">configure_motd</a></li>
-<li><a href="#configure_ntp">configure_ntp</a></li>
-<li><a href="#configure_public_yum_repo">configure_public_yum_repo</a></li>
-<li><a href="#epel10_rpm">epel10_rpm</a></li>
-<li><a href="#epel6_rpm">epel6_rpm</a></li>
-<li><a href="#epel7_rpm">epel7_rpm</a></li>
-<li><a href="#epel8_rpm">epel8_rpm</a></li>
-<li><a href="#epel9_rpm">epel9_rpm</a></li>
-<li><a href="#http_proxy">http_proxy</a></li>
-<li><a href="#https_proxy">https_proxy</a></li>
-<li><a href="#install_os_packages">install_os_packages</a></li>
-<li><a href="#motd_template">motd_template</a></li>
-<li><a href="#no_proxy">no_proxy</a></li>
-<li><a href="#ntp_type">ntp_type</a></li>
-<li><a href="#ol6_repo_file">ol6_repo_file</a></li>
-<li><a href="#ol7_repo_file">ol7_repo_file</a></li>
-<li><a href="#proxy_env">proxy_env</a></li>
-<li><a href="#use_proxy">use_proxy</a></li>
+<li><a href="/docs/roles/common/#common_packages">common_packages</a></li>
+<li><a href="/docs/roles/common/#common_packages_el10">common_packages_el10</a></li>
+<li><a href="/docs/roles/common/#common_packages_el6">common_packages_el6</a></li>
+<li><a href="/docs/roles/common/#common_packages_el7">common_packages_el7</a></li>
+<li><a href="/docs/roles/common/#common_packages_el8">common_packages_el8</a></li>
+<li><a href="/docs/roles/common/#common_packages_el9">common_packages_el9</a></li>
+<li><a href="/docs/roles/common/#common_packages_sles">common_packages_sles</a></li>
+<li><a href="/docs/roles/common/#configure_epel_repo">configure_epel_repo</a></li>
+<li><a href="/docs/roles/common/#configure_motd">configure_motd</a></li>
+<li><a href="/docs/roles/common/#configure_ntp">configure_ntp</a></li>
+<li><a href="/docs/roles/common/#configure_public_yum_repo">configure_public_yum_repo</a></li>
+<li><a href="/docs/roles/common/#epel10_rpm">epel10_rpm</a></li>
+<li><a href="/docs/roles/common/#epel6_rpm">epel6_rpm</a></li>
+<li><a href="/docs/roles/common/#epel7_rpm">epel7_rpm</a></li>
+<li><a href="/docs/roles/common/#epel8_rpm">epel8_rpm</a></li>
+<li><a href="/docs/roles/common/#epel9_rpm">epel9_rpm</a></li>
+<li><a href="/docs/roles/common/#http_proxy">http_proxy</a></li>
+<li><a href="/docs/roles/common/#https_proxy">https_proxy</a></li>
+<li><a href="/docs/roles/common/#install_os_packages">install_os_packages</a></li>
+<li><a href="/docs/roles/common/#motd_template">motd_template</a></li>
+<li><a href="/docs/roles/common/#no_proxy">no_proxy</a></li>
+<li><a href="/docs/roles/common/#ntp_type">ntp_type</a></li>
+<li><a href="/docs/roles/common/#ol6_repo_file">ol6_repo_file</a></li>
+<li><a href="/docs/roles/common/#ol7_repo_file">ol7_repo_file</a></li>
+<li><a href="/docs/roles/common/#proxy_env">proxy_env</a></li>
+<li><a href="/docs/roles/common/#use_proxy">use_proxy</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/common/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/common/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/common/#license">License</a></li>
+<li><a href="/docs/roles/common/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -29681,15 +29715,15 @@ Usually no need to change it.</p>
 dependency list in meta/main.yml of your role, for instance.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/global_handlers/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/global_handlers/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#restart_on_requirement">restart_on_requirement</a></li>
+<li><a href="/docs/roles/global_handlers/#restart_on_requirement">restart_on_requirement</a></li>
 </ul>
 </li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/global_handlers/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/global_handlers/#license">License</a></li>
+<li><a href="/docs/roles/global_handlers/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -29738,23 +29772,23 @@ or just displays a reboot advice (false)</p>
 <p>Documentation: <a href="https://github.com/oravirt/ansible-oracle/blob/master/doc/guides/apex_ords.adoc">https://github.com/oravirt/ansible-oracle/blob/master/doc/guides/apex_ords.adoc</a></p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oraapex/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oraapex/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#oraapex_base">oraapex_base</a></li>
-<li><a href="#oraapex_default_admin_password">oraapex_default_admin_password</a></li>
-<li><a href="#oraapex_default_files_tablespace">oraapex_default_files_tablespace</a></li>
-<li><a href="#oraapex_default_tablespace">oraapex_default_tablespace</a></li>
-<li><a href="#oraapex_default_temp_tablespace">oraapex_default_temp_tablespace</a></li>
-<li><a href="#oraapex_image_path">oraapex_image_path</a></li>
-<li><a href="#oraapex_rac_primary_node_only">oraapex_rac_primary_node_only</a></li>
-<li><a href="#oraapex_rac_primary_only">oraapex_rac_primary_only</a></li>
+<li><a href="/docs/roles/oraapex/#oraapex_base">oraapex_base</a></li>
+<li><a href="/docs/roles/oraapex/#oraapex_default_admin_password">oraapex_default_admin_password</a></li>
+<li><a href="/docs/roles/oraapex/#oraapex_default_files_tablespace">oraapex_default_files_tablespace</a></li>
+<li><a href="/docs/roles/oraapex/#oraapex_default_tablespace">oraapex_default_tablespace</a></li>
+<li><a href="/docs/roles/oraapex/#oraapex_default_temp_tablespace">oraapex_default_temp_tablespace</a></li>
+<li><a href="/docs/roles/oraapex/#oraapex_image_path">oraapex_image_path</a></li>
+<li><a href="/docs/roles/oraapex/#oraapex_rac_primary_node_only">oraapex_rac_primary_node_only</a></li>
+<li><a href="/docs/roles/oraapex/#oraapex_rac_primary_only">oraapex_rac_primary_only</a></li>
 </ul>
 </li>
-<li><a href="#open-tasks">Open Tasks</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oraapex/#open-tasks">Open Tasks</a></li>
+<li><a href="/docs/roles/oraapex/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oraapex/#license">License</a></li>
+<li><a href="/docs/roles/oraapex/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -29832,11 +29866,11 @@ the images for ORDS. This should not be done on production setups!</p>
 Do not set them in inventory!</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oraasm_manage_diskgroups/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oraasm_manage_diskgroups/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oraasm_manage_diskgroups/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oraasm_manage_diskgroups/#license">License</a></li>
+<li><a href="/docs/roles/oraasm_manage_diskgroups/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -29873,19 +29907,19 @@ Do not set them in inventory!</p>
 	<p>Manage Cluster Verification Utility from Oracle</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oracluvfy/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oracluvfy/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#oracluvfy_archive">oracluvfy_archive</a></li>
-<li><a href="#oracluvfy_archive_filesource">oracluvfy_archive_filesource</a></li>
-<li><a href="#oracluvfy_force_update">oracluvfy_force_update</a></li>
-<li><a href="#oracluvfy_home">oracluvfy_home</a></li>
+<li><a href="/docs/roles/oracluvfy/#oracluvfy_archive">oracluvfy_archive</a></li>
+<li><a href="/docs/roles/oracluvfy/#oracluvfy_archive_filesource">oracluvfy_archive_filesource</a></li>
+<li><a href="/docs/roles/oracluvfy/#oracluvfy_force_update">oracluvfy_force_update</a></li>
+<li><a href="/docs/roles/oracluvfy/#oracluvfy_home">oracluvfy_home</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oracluvfy/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oracluvfy/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oracluvfy/#license">License</a></li>
+<li><a href="/docs/roles/oracluvfy/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -29945,17 +29979,17 @@ path can be forced using <code>oracluvfy_archive_filesource</code> instead.
 	<p>Manage datapatch for Oracle Database</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oradb_datapatch/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_datapatch/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#oradb_datapatch_fail_on_db_not_exist">oradb_datapatch_fail_on_db_not_exist</a></li>
+<li><a href="/docs/roles/oradb_datapatch/#oradb_datapatch_fail_on_db_not_exist">oradb_datapatch_fail_on_db_not_exist</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#open-tasks">Open Tasks</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_datapatch/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_datapatch/#open-tasks">Open Tasks</a></li>
+<li><a href="/docs/roles/oradb_datapatch/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_datapatch/#license">License</a></li>
+<li><a href="/docs/roles/oradb_datapatch/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30006,17 +30040,17 @@ The variable is deprecated and will be removed in a future release!</p>
 	<p>Gather Ansible Facts from database</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oradb_facts/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_facts/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#oradb_facts_db_user">oradb_facts_db_user</a></li>
+<li><a href="/docs/roles/oradb_facts/#oradb_facts_db_user">oradb_facts_db_user</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#open-tasks">Open Tasks</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_facts/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_facts/#open-tasks">Open Tasks</a></li>
+<li><a href="/docs/roles/oradb_facts/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_facts/#license">License</a></li>
+<li><a href="/docs/roles/oradb_facts/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30063,11 +30097,11 @@ The variable is deprecated and will be removed in a future release!</p>
 	<p>Manage grants for users in Oracle Databases</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_manage_grants/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_manage_grants/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_manage_grants/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_manage_grants/#license">License</a></li>
+<li><a href="/docs/roles/oradb_manage_grants/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30108,16 +30142,16 @@ The variable is deprecated and will be removed in a future release!</p>
 	<p>Manage Oracle Database Parameters</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oradb_manage_parameters/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_manage_parameters/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#restart_spparameter_changed">restart_spparameter_changed</a></li>
+<li><a href="/docs/roles/oradb_manage_parameters/#restart_spparameter_changed">restart_spparameter_changed</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_manage_parameters/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_manage_parameters/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_manage_parameters/#license">License</a></li>
+<li><a href="/docs/roles/oradb_manage_parameters/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30172,17 +30206,17 @@ Change the paramter to the rounded value from Oracle to prevent this.</p>
 	<p>Manage pluggable databases in Oracle</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oradb_manage_pdb/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_manage_pdb/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#pdbadmin_password">pdbadmin_password</a></li>
-<li><a href="#pdbadmin_user">pdbadmin_user</a></li>
+<li><a href="/docs/roles/oradb_manage_pdb/#pdbadmin_password">pdbadmin_password</a></li>
+<li><a href="/docs/roles/oradb_manage_pdb/#pdbadmin_user">pdbadmin_user</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_manage_pdb/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_manage_pdb/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_manage_pdb/#license">License</a></li>
+<li><a href="/docs/roles/oradb_manage_pdb/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30233,11 +30267,11 @@ Change the paramter to the rounded value from Oracle to prevent this.</p>
 	<p>Manage database profiles in Oracle</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_manage_profiles/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_manage_profiles/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_manage_profiles/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_manage_profiles/#license">License</a></li>
+<li><a href="/docs/roles/oradb_manage_profiles/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30278,11 +30312,11 @@ Change the paramter to the rounded value from Oracle to prevent this.</p>
 	<p>Manage roles in Oracle</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_manage_roles/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_manage_roles/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_manage_roles/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_manage_roles/#license">License</a></li>
+<li><a href="/docs/roles/oradb_manage_roles/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30321,12 +30355,12 @@ Change the paramter to the rounded value from Oracle to prevent this.</p>
 	<p>Manage services in Oracle</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#open-tasks">Open Tasks</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_manage_services/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_manage_services/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_manage_services/#open-tasks">Open Tasks</a></li>
+<li><a href="/docs/roles/oradb_manage_services/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_manage_services/#license">License</a></li>
+<li><a href="/docs/roles/oradb_manage_services/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30371,19 +30405,19 @@ Change the paramter to the rounded value from Oracle to prevent this.</p>
 <p>Not RAC aware at the moment.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oradb_manage_statspack/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_manage_statspack/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#purgedays">purgedays</a></li>
-<li><a href="#purgeinterval">purgeinterval</a></li>
-<li><a href="#snapinterval">snapinterval</a></li>
-<li><a href="#snaplevel">snaplevel</a></li>
+<li><a href="/docs/roles/oradb_manage_statspack/#purgedays">purgedays</a></li>
+<li><a href="/docs/roles/oradb_manage_statspack/#purgeinterval">purgeinterval</a></li>
+<li><a href="/docs/roles/oradb_manage_statspack/#snapinterval">snapinterval</a></li>
+<li><a href="/docs/roles/oradb_manage_statspack/#snaplevel">snaplevel</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_manage_statspack/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_manage_statspack/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_manage_statspack/#license">License</a></li>
+<li><a href="/docs/roles/oradb_manage_statspack/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30457,11 +30491,11 @@ An example is shown there.</p>
 	<p>Manage Tablespaces in Oracle</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_manage_tablespace/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_manage_tablespace/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_manage_tablespace/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_manage_tablespace/#license">License</a></li>
+<li><a href="/docs/roles/oradb_manage_tablespace/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30502,11 +30536,11 @@ An example is shown there.</p>
 	<p>Manage Users in Oracle</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_manage_users/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_manage_users/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_manage_users/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_manage_users/#license">License</a></li>
+<li><a href="/docs/roles/oradb_manage_users/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30546,18 +30580,18 @@ An example is shown there.</p>
 Define a password for the wallet in <code>oracle_wallet_password</code>.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oradb_manage_wallet/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_manage_wallet/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#oracle_wallet_config">oracle_wallet_config</a></li>
-<li><a href="#oracle_wallet_password">oracle_wallet_password</a></li>
-<li><a href="#oracle_wallet_show_password">oracle_wallet_show_password</a></li>
+<li><a href="/docs/roles/oradb_manage_wallet/#oracle_wallet_config">oracle_wallet_config</a></li>
+<li><a href="/docs/roles/oradb_manage_wallet/#oracle_wallet_password">oracle_wallet_password</a></li>
+<li><a href="/docs/roles/oradb_manage_wallet/#oracle_wallet_show_password">oracle_wallet_show_password</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_manage_wallet/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oradb_manage_wallet/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_manage_wallet/#license">License</a></li>
+<li><a href="/docs/roles/oradb_manage_wallet/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30635,10 +30669,10 @@ Define a password for the wallet in <code>oracle_wallet_password</code>.</p>
 	<p>Manage timezone upgrades for an Oracle Database</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oradb_tzupgrade/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oradb_tzupgrade/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oradb_tzupgrade/#license">License</a></li>
+<li><a href="/docs/roles/oradb_tzupgrade/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30674,16 +30708,16 @@ Define a password for the wallet in <code>oracle_wallet_password</code>.</p>
 	<p>Configure cronjobs for ansible-oracle</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/orahost_cron/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/orahost_cron/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#cron_config">cron_config</a></li>
+<li><a href="/docs/roles/orahost_cron/#cron_config">cron_config</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/orahost_cron/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/orahost_cron/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/orahost_cron/#license">License</a></li>
+<li><a href="/docs/roles/orahost_cron/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30726,22 +30760,22 @@ No job is existing by default.</p>
 	<p>Configure logrotate for ansible-oracle</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/orahost_logrotate/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/orahost_logrotate/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#logrotate_config">logrotate_config</a></li>
-<li><a href="#oracle_cleanup_days">oracle_cleanup_days</a></li>
-<li><a href="#oracle_home_gi">oracle_home_gi</a></li>
-<li><a href="#oracle_home_gi_cl">oracle_home_gi_cl</a></li>
-<li><a href="#oracle_home_gi_so">oracle_home_gi_so</a></li>
-<li><a href="#oracle_trace_cleanup_days">oracle_trace_cleanup_days</a></li>
-<li><a href="#orahost_logrotate_setup_logrotate">orahost_logrotate_setup_logrotate</a></li>
+<li><a href="/docs/roles/orahost_logrotate/#logrotate_config">logrotate_config</a></li>
+<li><a href="/docs/roles/orahost_logrotate/#oracle_cleanup_days">oracle_cleanup_days</a></li>
+<li><a href="/docs/roles/orahost_logrotate/#oracle_home_gi">oracle_home_gi</a></li>
+<li><a href="/docs/roles/orahost_logrotate/#oracle_home_gi_cl">oracle_home_gi_cl</a></li>
+<li><a href="/docs/roles/orahost_logrotate/#oracle_home_gi_so">oracle_home_gi_so</a></li>
+<li><a href="/docs/roles/orahost_logrotate/#oracle_trace_cleanup_days">oracle_trace_cleanup_days</a></li>
+<li><a href="/docs/roles/orahost_logrotate/#orahost_logrotate_setup_logrotate">orahost_logrotate_setup_logrotate</a></li>
 </ul>
 </li>
-<li><a href="#open-tasks">Open Tasks</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/orahost_logrotate/#open-tasks">Open Tasks</a></li>
+<li><a href="/docs/roles/orahost_logrotate/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/orahost_logrotate/#license">License</a></li>
+<li><a href="/docs/roles/orahost_logrotate/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30840,15 +30874,15 @@ No job is existing by default.</p>
 	<p>SSH Setup for Oracle Grid-Infrastructure installations.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/orahost_ssh/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/orahost_ssh/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#orahost_ssh_keyname">orahost_ssh_keyname</a></li>
+<li><a href="/docs/roles/orahost_ssh/#orahost_ssh_keyname">orahost_ssh_keyname</a></li>
 </ul>
 </li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/orahost_ssh/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/orahost_ssh/#license">License</a></li>
+<li><a href="/docs/roles/orahost_ssh/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -30892,22 +30926,22 @@ No job is existing by default.</p>
 	<p>Role to configure the storage for oracle.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/orahost_storage/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/orahost_storage/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#asmlib_binary">asmlib_binary</a></li>
-<li><a href="#multipath">multipath</a></li>
-<li><a href="#oradnfs">oradnfs</a></li>
-<li><a href="#partition_devices">partition_devices</a></li>
-<li><a href="#partition_suffix">partition_suffix</a></li>
-<li><a href="#use_partition_devices">use_partition_devices</a></li>
+<li><a href="/docs/roles/orahost_storage/#asmlib_binary">asmlib_binary</a></li>
+<li><a href="/docs/roles/orahost_storage/#multipath">multipath</a></li>
+<li><a href="/docs/roles/orahost_storage/#oradnfs">oradnfs</a></li>
+<li><a href="/docs/roles/orahost_storage/#partition_devices">partition_devices</a></li>
+<li><a href="/docs/roles/orahost_storage/#partition_suffix">partition_suffix</a></li>
+<li><a href="/docs/roles/orahost_storage/#use_partition_devices">use_partition_devices</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#open-tasks">Open Tasks</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/orahost_storage/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/orahost_storage/#open-tasks">Open Tasks</a></li>
+<li><a href="/docs/roles/orahost_storage/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/orahost_storage/#license">License</a></li>
+<li><a href="/docs/roles/orahost_storage/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -31002,25 +31036,25 @@ No need to set this variable.</p>
 from yum Repository from Oracle.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oraords/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oraords/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#oraords_apex_image_context">oraords_apex_image_context</a></li>
-<li><a href="#oraords_apex_image_path">oraords_apex_image_path</a></li>
-<li><a href="#oraords_db_pools">oraords_db_pools</a></li>
-<li><a href="#oraords_default_admin_user">oraords_default_admin_user</a></li>
-<li><a href="#oraords_default_port">oraords_default_port</a></li>
-<li><a href="#oraords_java_rpm">oraords_java_rpm</a></li>
-<li><a href="#oraords_oracle_home">oraords_oracle_home</a></li>
-<li><a href="#oraords_ords_bin">oraords_ords_bin</a></li>
-<li><a href="#oraords_ords_config">oraords_ords_config</a></li>
-<li><a href="#oraords_ords_logs">oraords_ords_logs</a></li>
+<li><a href="/docs/roles/oraords/#oraords_apex_image_context">oraords_apex_image_context</a></li>
+<li><a href="/docs/roles/oraords/#oraords_apex_image_path">oraords_apex_image_path</a></li>
+<li><a href="/docs/roles/oraords/#oraords_db_pools">oraords_db_pools</a></li>
+<li><a href="/docs/roles/oraords/#oraords_default_admin_user">oraords_default_admin_user</a></li>
+<li><a href="/docs/roles/oraords/#oraords_default_port">oraords_default_port</a></li>
+<li><a href="/docs/roles/oraords/#oraords_java_rpm">oraords_java_rpm</a></li>
+<li><a href="/docs/roles/oraords/#oraords_oracle_home">oraords_oracle_home</a></li>
+<li><a href="/docs/roles/oraords/#oraords_ords_bin">oraords_ords_bin</a></li>
+<li><a href="/docs/roles/oraords/#oraords_ords_config">oraords_ords_config</a></li>
+<li><a href="/docs/roles/oraords/#oraords_ords_logs">oraords_ords_logs</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oraords/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oraords/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oraords/#license">License</a></li>
+<li><a href="/docs/roles/oraords/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -31118,20 +31152,20 @@ from yum Repository from Oracle.</p>
 	<p>Download all patches from Oracle</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/orasw_download_patches/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/orasw_download_patches/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#mos_login">mos_login</a></li>
-<li><a href="#mos_password">mos_password</a></li>
-<li><a href="#opatchinfo">opatchinfo</a></li>
-<li><a href="#oracle_patch_download_dir">oracle_patch_download_dir</a></li>
-<li><a href="#oracle_patch_download_host">oracle_patch_download_host</a></li>
-<li><a href="#oracle_plat_lang">oracle_plat_lang</a></li>
+<li><a href="/docs/roles/orasw_download_patches/#mos_login">mos_login</a></li>
+<li><a href="/docs/roles/orasw_download_patches/#mos_password">mos_password</a></li>
+<li><a href="/docs/roles/orasw_download_patches/#opatchinfo">opatchinfo</a></li>
+<li><a href="/docs/roles/orasw_download_patches/#oracle_patch_download_dir">oracle_patch_download_dir</a></li>
+<li><a href="/docs/roles/orasw_download_patches/#oracle_patch_download_host">oracle_patch_download_host</a></li>
+<li><a href="/docs/roles/orasw_download_patches/#oracle_plat_lang">oracle_plat_lang</a></li>
 </ul>
 </li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/orasw_download_patches/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/orasw_download_patches/#license">License</a></li>
+<li><a href="/docs/roles/orasw_download_patches/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -31193,17 +31227,17 @@ Usually no need to change it.</p>
 	<p>Create Golden-Images from Oracle Database Homes and Oracle Grid-Infrastructure/Restart</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oraswdb_golden_image/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oraswdb_golden_image/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#golden_image_dest">golden_image_dest</a></li>
-<li><a href="#oraswdb_golden_image_create">oraswdb_golden_image_create</a></li>
+<li><a href="/docs/roles/oraswdb_golden_image/#golden_image_dest">golden_image_dest</a></li>
+<li><a href="/docs/roles/oraswdb_golden_image/#oraswdb_golden_image_create">oraswdb_golden_image_create</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oraswdb_golden_image/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oraswdb_golden_image/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oraswdb_golden_image/#license">License</a></li>
+<li><a href="/docs/roles/oraswdb_golden_image/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -31250,18 +31284,18 @@ Usually no need to change it.</p>
 	<p>Manage Patch Installation in Database ORACLE_HOMEs.</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oraswdb_manage_patches/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oraswdb_manage_patches/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#opatch_db_conflict_check">opatch_db_conflict_check</a></li>
-<li><a href="#oraswdb_manage_patches_cleanup_staging">oraswdb_manage_patches_cleanup_staging</a></li>
-<li><a href="#oraswdb_manage_patches_force_opatch_upgrade">oraswdb_manage_patches_force_opatch_upgrade</a></li>
+<li><a href="/docs/roles/oraswdb_manage_patches/#opatch_db_conflict_check">opatch_db_conflict_check</a></li>
+<li><a href="/docs/roles/oraswdb_manage_patches/#oraswdb_manage_patches_cleanup_staging">oraswdb_manage_patches_cleanup_staging</a></li>
+<li><a href="/docs/roles/oraswdb_manage_patches/#oraswdb_manage_patches_force_opatch_upgrade">oraswdb_manage_patches_force_opatch_upgrade</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oraswdb_manage_patches/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oraswdb_manage_patches/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oraswdb_manage_patches/#license">License</a></li>
+<li><a href="/docs/roles/oraswdb_manage_patches/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -31328,18 +31362,18 @@ registered in central inventory.</p>
 	<p>Create Golden-Images from Oracle Grid-Infrastructure/Restart</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oraswgi_golden_image/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oraswgi_golden_image/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#golden_image_dest">golden_image_dest</a></li>
-<li><a href="#oraswgi_golden_image_create">oraswgi_golden_image_create</a></li>
-<li><a href="#oraswgi_golden_image_filename">oraswgi_golden_image_filename</a></li>
+<li><a href="/docs/roles/oraswgi_golden_image/#golden_image_dest">golden_image_dest</a></li>
+<li><a href="/docs/roles/oraswgi_golden_image/#oraswgi_golden_image_create">oraswgi_golden_image_create</a></li>
+<li><a href="/docs/roles/oraswgi_golden_image/#oraswgi_golden_image_filename">oraswgi_golden_image_filename</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oraswgi_golden_image/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oraswgi_golden_image/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oraswgi_golden_image/#license">License</a></li>
+<li><a href="/docs/roles/oraswgi_golden_image/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -31393,16 +31427,16 @@ registered in central inventory.</p>
 	<p>Install/Remove Patches from Oracle Database Homes</p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oraswgi_manage_patches/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oraswgi_manage_patches/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#opatch_gi_conflict_check">opatch_gi_conflict_check</a></li>
+<li><a href="/docs/roles/oraswgi_manage_patches/#opatch_gi_conflict_check">opatch_gi_conflict_check</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oraswgi_manage_patches/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oraswgi_manage_patches/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oraswgi_manage_patches/#license">License</a></li>
+<li><a href="/docs/roles/oraswgi_manage_patches/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>
@@ -31458,22 +31492,22 @@ opatch/opatchauto should be executed.</p>
 <p>There are a lot of variables who are used by <code>orasw_meta</code></p>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#default-variables">Default Variables</a>
+<li><a href="/docs/roles/oraswgi_meta/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/oraswgi_meta/#default-variables">Default Variables</a>
 <ul>
-<li><a href="#_grid_install_user">_grid_install_user</a></li>
-<li><a href="#_oraswgi_meta_configure_cluster">_oraswgi_meta_configure_cluster</a></li>
-<li><a href="#apply_patches_gi">apply_patches_gi</a></li>
-<li><a href="#asmmonitorpassword">asmmonitorpassword</a></li>
-<li><a href="#gi_patches">gi_patches</a></li>
-<li><a href="#patch_before_rootsh">patch_before_rootsh</a></li>
-<li><a href="#sysasmpassword">sysasmpassword</a></li>
+<li><a href="/docs/roles/oraswgi_meta/#_grid_install_user">_grid_install_user</a></li>
+<li><a href="/docs/roles/oraswgi_meta/#_oraswgi_meta_configure_cluster">_oraswgi_meta_configure_cluster</a></li>
+<li><a href="/docs/roles/oraswgi_meta/#apply_patches_gi">apply_patches_gi</a></li>
+<li><a href="/docs/roles/oraswgi_meta/#asmmonitorpassword">asmmonitorpassword</a></li>
+<li><a href="/docs/roles/oraswgi_meta/#gi_patches">gi_patches</a></li>
+<li><a href="/docs/roles/oraswgi_meta/#patch_before_rootsh">patch_before_rootsh</a></li>
+<li><a href="/docs/roles/oraswgi_meta/#sysasmpassword">sysasmpassword</a></li>
 </ul>
 </li>
-<li><a href="#discovered-tags">Discovered Tags</a></li>
-<li><a href="#dependencies">Dependencies</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#author">Author</a></li>
+<li><a href="/docs/roles/oraswgi_meta/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/oraswgi_meta/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/oraswgi_meta/#license">License</a></li>
+<li><a href="/docs/roles/oraswgi_meta/#author">Author</a></li>
 </ul>
 <hr>
 <h2 id="requirements">Requirements</h2>

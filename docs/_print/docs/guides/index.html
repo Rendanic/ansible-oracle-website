@@ -3687,7 +3687,7 @@ Upgrade of a whole CDB, non-CDB to PDB conversion, RAC, Oracle Restart and Data 
 <div class="title">Important</div>
 </td>
 <td class="content">
-Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart.<br/>
+Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart and for SEHA databases (<code>oracle_db_type: SEHA</code>, see <a href="/docs/guides/seha/">SEHA</a>).<br/>
 The switch of RAC and RAC One Node databases is not supported.<br/>
 The Grid Infrastructure home of Oracle Restart and of Grid Infrastructure (cluster) 26ai can be switched as well,
 see <a href="#oracle_restart_switch_gi_home">Switch of the Grid Infrastructure home (Oracle Restart and cluster)</a>.<br/>
@@ -4393,7 +4393,7 @@ No <code>stop_processes</code> needed, because no database is running from the n
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Switch <code>ORACLE_HOME</code> of database</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>oradb_manage_db</code> (<code>switch_home.yml</code>)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Change of <code>oracle_databases[].home</code>. Single Instance without and with Oracle Restart, not Grid Infrastructure (cluster).
+<td class="tableblock halign-left valign-top"><p class="tableblock">Change of <code>oracle_databases[].home</code>. Single Instance without and with Oracle Restart, SEHA (once on the primary node, <code>srvctl</code> registers the home for all nodes, <code>datapatch</code> on the node with the instance), not RAC and RAC One Node.
 Stop from old <code>ORACLE_HOME</code>, copy of SPFile/PFile/password file (when the location differs), change of <code>/etc/oratab</code>,
 start from new <code>ORACLE_HOME</code>, <code>datapatch</code>.
 Oracle Restart: stop/start with <code>srvctl</code>, <code>srvctl modify database -oraclehome</code> (and <code>-spfile</code>/<code>-pwfile</code>, when copied),
@@ -11134,7 +11134,41 @@ oraasm_manage_diskgroups_hostname: &#34;{{ ansible_fqdn }}&#34;</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_limitations">6. Limitations</h2>
+<h2 id="_out_of_place_patching_of_the_database_home">6. Out-of-place patching of the database home</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The binaries of a SEHA database are installed on every node. The new <code>ORACLE_HOME</code> is added to <code>db_homes_installed</code>
+(installed on every node by <code>oraswdb_install</code>), then <code>oracle_databases[].home</code> is changed to the new home.
+<code>oradb_manage_db</code> (<code>switch_home.yml</code>) switches the database in the Clusterware (see <a href="/docs/guides/patching/out_of_place_patching/">Out-of-Place Patching</a>):</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The switch runs once, on the primary node (<code>orasw_meta_primary_node</code>), not on every node.</p>
+</li>
+<li>
+<p>The database is stopped with <code>srvctl</code> from the old home, <code>srvctl modify database -oraclehome</code> registers the new home for all nodes,
+<code>srvctl start database</code> starts the instance from the new home on the node that was active before.</p>
+</li>
+<li>
+<p><code>datapatch</code> runs on the node with the running instance (<code>delegate_to</code>).</p>
+</li>
+<li>
+<p>The new home needs the alias for <code>local_listener</code> in its <code>tnsnames_ansible.ora</code> on every node: the <code>tnsnames_installed</code> entry of the SEHA database must use the new home as well,
+see <a href="#local_listener">[local_listener]</a>.</p>
+</li>
+<li>
+<p>The Grid Infrastructure home is not changed. Switching it is described in <a href="/docs/guides/patching/out_of_place_patching/">Out-of-Place Patching</a>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The molecule scenario <code>seha</code> does this as the last step of <code>side_effect.yml</code> (home <code>db19prev-seha-se2</code> ⇒ <code>db19curr-seha-se2</code>, one RU newer).</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_limitations">7. Limitations</h2>
 <div class="sectionbody">
 <div class="ulist">
 <ul>
@@ -11148,7 +11182,7 @@ oraasm_manage_diskgroups_hostname: &#34;{{ ansible_fqdn }}&#34;</code></pre>
 <p>One SEHA database per scenario is tested.</p>
 </li>
 <li>
-<p>Patching of the ORACLE_HOME of a SEHA database (home on every node) is not tested.</p>
+<p>Out-of-place patching: only the <code>ORACLE_HOME</code> of the SEHA database is switched (tested for 19c SE2), see <a href="#_out_of_place_patching_of_the_database_home">Out-of-place patching of the database home</a>. The Grid Infrastructure home is not switched in the scenario <code>seha</code>.</p>
 </li>
 <li>
 <p><code>storage_type: FS</code> does not work: datafiles, SPFILE and password file must be reachable from every node.</p>
@@ -11161,7 +11195,7 @@ oraasm_manage_diskgroups_hostname: &#34;{{ ansible_fqdn }}&#34;</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_test_environment_molecule_scenario_seha">7. Test environment: molecule scenario seha</h2>
+<h2 id="_test_environment_molecule_scenario_seha">8. Test environment: molecule scenario seha</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The molecule scenario <code>extensions/molecule/seha</code> installs Grid Infrastructure 26ai on 2 containers with Oracle Linux 9

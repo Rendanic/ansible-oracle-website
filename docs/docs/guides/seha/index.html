@@ -27,14 +27,14 @@
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-11-29T15:51:00+01:00">
-		<meta property="article:modified_time" content="2026-11-29T15:51:00+01:00">
+		<meta property="article:published_time" content="2026-12-01T22:28:36+01:00">
+		<meta property="article:modified_time" content="2026-12-01T22:28:36+01:00">
 
 	<meta itemprop="name" content="Standard Edition High Availability (SEHA)">
 	<meta itemprop="description" content="Standard Edition High Availability (SEHA) protects a Single Instance database of Oracle Database Standard Edition 2 (SE2) against the failure of a node. The database is a resource of the Clusterware of Grid Infrastructure and runs on one node at a time. After the failure of the node, or with srvctl relocate database, the Clusterware starts it on another node of the cluster. SEHA is not RAC: there is only one instance, no Cache Fusion and no shared ORACLE_HOME.">
-	<meta itemprop="datePublished" content="2026-11-29T15:51:00+01:00">
-	<meta itemprop="dateModified" content="2026-11-29T15:51:00+01:00">
-	<meta itemprop="wordCount" content="1245">
+	<meta itemprop="datePublished" content="2026-12-01T22:28:36+01:00">
+	<meta itemprop="dateModified" content="2026-12-01T22:28:36+01:00">
+	<meta itemprop="wordCount" content="1437">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="Standard Edition High Availability (SEHA)">
 	<meta name="twitter:description" content="Standard Edition High Availability (SEHA) protects a Single Instance database of Oracle Database Standard Edition 2 (SE2) against the failure of a node. The database is a resource of the Clusterware of Grid Infrastructure and runs on one node at a time. After the failure of the node, or with srvctl relocate database, the Clusterware starts it on another node of the cluster. SEHA is not RAC: there is only one instance, no Cache Fusion and no shared ORACLE_HOME.">
@@ -309,8 +309,9 @@
     <li><a href="#_local_listener">3. local_listener</a></li>
     <li><a href="#_connection_of_the_modules">4. Connection of the modules</a></li>
     <li><a href="#_requirements_and_checks">5. Requirements and checks</a></li>
-    <li><a href="#_limitations">6. Limitations</a></li>
-    <li><a href="#_test_environment_molecule_scenario_seha">7. Test environment: molecule scenario seha</a></li>
+    <li><a href="#_out_of_place_patching_of_the_database_home">6. Out-of-place patching of the database home</a></li>
+    <li><a href="#_limitations">7. Limitations</a></li>
+    <li><a href="#_test_environment_molecule_scenario_seha">8. Test environment: molecule scenario seha</a></li>
   </ul>
 </nav>
   </div>
@@ -625,7 +626,41 @@ oraasm_manage_diskgroups_hostname: &#34;{{ ansible_fqdn }}&#34;</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_limitations">6. Limitations</h2>
+<h2 id="_out_of_place_patching_of_the_database_home">6. Out-of-place patching of the database home</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The binaries of a SEHA database are installed on every node. The new <code>ORACLE_HOME</code> is added to <code>db_homes_installed</code>
+(installed on every node by <code>oraswdb_install</code>), then <code>oracle_databases[].home</code> is changed to the new home.
+<code>oradb_manage_db</code> (<code>switch_home.yml</code>) switches the database in the Clusterware (see <a href="/docs/guides/patching/out_of_place_patching/">Out-of-Place Patching</a>):</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The switch runs once, on the primary node (<code>orasw_meta_primary_node</code>), not on every node.</p>
+</li>
+<li>
+<p>The database is stopped with <code>srvctl</code> from the old home, <code>srvctl modify database -oraclehome</code> registers the new home for all nodes,
+<code>srvctl start database</code> starts the instance from the new home on the node that was active before.</p>
+</li>
+<li>
+<p><code>datapatch</code> runs on the node with the running instance (<code>delegate_to</code>).</p>
+</li>
+<li>
+<p>The new home needs the alias for <code>local_listener</code> in its <code>tnsnames_ansible.ora</code> on every node: the <code>tnsnames_installed</code> entry of the SEHA database must use the new home as well,
+see <a href="#local_listener">[local_listener]</a>.</p>
+</li>
+<li>
+<p>The Grid Infrastructure home is not changed. Switching it is described in <a href="/docs/guides/patching/out_of_place_patching/">Out-of-Place Patching</a>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The molecule scenario <code>seha</code> does this as the last step of <code>side_effect.yml</code> (home <code>db19prev-seha-se2</code> ⇒ <code>db19curr-seha-se2</code>, one RU newer).</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_limitations">7. Limitations</h2>
 <div class="sectionbody">
 <div class="ulist">
 <ul>
@@ -639,7 +674,7 @@ oraasm_manage_diskgroups_hostname: &#34;{{ ansible_fqdn }}&#34;</code></pre>
 <p>One SEHA database per scenario is tested.</p>
 </li>
 <li>
-<p>Patching of the ORACLE_HOME of a SEHA database (home on every node) is not tested.</p>
+<p>Out-of-place patching: only the <code>ORACLE_HOME</code> of the SEHA database is switched (tested for 19c SE2), see <a href="#_out_of_place_patching_of_the_database_home">Out-of-place patching of the database home</a>. The Grid Infrastructure home is not switched in the scenario <code>seha</code>.</p>
 </li>
 <li>
 <p><code>storage_type: FS</code> does not work: datafiles, SPFILE and password file must be reachable from every node.</p>
@@ -652,7 +687,7 @@ oraasm_manage_diskgroups_hostname: &#34;{{ ansible_fqdn }}&#34;</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_test_environment_molecule_scenario_seha">7. Test environment: molecule scenario seha</h2>
+<h2 id="_test_environment_molecule_scenario_seha">8. Test environment: molecule scenario seha</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The molecule scenario <code>extensions/molecule/seha</code> installs Grid Infrastructure 26ai on 2 containers with Oracle Linux 9
@@ -684,7 +719,7 @@ After each step the state is checked: exactly one node runs the database, the PD
 </div>
 
 	<div class="td-page-meta__lastmod">
-  Last modified November 29, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/fbd4e5e9e28e8484406f50d17a5f39886296c61e">seha: local_listener per node in the scenario, checks and guide (fbd4e5e9)</a>
+  Last modified December 1, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/15a8a8d8e8a6d07339b18f03005309397b40d8ef">oradb_manage_db: out-of-place patching for SEHA databases (15a8a8d8)</a>
 </div>
 
 </div>

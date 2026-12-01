@@ -129,8 +129,8 @@ Remove/Disable devsec.hardening for faster installation of Ansible collection, w
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-11-29T21:24:26+01:00">
-		<meta property="article:modified_time" content="2026-11-29T21:24:26+01:00">
+		<meta property="article:published_time" content="2026-12-01T22:28:36+01:00">
+		<meta property="article:modified_time" content="2026-12-01T22:28:36+01:00">
 
 	<meta itemprop="name" content="How to develop">
 	<meta itemprop="description" content="1. How to develop in ansible-oracle? Important This is an example how most of the development in ansible-oracle is done.
@@ -185,9 +185,9 @@ Each commit is locally checked against multiple rules, to prevent failures in gi
 This tool is recommended but not mandatory for contributing to ansible-oracle. Install the git hook once (cd into repository before) pre-commit install Important Do not forget to place change files in stage area of git before starting pre-commit.
 pre-commit works only on the data of the stage area! run outside git pre-commit run 1.3.2. ansible-doctor Start ansible-doctor with pre-commit pre-commit run ansible-doctor Start ansible-doctor to create new README.md file cd ansible-oracle # nix-shell .venv/ansible-doctor/bin/ansible-doctor -f -r roles # local Ansible-Controller ~/venv/ansible-doctor/bin/ansible-doctor -f -r roles 1.3.3. Start Playbook Important Don’t forget to set the working branch in requirements.yml.
 Remove/Disable devsec.hardening for faster installation of Ansible collection, when devsec should not be tested. Edit requirements.yml --- collections: # - name: devsec.hardening # version: 8.2.0 - name: https://github.com/Rendanic/ansible-oracle.git type: git version: devbranch Execute ansible-playbook ansible-galaxy collection install --force -r requirements.yml &amp;&amp; ansible-playbook -i inventory/hasfd -e hostgroup=&#39;all&#39; playbooks/single-instance-asm.yml --limit &#39;*19c*&#39;">
-	<meta itemprop="datePublished" content="2026-11-29T21:24:26+01:00">
-	<meta itemprop="dateModified" content="2026-11-29T21:24:26+01:00">
-	<meta itemprop="wordCount" content="8749">
+	<meta itemprop="datePublished" content="2026-12-01T22:28:36+01:00">
+	<meta itemprop="dateModified" content="2026-12-01T22:28:36+01:00">
+	<meta itemprop="wordCount" content="8759">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="How to develop">
 	<meta name="twitter:description" content="1. How to develop in ansible-oracle? Important This is an example how most of the development in ansible-oracle is done.
@@ -2337,7 +2337,7 @@ There is no parameter to increase the timeout. Pull container manually before st
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">seha</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Oracle Standard Edition High Availability (SEHA), step 1: Grid Infrastructure 26ai as 2 node cluster (<code>seha-1</code>, <code>seha-2</code>), ASM disks as loop devices like in <code>rac</code>. Own networks and volume, runs in parallel to <code>rac</code>. Step 2: SE2 19c home on every node and the SEHA database <code>SEHADB</code> (<code>oracle_db_type: SEHA</code>). <code>local_listener</code> with an alias per node (VIP). Side-effect: relocation and failover of the database (<code>docker kill</code> of the node with the instance). <code>task start S=seha</code> starts the cluster after a restart of WSL/docker. Requires installation media in /vagrant on local host.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Oracle Standard Edition High Availability (SEHA), step 1: Grid Infrastructure 26ai as 2 node cluster (<code>seha-1</code>, <code>seha-2</code>), ASM disks as loop devices like in <code>rac</code>. Own networks and volume, runs in parallel to <code>rac</code>. Step 2: SE2 19c home on every node and the SEHA database <code>SEHADB</code> (<code>oracle_db_type: SEHA</code>). <code>local_listener</code> with an alias per node (VIP). Side-effect: relocation and failover of the database (<code>docker kill</code> of the node with the instance) and out-of-place patching of the SE2 home as last step. <code>task start S=seha</code> starts the cluster after a restart of WSL/docker. Requires installation media in /vagrant on local host.</p></td>
 </tr>
 </tbody>
 </table>
@@ -3315,7 +3315,7 @@ docker pull container-registry.oracle.com/database/express:21.3.0-xe</pre>
 </div>
 
 	<div class="td-page-meta__lastmod">
-  Last modified November 29, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/267fae6ce818302691406fcfc2865342b89b6609">doc: add release overview to development guide (267fae6c)</a>
+  Last modified December 1, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/15a8a8d8e8a6d07339b18f03005309397b40d8ef">oradb_manage_db: out-of-place patching for SEHA databases (15a8a8d8)</a>
 </div>
 
 </div>

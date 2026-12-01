@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="/favicons/android-192x192.png" sizes="192x192">
 
 <title>Out-of-Place Patching - Switch ORACLE_HOME | ansible-oracle Project</title>
-<meta name="description" content="Important Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart.
+<meta name="description" content="Important Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart and for SEHA databases (oracle_db_type: SEHA, see SEHA).
 The switch of RAC and RAC One Node databases is not supported.
 The Grid Infrastructure home of Oracle Restart and of Grid Infrastructure (cluster) 26ai can be switched as well, see Switch of the Grid Infrastructure home (Oracle Restart and cluster).
 Terms (Oracle Restart, Grid Infrastructure, RAC): see Featurelist.
@@ -27,7 +27,7 @@ The guide describes the concept, all dependencies and the gaps in the current im
 <meta property="og:url" content="https://www.ansible-oracle.eu/docs/guides/patching/out_of_place_patching/">
 	<meta property="og:site_name" content="ansible-oracle Project">
 	<meta property="og:title" content="Out-of-Place Patching - Switch ORACLE_HOME">
-	<meta property="og:description" content="Important Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart.
+	<meta property="og:description" content="Important Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart and for SEHA databases (oracle_db_type: SEHA, see SEHA).
 The switch of RAC and RAC One Node databases is not supported.
 The Grid Infrastructure home of Oracle Restart and of Grid Infrastructure (cluster) 26ai can be switched as well, see Switch of the Grid Infrastructure home (Oracle Restart and cluster).
 Terms (Oracle Restart, Grid Infrastructure, RAC): see Featurelist.
@@ -35,21 +35,21 @@ The guide describes the concept, all dependencies and the gaps in the current im
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-11-15T11:06:20+01:00">
-		<meta property="article:modified_time" content="2026-11-15T11:06:20+01:00">
+		<meta property="article:published_time" content="2026-12-01T22:28:36+01:00">
+		<meta property="article:modified_time" content="2026-12-01T22:28:36+01:00">
 
 	<meta itemprop="name" content="Out-of-Place Patching - Switch ORACLE_HOME">
-	<meta itemprop="description" content="Important Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart.
+	<meta itemprop="description" content="Important Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart and for SEHA databases (oracle_db_type: SEHA, see SEHA).
 The switch of RAC and RAC One Node databases is not supported.
 The Grid Infrastructure home of Oracle Restart and of Grid Infrastructure (cluster) 26ai can be switched as well, see Switch of the Grid Infrastructure home (Oracle Restart and cluster).
 Terms (Oracle Restart, Grid Infrastructure, RAC): see Featurelist.
 The guide describes the concept, all dependencies and the gaps in the current implementation.">
-	<meta itemprop="datePublished" content="2026-11-15T11:06:20+01:00">
-	<meta itemprop="dateModified" content="2026-11-15T11:06:20+01:00">
-	<meta itemprop="wordCount" content="3151">
+	<meta itemprop="datePublished" content="2026-12-01T22:28:36+01:00">
+	<meta itemprop="dateModified" content="2026-12-01T22:28:36+01:00">
+	<meta itemprop="wordCount" content="3181">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="Out-of-Place Patching - Switch ORACLE_HOME">
-	<meta name="twitter:description" content="Important Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart.
+	<meta name="twitter:description" content="Important Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart and for SEHA databases (oracle_db_type: SEHA, see SEHA).
 The switch of RAC and RAC One Node databases is not supported.
 The Grid Infrastructure home of Oracle Restart and of Grid Infrastructure (cluster) 26ai can be switched as well, see Switch of the Grid Infrastructure home (Oracle Restart and cluster).
 Terms (Oracle Restart, Grid Infrastructure, RAC): see Featurelist.
@@ -390,7 +390,7 @@ The guide describes the concept, all dependencies and the gaps in the current im
 <div class="title">Important</div>
 </td>
 <td class="content">
-Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart.<br/>
+Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart and for SEHA databases (<code>oracle_db_type: SEHA</code>, see <a href="/docs/guides/seha/">SEHA</a>).<br/>
 The switch of RAC and RAC One Node databases is not supported.<br/>
 The Grid Infrastructure home of Oracle Restart and of Grid Infrastructure (cluster) 26ai can be switched as well,
 see <a href="#oracle_restart_switch_gi_home">Switch of the Grid Infrastructure home (Oracle Restart and cluster)</a>.<br/>
@@ -1096,7 +1096,7 @@ No <code>stop_processes</code> needed, because no database is running from the n
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Switch <code>ORACLE_HOME</code> of database</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>oradb_manage_db</code> (<code>switch_home.yml</code>)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Change of <code>oracle_databases[].home</code>. Single Instance without and with Oracle Restart, not Grid Infrastructure (cluster).
+<td class="tableblock halign-left valign-top"><p class="tableblock">Change of <code>oracle_databases[].home</code>. Single Instance without and with Oracle Restart, SEHA (once on the primary node, <code>srvctl</code> registers the home for all nodes, <code>datapatch</code> on the node with the instance), not RAC and RAC One Node.
 Stop from old <code>ORACLE_HOME</code>, copy of SPFile/PFile/password file (when the location differs), change of <code>/etc/oratab</code>,
 start from new <code>ORACLE_HOME</code>, <code>datapatch</code>.
 Oracle Restart: stop/start with <code>srvctl</code>, <code>srvctl modify database -oraclehome</code> (and <code>-spfile</code>/<code>-pwfile</code>, when copied),
@@ -1505,7 +1505,7 @@ A new RAC <code>ORACLE_HOME</code> needs the cluster installation before the swi
 </div>
 
 	<div class="td-page-meta__lastmod">
-  Last modified November 15, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/f92b40fd50e11f86d677153511fc734b42853c1a">oraswgi_install: gi_switch_back for a switch back of Grid Infrastructure (cluster) (f92b40fd)</a>
+  Last modified December 1, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/15a8a8d8e8a6d07339b18f03005309397b40d8ef">oradb_manage_db: out-of-place patching for SEHA databases (15a8a8d8)</a>
 </div>
 
 </div>

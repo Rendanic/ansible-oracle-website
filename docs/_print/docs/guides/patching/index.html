@@ -3558,7 +3558,7 @@ Upgrade of a whole CDB, non-CDB to PDB conversion, RAC, Oracle Restart and Data 
 <div class="title">Important</div>
 </td>
 <td class="content">
-Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart.<br/>
+Out-of-Place Patching is supported for Single Instance primary databases without and with Oracle Restart and for SEHA databases (<code>oracle_db_type: SEHA</code>, see <a href="/docs/guides/seha/">SEHA</a>).<br/>
 The switch of RAC and RAC One Node databases is not supported.<br/>
 The Grid Infrastructure home of Oracle Restart and of Grid Infrastructure (cluster) 26ai can be switched as well,
 see <a href="#oracle_restart_switch_gi_home">Switch of the Grid Infrastructure home (Oracle Restart and cluster)</a>.<br/>
@@ -4264,7 +4264,7 @@ No <code>stop_processes</code> needed, because no database is running from the n
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Switch <code>ORACLE_HOME</code> of database</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>oradb_manage_db</code> (<code>switch_home.yml</code>)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Change of <code>oracle_databases[].home</code>. Single Instance without and with Oracle Restart, not Grid Infrastructure (cluster).
+<td class="tableblock halign-left valign-top"><p class="tableblock">Change of <code>oracle_databases[].home</code>. Single Instance without and with Oracle Restart, SEHA (once on the primary node, <code>srvctl</code> registers the home for all nodes, <code>datapatch</code> on the node with the instance), not RAC and RAC One Node.
 Stop from old <code>ORACLE_HOME</code>, copy of SPFile/PFile/password file (when the location differs), change of <code>/etc/oratab</code>,
 start from new <code>ORACLE_HOME</code>, <code>datapatch</code>.
 Oracle Restart: stop/start with <code>srvctl</code>, <code>srvctl modify database -oraclehome</code> (and <code>-spfile</code>/<code>-pwfile</code>, when copied),
