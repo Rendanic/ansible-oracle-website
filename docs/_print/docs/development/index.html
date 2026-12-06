@@ -1580,7 +1580,8 @@ Use the variables in the scenarios instead of fixed versions.</p>
 </li>
 <li>
 <p>Manual steps after an update (listed in the Pull-Request as well):
-create the gold images for the new RUs and update the RU patches in <code>oracle_sw_patches</code>.
+download the gold images for the new RUs with <code>task download</code> (scenario <code>download</code>, see <a href="#molecule-gold-images">Download gold images and patches with scenario <code>download</code></a>)
+and update the RU patches in <code>oracle_sw_patches</code>.
 renovate does not know patch ids and file names of the RUs.</p>
 </li>
 <li>
@@ -1835,7 +1836,7 @@ There is no parameter to increase the timeout. Pull container manually before st
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">download</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Download Patches from support.oracle.com for dbfs stage.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Download of the gold images for all other scenarios into /vagrant (only missing ones, see <a href="#molecule-gold-images">Download gold images and patches with scenario <code>download</code></a>) and test of the patch download with AutoUpgrade through a proxy with authentication.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">golden</p></td>
@@ -1854,7 +1855,9 @@ There is no parameter to increase the timeout. Pull container manually before st
 <div class="sect2">
 <h3 id="_directory_for_installation_media_and_patches">6.1. Directory for installation media and patches</h3>
 <div class="paragraph">
-<p>The scenarios <code>dbfs</code>, <code>dbfs-ol9</code>, <code>dbfs-ol10</code>, <code>dataguard</code>, <code>download</code>, <code>golden</code> and <code>ahf</code> mount a local directory as <code>/vagrant</code> into the container.
+<p>The scenarios <code>dbfs</code>, <code>dbfs-ol9</code>, <code>dbfs-ol10</code>, <code>dbfs-sh</code>, <code>dataguard</code>, <code>has-ol9</code>, <code>rac</code>, <code>seha</code>, <code>upgrade</code>, <code>download</code>, <code>golden</code> and <code>ahf</code>
+mount a local directory as <code>/vagrant</code> into the container.
+The mount is read only, except in the scenario <code>download</code> (writes the gold images).
 The local directory must be defined by <code>MOLECULE_SW_DIR</code>, there is no default. The path inside the container is always <code>/vagrant</code>.</p>
 </div>
 <div class="listingblock">
@@ -1966,7 +1969,7 @@ molecule test</pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_download_patches_for_dbfs_stage">6.4. Download Patches for <code>dbfs</code> stage</h3>
+<h3 id="molecule-gold-images">6.4. Download gold images and patches with scenario <code>download</code></h3>
 <div class="admonitionblock important">
 <table>
 <tbody><tr>
@@ -1974,10 +1977,66 @@ molecule test</pre>
 <div class="title">Important</div>
 </td>
 <td class="content">
-Make sure that /vagrant has enough free space for installation media and patches.
+Make sure that /vagrant has enough free space for installation media and patches.<br/>
+A gold image has ~5 GB. The first download can take some hours, when Oracle has to build a gold image.
 </td>
 </tr>
 </tbody></table>
+</div>
+<div class="paragraph">
+<p>The scenario <code>download</code> downloads the gold images for all other scenarios with AutoUpgrade
+(<code>gold_image=ALL</code>) into <code>MOLECULE_SW_DIR</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Gold image</th>
+<th class="tableblock halign-left valign-top">Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>db_home_&lt;molecule_ru_19_prev&gt;.zip</code>, <code>db_home_&lt;molecule_ru_19&gt;.zip</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">RDBMS 19c, e.g. <code>db_home_19.32.zip</code>, <code>db_home_19.33.zip</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>db_home_&lt;molecule_ru_26_prev_short&gt;.zip</code>, <code>db_home_&lt;molecule_ru_26_short&gt;.zip</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">RDBMS 26ai, e.g. <code>db_home_26.03.zip</code>, <code>db_home_26.04.zip</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gi_goldimage_&lt;molecule_ru_26_prev_gi&gt;.zip</code>, <code>gi_goldimage_&lt;molecule_ru_26_gi&gt;.zip</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Grid Infrastructure / Oracle Restart 26ai, e.g. <code>gi_goldimage_26_03.zip</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The list is defined in <code>extensions/molecule/download/gold_images.yml</code> and follows the RU variables in <code>oracle_ru.yml</code>.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Only gold images missing in /vagrant are requested.
+AutoUpgrade cannot detect an existing gold image, because its filename contains a timestamp.
+Delete a gold image in /vagrant to download it again.</p>
+</li>
+<li>
+<p>The images are downloaded into the container (<code>/u01/stage</code>), renamed by the role <code>autoupgrade</code>
+(<code>autoupgrade_download_gold_image_rename</code>) and copied to /vagrant.
+The role creates a symlink with the original filename. The Windows mount of /vagrant (WSL) has no symlinks,
+therefore the download is not done directly into /vagrant.</p>
+</li>
+<li>
+<p><code>autoupgrade.jar</code> is downloaded from Oracle through the proxy into the container (<code>/u01/stage</code>),
+<code>MOLECULE_SW_DIR</code> needs no <code>autoupgrade.jar</code>.</p>
+</li>
+<li>
+<p><code>verify.yml</code> fails, when a gold image is missing in /vagrant.</p>
+</li>
+</ul>
 </div>
 <div class="listingblock">
 <div class="title">set environment variables for support.oracle.com login</div>
@@ -2002,8 +2061,11 @@ Restrict the access to the file with <code>chmod 600 extensions/.env</code>.</p>
 <div class="title">Start download</div>
 <div class="content">
 <pre>cd extensions
-tools/molecule.sh test -s download</pre>
+task download</pre>
 </div>
+</div>
+<div class="paragraph">
+<p><code>task download</code> executes <code>tools/molecule.sh test -s download</code>.</p>
 </div>
 <div class="paragraph">
 <p><code>molecule test</code> does the full test of the scenario.</p>

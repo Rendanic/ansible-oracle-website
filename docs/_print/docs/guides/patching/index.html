@@ -1780,7 +1780,9 @@ Their content depends on the requirements sent by AutoUpgrade (e.g. release upda
 </li>
 <li>
 <p><strong>Filename:</strong> Because each gold image can be individual, AutoUpgrade generates a new filename for each download.
-The filename contains a timestamp (<code>db_goldimage_&lt;release&gt;_&lt;update&gt;_&lt;timestamp&gt;.zip</code>). It cannot be changed.</p>
+The filename contains a timestamp (<code>db_goldimage_&lt;release&gt;_&lt;update&gt;_&lt;timestamp&gt;.zip</code>).
+AutoUpgrade has no parameter for the filename - the role renames the file after the download
+(<code>autoupgrade_download_gold_image_rename</code>).</p>
 </li>
 <li>
 <p><strong>Repeated downloads:</strong> Because of the new filename, AutoUpgrade cannot detect an existing gold image.
@@ -1895,7 +1897,9 @@ The task is reported as <code>changed</code>, when at least one file was downloa
 Set <code>autoupgrade_download_use_oracle_sw_patches: false</code>, when only <code>autoupgrade_download_patches</code> should be used.</p>
 </li>
 <li>
-<p>The filename of a downloaded gold image cannot be changed. Gold images are downloaded again in each execution.</p>
+<p>AutoUpgrade has no parameter for the filename of a downloaded gold image.
+The rename of the role (<code>autoupgrade_download_gold_image_rename</code>) creates a symlink with the original filename,
+which needs a filesystem with symlinks (not possible e.g. on a Windows mount in WSL).</p>
 </li>
 </ul>
 </div>

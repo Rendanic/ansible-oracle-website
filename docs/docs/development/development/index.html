@@ -129,8 +129,8 @@ Remove/Disable devsec.hardening for faster installation of Ansible collection, w
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-12-01T22:28:36+01:00">
-		<meta property="article:modified_time" content="2026-12-01T22:28:36+01:00">
+		<meta property="article:published_time" content="2026-12-06T11:39:55+01:00">
+		<meta property="article:modified_time" content="2026-12-06T11:39:55+01:00">
 
 	<meta itemprop="name" content="How to develop">
 	<meta itemprop="description" content="1. How to develop in ansible-oracle? Important This is an example how most of the development in ansible-oracle is done.
@@ -185,9 +185,9 @@ Each commit is locally checked against multiple rules, to prevent failures in gi
 This tool is recommended but not mandatory for contributing to ansible-oracle. Install the git hook once (cd into repository before) pre-commit install Important Do not forget to place change files in stage area of git before starting pre-commit.
 pre-commit works only on the data of the stage area! run outside git pre-commit run 1.3.2. ansible-doctor Start ansible-doctor with pre-commit pre-commit run ansible-doctor Start ansible-doctor to create new README.md file cd ansible-oracle # nix-shell .venv/ansible-doctor/bin/ansible-doctor -f -r roles # local Ansible-Controller ~/venv/ansible-doctor/bin/ansible-doctor -f -r roles 1.3.3. Start Playbook Important Don’t forget to set the working branch in requirements.yml.
 Remove/Disable devsec.hardening for faster installation of Ansible collection, when devsec should not be tested. Edit requirements.yml --- collections: # - name: devsec.hardening # version: 8.2.0 - name: https://github.com/Rendanic/ansible-oracle.git type: git version: devbranch Execute ansible-playbook ansible-galaxy collection install --force -r requirements.yml &amp;&amp; ansible-playbook -i inventory/hasfd -e hostgroup=&#39;all&#39; playbooks/single-instance-asm.yml --limit &#39;*19c*&#39;">
-	<meta itemprop="datePublished" content="2026-12-01T22:28:36+01:00">
-	<meta itemprop="dateModified" content="2026-12-01T22:28:36+01:00">
-	<meta itemprop="wordCount" content="8759">
+	<meta itemprop="datePublished" content="2026-12-06T11:39:55+01:00">
+	<meta itemprop="dateModified" content="2026-12-06T11:39:55+01:00">
+	<meta itemprop="wordCount" content="9009">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="How to develop">
 	<meta name="twitter:description" content="1. How to develop in ansible-oracle? Important This is an example how most of the development in ansible-oracle is done.
@@ -308,7 +308,9 @@ Remove/Disable devsec.hardening for faster installation of Ansible collection, w
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsguides-li">
     <a href="/docs/guides/" class="align-left ps-0 td-sidebar-link td-sidebar-link__section" id="m-docsguides"><span class="">Guides</span></a>
     <ul class="ul-2 foldable">
-      <li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsguidespatching-li">
+      <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesdb_modules_controller-li">
+    <a href="/docs/guides/db_modules_controller/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesdb_modules_controller"><span class="">Database modules on the Ansible controller</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsguidespatching-li">
     <a href="/docs/guides/patching/" class="align-left ps-0 td-sidebar-link td-sidebar-link__section" id="m-docsguidespatching"><span class="">Patching</span></a>
     <ul class="ul-3 foldable">
       <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidespatchinginstall-and-patch-settings-li">
@@ -373,6 +375,8 @@ Remove/Disable devsec.hardening for faster installation of Ansible collection, w
     <a href="/docs/roles/overview/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoverview"><span class="">Overview</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta-li">
     <a href="/docs/roles/orasw_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="">orasw_meta</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta_internal-li">
+    <a href="/docs/roles/orasw_meta_internal/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta_internal"><span class="">orasw_meta_internal</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
     <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
@@ -393,8 +397,6 @@ Remove/Disable devsec.hardening for faster installation of Ansible collection, w
     <a href="/docs/roles/oradb_manage_redo/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_redo"><span class="">oradb_manage_redo</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf_fleet_insights-li">
     <a href="/docs/roles/ahf_fleet_insights/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf_fleet_insights"><span class="">ahf_fleet_insights</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta_internal-li">
-    <a href="/docs/roles/orasw_meta_internal/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta_internal"><span class="">orasw_meta_internal</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraswdb_install-li">
     <a href="/docs/roles/oraswdb_install/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoraswdb_install"><span class="">oraswdb_install</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_rman-li">
@@ -596,7 +598,7 @@ Remove/Disable devsec.hardening for faster installation of Ansible collection, w
         <li><a href="#_directory_for_installation_media_and_patches">6.1. Directory for installation media and patches</a></li>
         <li><a href="#_taskfile">6.2. Taskfile</a></li>
         <li><a href="#_test_os_roles">6.3. Test OS roles</a></li>
-        <li><a href="#_download_patches_for_dbfs_stage">6.4. Download Patches for <code>dbfs</code> stage</a></li>
+        <li><a href="#molecule-gold-images">6.4. Download gold images and patches with scenario <code>download</code></a></li>
         <li><a href="#_test_single_instance_in_filesystem_with_scenario_dbfs">6.5. Test Single Instance in Filesystem with scenario <code>dbfs</code></a></li>
         <li><a href="#_create_golden_images_from_dbfs_installation">6.6. Create Golden-Images from <code>dbfs</code> installation</a></li>
         <li><a href="#ahf-tests">6.7. Oracle Autonomous Health Framework (AHF)</a></li>
@@ -2070,7 +2072,8 @@ Use the variables in the scenarios instead of fixed versions.</p>
 </li>
 <li>
 <p>Manual steps after an update (listed in the Pull-Request as well):
-create the gold images for the new RUs and update the RU patches in <code>oracle_sw_patches</code>.
+download the gold images for the new RUs with <code>task download</code> (scenario <code>download</code>, see <a href="#molecule-gold-images">Download gold images and patches with scenario <code>download</code></a>)
+and update the RU patches in <code>oracle_sw_patches</code>.
 renovate does not know patch ids and file names of the RUs.</p>
 </li>
 <li>
@@ -2325,7 +2328,7 @@ There is no parameter to increase the timeout. Pull container manually before st
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">download</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Download Patches from support.oracle.com for dbfs stage.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Download of the gold images for all other scenarios into /vagrant (only missing ones, see <a href="#molecule-gold-images">Download gold images and patches with scenario <code>download</code></a>) and test of the patch download with AutoUpgrade through a proxy with authentication.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">golden</p></td>
@@ -2344,7 +2347,9 @@ There is no parameter to increase the timeout. Pull container manually before st
 <div class="sect2">
 <h3 id="_directory_for_installation_media_and_patches">6.1. Directory for installation media and patches</h3>
 <div class="paragraph">
-<p>The scenarios <code>dbfs</code>, <code>dbfs-ol9</code>, <code>dbfs-ol10</code>, <code>dataguard</code>, <code>download</code>, <code>golden</code> and <code>ahf</code> mount a local directory as <code>/vagrant</code> into the container.
+<p>The scenarios <code>dbfs</code>, <code>dbfs-ol9</code>, <code>dbfs-ol10</code>, <code>dbfs-sh</code>, <code>dataguard</code>, <code>has-ol9</code>, <code>rac</code>, <code>seha</code>, <code>upgrade</code>, <code>download</code>, <code>golden</code> and <code>ahf</code>
+mount a local directory as <code>/vagrant</code> into the container.
+The mount is read only, except in the scenario <code>download</code> (writes the gold images).
 The local directory must be defined by <code>MOLECULE_SW_DIR</code>, there is no default. The path inside the container is always <code>/vagrant</code>.</p>
 </div>
 <div class="listingblock">
@@ -2456,7 +2461,7 @@ molecule test</pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_download_patches_for_dbfs_stage">6.4. Download Patches for <code>dbfs</code> stage</h3>
+<h3 id="molecule-gold-images">6.4. Download gold images and patches with scenario <code>download</code></h3>
 <div class="admonitionblock important">
 <table>
 <tbody><tr>
@@ -2464,10 +2469,66 @@ molecule test</pre>
 <div class="title">Important</div>
 </td>
 <td class="content">
-Make sure that /vagrant has enough free space for installation media and patches.
+Make sure that /vagrant has enough free space for installation media and patches.<br/>
+A gold image has ~5 GB. The first download can take some hours, when Oracle has to build a gold image.
 </td>
 </tr>
 </tbody></table>
+</div>
+<div class="paragraph">
+<p>The scenario <code>download</code> downloads the gold images for all other scenarios with AutoUpgrade
+(<code>gold_image=ALL</code>) into <code>MOLECULE_SW_DIR</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Gold image</th>
+<th class="tableblock halign-left valign-top">Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>db_home_&lt;molecule_ru_19_prev&gt;.zip</code>, <code>db_home_&lt;molecule_ru_19&gt;.zip</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">RDBMS 19c, e.g. <code>db_home_19.32.zip</code>, <code>db_home_19.33.zip</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>db_home_&lt;molecule_ru_26_prev_short&gt;.zip</code>, <code>db_home_&lt;molecule_ru_26_short&gt;.zip</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">RDBMS 26ai, e.g. <code>db_home_26.03.zip</code>, <code>db_home_26.04.zip</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gi_goldimage_&lt;molecule_ru_26_prev_gi&gt;.zip</code>, <code>gi_goldimage_&lt;molecule_ru_26_gi&gt;.zip</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Grid Infrastructure / Oracle Restart 26ai, e.g. <code>gi_goldimage_26_03.zip</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The list is defined in <code>extensions/molecule/download/gold_images.yml</code> and follows the RU variables in <code>oracle_ru.yml</code>.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Only gold images missing in /vagrant are requested.
+AutoUpgrade cannot detect an existing gold image, because its filename contains a timestamp.
+Delete a gold image in /vagrant to download it again.</p>
+</li>
+<li>
+<p>The images are downloaded into the container (<code>/u01/stage</code>), renamed by the role <code>autoupgrade</code>
+(<code>autoupgrade_download_gold_image_rename</code>) and copied to /vagrant.
+The role creates a symlink with the original filename. The Windows mount of /vagrant (WSL) has no symlinks,
+therefore the download is not done directly into /vagrant.</p>
+</li>
+<li>
+<p><code>autoupgrade.jar</code> is downloaded from Oracle through the proxy into the container (<code>/u01/stage</code>),
+<code>MOLECULE_SW_DIR</code> needs no <code>autoupgrade.jar</code>.</p>
+</li>
+<li>
+<p><code>verify.yml</code> fails, when a gold image is missing in /vagrant.</p>
+</li>
+</ul>
 </div>
 <div class="listingblock">
 <div class="title">set environment variables for support.oracle.com login</div>
@@ -2492,8 +2553,11 @@ Restrict the access to the file with <code>chmod 600 extensions/.env</code>.</p>
 <div class="title">Start download</div>
 <div class="content">
 <pre>cd extensions
-tools/molecule.sh test -s download</pre>
+task download</pre>
 </div>
+</div>
+<div class="paragraph">
+<p><code>task download</code> executes <code>tools/molecule.sh test -s download</code>.</p>
 </div>
 <div class="paragraph">
 <p><code>molecule test</code> does the full test of the scenario.</p>
@@ -3315,7 +3379,7 @@ docker pull container-registry.oracle.com/database/express:21.3.0-xe</pre>
 </div>
 
 	<div class="td-page-meta__lastmod">
-  Last modified December 1, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/15a8a8d8e8a6d07339b18f03005309397b40d8ef">oradb_manage_db: out-of-place patching for SEHA databases (15a8a8d8)</a>
+  Last modified December 6, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/c240b92e21e67841cb5eeceae9fc854716a323cc">molecule: download - download autoupgrade.jar from Oracle (c240b92e)</a>
 </div>
 
 </div>

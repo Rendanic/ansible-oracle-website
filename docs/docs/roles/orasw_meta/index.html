@@ -24,7 +24,7 @@ The description for variables is work in progress.!
 Meta role used by other roles to share variable defaults.
 This role has a dependency to orahost_meta.
 There are a lot of variables who are used by orasw_meta
-Table of contents Requirements Default Variables _www_download_bin apply_patches_db assert_db_homes_config autostartup_service autostartup_service_adopt_interval autostartup_service_dependency autostartup_service_mode autostartup_service_restart autostartup_service_restart_sec autostartup_service_shutdown_mode autostartup_service_start_timeout autostartup_service_stop_timeout db_homes_config db_homes_installed db_standby_config dbenvdir dbpasswords default_dbpass deploy_ocenv disable_ee_options get_url_ssl_client_cert get_url_ssl_client_key grid_base hostgroup http_proxy https_proxy install_from_nfs is_sw_source_local listener_port nfs_server_sw nfs_server_sw_path no_proxy ocenv_bashrc_init ocenv_bashrc_init_section opatch_conflict_check oracle_all_editions_options_state oracle_asm_disk_string oracle_base oracle_databases oracle_dbf_dir_fs oracle_ee_options_112 oracle_ee_options_121 oracle_ee_options_122 oracle_ee_options_183 oracle_ee_options_193 oracle_ee_options_213 oracle_ee_options_261 oracle_home_gi_cl oracle_home_gi_so oracle_hostname oracle_install_option_gi oracle_install_version_gi oracle_opatch_patch oracle_pdbs oracle_profile_template oracle_reco_dir_fs oracle_stage_remote oracle_sw_patches oracle_sw_source_local oracle_sw_source_www orasw_meta_assert_db_standby_config orasw_meta_assert_oracle_databases orasw_meta_cluster_hostgroup orasw_meta_forced_lang proxy_env set_oracle_all_editions_options_state shell_aliases shell_ps1 ulimit_systemd_mapping use_proxy Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables _www_download_bin The variable will be removed soon. The download will be changed to get_url to simplify the code.">
+Table of contents Requirements Default Variables _www_download_bin apply_patches_db assert_db_homes_config autostartup_service autostartup_service_adopt_interval autostartup_service_dependency autostartup_service_mode autostartup_service_restart autostartup_service_restart_sec autostartup_service_shutdown_mode autostartup_service_start_timeout autostartup_service_stop_timeout db_homes_config db_homes_installed db_standby_config dbenvdir dbpasswords default_dbpass deploy_ocenv disable_ee_options get_url_ssl_client_cert get_url_ssl_client_key grid_base hostgroup http_proxy https_proxy install_from_nfs is_sw_source_local listener_port nfs_server_sw nfs_server_sw_path no_proxy ocenv_bashrc_init ocenv_bashrc_init_section opatch_conflict_check oracle_all_editions_options_state oracle_asm_disk_string oracle_base oracle_databases oracle_dbf_dir_fs oracle_ee_options_112 oracle_ee_options_121 oracle_ee_options_122 oracle_ee_options_183 oracle_ee_options_193 oracle_ee_options_213 oracle_ee_options_261 oracle_home_gi_cl oracle_home_gi_so oracle_hostname oracle_install_option_gi oracle_install_version_gi oracle_opatch_patch oracle_pdbs oracle_profile_template oracle_reco_dir_fs oracle_stage_remote oracle_sw_patches oracle_sw_source_local oracle_sw_source_www orasw_meta_assert_db_standby_config orasw_meta_assert_oracle_databases orasw_meta_cluster_hostgroup orasw_meta_db_module_host orasw_meta_forced_lang proxy_env set_oracle_all_editions_options_state shell_aliases shell_ps1 ulimit_systemd_mapping use_proxy Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables _www_download_bin The variable will be removed soon. The download will be changed to get_url to simplify the code.">
 <meta property="og:url" content="https://www.ansible-oracle.eu/docs/roles/orasw_meta/">
 	<meta property="og:site_name" content="ansible-oracle Project">
 	<meta property="og:title" content="orasw_meta">
@@ -33,12 +33,12 @@ The description for variables is work in progress.!
 Meta role used by other roles to share variable defaults.
 This role has a dependency to orahost_meta.
 There are a lot of variables who are used by orasw_meta
-Table of contents Requirements Default Variables _www_download_bin apply_patches_db assert_db_homes_config autostartup_service autostartup_service_adopt_interval autostartup_service_dependency autostartup_service_mode autostartup_service_restart autostartup_service_restart_sec autostartup_service_shutdown_mode autostartup_service_start_timeout autostartup_service_stop_timeout db_homes_config db_homes_installed db_standby_config dbenvdir dbpasswords default_dbpass deploy_ocenv disable_ee_options get_url_ssl_client_cert get_url_ssl_client_key grid_base hostgroup http_proxy https_proxy install_from_nfs is_sw_source_local listener_port nfs_server_sw nfs_server_sw_path no_proxy ocenv_bashrc_init ocenv_bashrc_init_section opatch_conflict_check oracle_all_editions_options_state oracle_asm_disk_string oracle_base oracle_databases oracle_dbf_dir_fs oracle_ee_options_112 oracle_ee_options_121 oracle_ee_options_122 oracle_ee_options_183 oracle_ee_options_193 oracle_ee_options_213 oracle_ee_options_261 oracle_home_gi_cl oracle_home_gi_so oracle_hostname oracle_install_option_gi oracle_install_version_gi oracle_opatch_patch oracle_pdbs oracle_profile_template oracle_reco_dir_fs oracle_stage_remote oracle_sw_patches oracle_sw_source_local oracle_sw_source_www orasw_meta_assert_db_standby_config orasw_meta_assert_oracle_databases orasw_meta_cluster_hostgroup orasw_meta_forced_lang proxy_env set_oracle_all_editions_options_state shell_aliases shell_ps1 ulimit_systemd_mapping use_proxy Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables _www_download_bin The variable will be removed soon. The download will be changed to get_url to simplify the code.">
+Table of contents Requirements Default Variables _www_download_bin apply_patches_db assert_db_homes_config autostartup_service autostartup_service_adopt_interval autostartup_service_dependency autostartup_service_mode autostartup_service_restart autostartup_service_restart_sec autostartup_service_shutdown_mode autostartup_service_start_timeout autostartup_service_stop_timeout db_homes_config db_homes_installed db_standby_config dbenvdir dbpasswords default_dbpass deploy_ocenv disable_ee_options get_url_ssl_client_cert get_url_ssl_client_key grid_base hostgroup http_proxy https_proxy install_from_nfs is_sw_source_local listener_port nfs_server_sw nfs_server_sw_path no_proxy ocenv_bashrc_init ocenv_bashrc_init_section opatch_conflict_check oracle_all_editions_options_state oracle_asm_disk_string oracle_base oracle_databases oracle_dbf_dir_fs oracle_ee_options_112 oracle_ee_options_121 oracle_ee_options_122 oracle_ee_options_183 oracle_ee_options_193 oracle_ee_options_213 oracle_ee_options_261 oracle_home_gi_cl oracle_home_gi_so oracle_hostname oracle_install_option_gi oracle_install_version_gi oracle_opatch_patch oracle_pdbs oracle_profile_template oracle_reco_dir_fs oracle_stage_remote oracle_sw_patches oracle_sw_source_local oracle_sw_source_www orasw_meta_assert_db_standby_config orasw_meta_assert_oracle_databases orasw_meta_cluster_hostgroup orasw_meta_db_module_host orasw_meta_forced_lang proxy_env set_oracle_all_editions_options_state shell_aliases shell_ps1 ulimit_systemd_mapping use_proxy Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables _www_download_bin The variable will be removed soon. The download will be changed to get_url to simplify the code.">
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-11-29T15:51:00+01:00">
-		<meta property="article:modified_time" content="2026-11-29T15:51:00+01:00">
+		<meta property="article:published_time" content="2026-12-06T08:33:37+01:00">
+		<meta property="article:modified_time" content="2026-12-06T08:33:37+01:00">
 
 	<meta itemprop="name" content="orasw_meta">
 	<meta itemprop="description" content="Important
@@ -46,10 +46,10 @@ The description for variables is work in progress.!
 Meta role used by other roles to share variable defaults.
 This role has a dependency to orahost_meta.
 There are a lot of variables who are used by orasw_meta
-Table of contents Requirements Default Variables _www_download_bin apply_patches_db assert_db_homes_config autostartup_service autostartup_service_adopt_interval autostartup_service_dependency autostartup_service_mode autostartup_service_restart autostartup_service_restart_sec autostartup_service_shutdown_mode autostartup_service_start_timeout autostartup_service_stop_timeout db_homes_config db_homes_installed db_standby_config dbenvdir dbpasswords default_dbpass deploy_ocenv disable_ee_options get_url_ssl_client_cert get_url_ssl_client_key grid_base hostgroup http_proxy https_proxy install_from_nfs is_sw_source_local listener_port nfs_server_sw nfs_server_sw_path no_proxy ocenv_bashrc_init ocenv_bashrc_init_section opatch_conflict_check oracle_all_editions_options_state oracle_asm_disk_string oracle_base oracle_databases oracle_dbf_dir_fs oracle_ee_options_112 oracle_ee_options_121 oracle_ee_options_122 oracle_ee_options_183 oracle_ee_options_193 oracle_ee_options_213 oracle_ee_options_261 oracle_home_gi_cl oracle_home_gi_so oracle_hostname oracle_install_option_gi oracle_install_version_gi oracle_opatch_patch oracle_pdbs oracle_profile_template oracle_reco_dir_fs oracle_stage_remote oracle_sw_patches oracle_sw_source_local oracle_sw_source_www orasw_meta_assert_db_standby_config orasw_meta_assert_oracle_databases orasw_meta_cluster_hostgroup orasw_meta_forced_lang proxy_env set_oracle_all_editions_options_state shell_aliases shell_ps1 ulimit_systemd_mapping use_proxy Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables _www_download_bin The variable will be removed soon. The download will be changed to get_url to simplify the code.">
-	<meta itemprop="datePublished" content="2026-11-29T15:51:00+01:00">
-	<meta itemprop="dateModified" content="2026-11-29T15:51:00+01:00">
-	<meta itemprop="wordCount" content="4212">
+Table of contents Requirements Default Variables _www_download_bin apply_patches_db assert_db_homes_config autostartup_service autostartup_service_adopt_interval autostartup_service_dependency autostartup_service_mode autostartup_service_restart autostartup_service_restart_sec autostartup_service_shutdown_mode autostartup_service_start_timeout autostartup_service_stop_timeout db_homes_config db_homes_installed db_standby_config dbenvdir dbpasswords default_dbpass deploy_ocenv disable_ee_options get_url_ssl_client_cert get_url_ssl_client_key grid_base hostgroup http_proxy https_proxy install_from_nfs is_sw_source_local listener_port nfs_server_sw nfs_server_sw_path no_proxy ocenv_bashrc_init ocenv_bashrc_init_section opatch_conflict_check oracle_all_editions_options_state oracle_asm_disk_string oracle_base oracle_databases oracle_dbf_dir_fs oracle_ee_options_112 oracle_ee_options_121 oracle_ee_options_122 oracle_ee_options_183 oracle_ee_options_193 oracle_ee_options_213 oracle_ee_options_261 oracle_home_gi_cl oracle_home_gi_so oracle_hostname oracle_install_option_gi oracle_install_version_gi oracle_opatch_patch oracle_pdbs oracle_profile_template oracle_reco_dir_fs oracle_stage_remote oracle_sw_patches oracle_sw_source_local oracle_sw_source_www orasw_meta_assert_db_standby_config orasw_meta_assert_oracle_databases orasw_meta_cluster_hostgroup orasw_meta_db_module_host orasw_meta_forced_lang proxy_env set_oracle_all_editions_options_state shell_aliases shell_ps1 ulimit_systemd_mapping use_proxy Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables _www_download_bin The variable will be removed soon. The download will be changed to get_url to simplify the code.">
+	<meta itemprop="datePublished" content="2026-12-06T08:33:37+01:00">
+	<meta itemprop="dateModified" content="2026-12-06T08:33:37+01:00">
+	<meta itemprop="wordCount" content="4364">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="orasw_meta">
 	<meta name="twitter:description" content="Important
@@ -57,7 +57,7 @@ The description for variables is work in progress.!
 Meta role used by other roles to share variable defaults.
 This role has a dependency to orahost_meta.
 There are a lot of variables who are used by orasw_meta
-Table of contents Requirements Default Variables _www_download_bin apply_patches_db assert_db_homes_config autostartup_service autostartup_service_adopt_interval autostartup_service_dependency autostartup_service_mode autostartup_service_restart autostartup_service_restart_sec autostartup_service_shutdown_mode autostartup_service_start_timeout autostartup_service_stop_timeout db_homes_config db_homes_installed db_standby_config dbenvdir dbpasswords default_dbpass deploy_ocenv disable_ee_options get_url_ssl_client_cert get_url_ssl_client_key grid_base hostgroup http_proxy https_proxy install_from_nfs is_sw_source_local listener_port nfs_server_sw nfs_server_sw_path no_proxy ocenv_bashrc_init ocenv_bashrc_init_section opatch_conflict_check oracle_all_editions_options_state oracle_asm_disk_string oracle_base oracle_databases oracle_dbf_dir_fs oracle_ee_options_112 oracle_ee_options_121 oracle_ee_options_122 oracle_ee_options_183 oracle_ee_options_193 oracle_ee_options_213 oracle_ee_options_261 oracle_home_gi_cl oracle_home_gi_so oracle_hostname oracle_install_option_gi oracle_install_version_gi oracle_opatch_patch oracle_pdbs oracle_profile_template oracle_reco_dir_fs oracle_stage_remote oracle_sw_patches oracle_sw_source_local oracle_sw_source_www orasw_meta_assert_db_standby_config orasw_meta_assert_oracle_databases orasw_meta_cluster_hostgroup orasw_meta_forced_lang proxy_env set_oracle_all_editions_options_state shell_aliases shell_ps1 ulimit_systemd_mapping use_proxy Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables _www_download_bin The variable will be removed soon. The download will be changed to get_url to simplify the code.">
+Table of contents Requirements Default Variables _www_download_bin apply_patches_db assert_db_homes_config autostartup_service autostartup_service_adopt_interval autostartup_service_dependency autostartup_service_mode autostartup_service_restart autostartup_service_restart_sec autostartup_service_shutdown_mode autostartup_service_start_timeout autostartup_service_stop_timeout db_homes_config db_homes_installed db_standby_config dbenvdir dbpasswords default_dbpass deploy_ocenv disable_ee_options get_url_ssl_client_cert get_url_ssl_client_key grid_base hostgroup http_proxy https_proxy install_from_nfs is_sw_source_local listener_port nfs_server_sw nfs_server_sw_path no_proxy ocenv_bashrc_init ocenv_bashrc_init_section opatch_conflict_check oracle_all_editions_options_state oracle_asm_disk_string oracle_base oracle_databases oracle_dbf_dir_fs oracle_ee_options_112 oracle_ee_options_121 oracle_ee_options_122 oracle_ee_options_183 oracle_ee_options_193 oracle_ee_options_213 oracle_ee_options_261 oracle_home_gi_cl oracle_home_gi_so oracle_hostname oracle_install_option_gi oracle_install_version_gi oracle_opatch_patch oracle_pdbs oracle_profile_template oracle_reco_dir_fs oracle_stage_remote oracle_sw_patches oracle_sw_source_local oracle_sw_source_www orasw_meta_assert_db_standby_config orasw_meta_assert_oracle_databases orasw_meta_cluster_hostgroup orasw_meta_db_module_host orasw_meta_forced_lang proxy_env set_oracle_all_editions_options_state shell_aliases shell_ps1 ulimit_systemd_mapping use_proxy Discovered Tags Open Tasks Dependencies License Author Requirements Minimum Ansible version: 2.16.0 Default Variables _www_download_bin The variable will be removed soon. The download will be changed to get_url to simplify the code.">
 <link href="/scss/main.css" rel="stylesheet">
 <script
   src="https://code.jquery.com/jquery-3.7.1.min.js"
@@ -124,7 +124,9 @@ Table of contents Requirements Default Variables _www_download_bin apply_patches
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsguides-li">
     <a href="/docs/guides/" class="align-left ps-0 td-sidebar-link td-sidebar-link__section" id="m-docsguides"><span class="">Guides</span></a>
     <ul class="ul-2 foldable">
-      <li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsguidespatching-li">
+      <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesdb_modules_controller-li">
+    <a href="/docs/guides/db_modules_controller/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesdb_modules_controller"><span class="">Database modules on the Ansible controller</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsguidespatching-li">
     <a href="/docs/guides/patching/" class="align-left ps-0 td-sidebar-link td-sidebar-link__section" id="m-docsguidespatching"><span class="">Patching</span></a>
     <ul class="ul-3 foldable">
       <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidespatchinginstall-and-patch-settings-li">
@@ -189,6 +191,8 @@ Table of contents Requirements Default Variables _www_download_bin apply_patches
     <a href="/docs/roles/overview/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoverview"><span class="">Overview</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child active-path" id="m-docsrolesorasw_meta-li">
     <a href="/docs/roles/orasw_meta/" class="align-left ps-0 active td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="td-sidebar-nav-active-item">orasw_meta</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta_internal-li">
+    <a href="/docs/roles/orasw_meta_internal/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta_internal"><span class="">orasw_meta_internal</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
     <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
@@ -209,8 +213,6 @@ Table of contents Requirements Default Variables _www_download_bin apply_patches
     <a href="/docs/roles/oradb_manage_redo/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_redo"><span class="">oradb_manage_redo</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf_fleet_insights-li">
     <a href="/docs/roles/ahf_fleet_insights/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf_fleet_insights"><span class="">ahf_fleet_insights</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta_internal-li">
-    <a href="/docs/roles/orasw_meta_internal/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta_internal"><span class="">orasw_meta_internal</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraswdb_install-li">
     <a href="/docs/roles/oraswdb_install/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoraswdb_install"><span class="">oraswdb_install</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_rman-li">
@@ -650,39 +652,45 @@ Table of contents Requirements Default Variables _www_download_bin apply_patches
             <li><a href="#default-value-53">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#orasw_meta_forced_lang">orasw_meta_forced_lang</a>
+        <li><a href="#orasw_meta_db_module_host">orasw_meta_db_module_host</a>
           <ul>
             <li><a href="#default-value-54">Default value</a></li>
+            <li><a href="#example-usage-16">Example usage</a></li>
           </ul>
         </li>
-        <li><a href="#proxy_env">proxy_env</a>
+        <li><a href="#orasw_meta_forced_lang">orasw_meta_forced_lang</a>
           <ul>
             <li><a href="#default-value-55">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#set_oracle_all_editions_options_state">set_oracle_all_editions_options_state</a>
+        <li><a href="#proxy_env">proxy_env</a>
           <ul>
             <li><a href="#default-value-56">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#shell_aliases">shell_aliases</a>
+        <li><a href="#set_oracle_all_editions_options_state">set_oracle_all_editions_options_state</a>
           <ul>
             <li><a href="#default-value-57">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#shell_ps1">shell_ps1</a>
+        <li><a href="#shell_aliases">shell_aliases</a>
           <ul>
             <li><a href="#default-value-58">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#ulimit_systemd_mapping">ulimit_systemd_mapping</a>
+        <li><a href="#shell_ps1">shell_ps1</a>
           <ul>
             <li><a href="#default-value-59">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#use_proxy">use_proxy</a>
+        <li><a href="#ulimit_systemd_mapping">ulimit_systemd_mapping</a>
           <ul>
             <li><a href="#default-value-60">Default value</a></li>
+          </ul>
+        </li>
+        <li><a href="#use_proxy">use_proxy</a>
+          <ul>
+            <li><a href="#default-value-61">Default value</a></li>
           </ul>
         </li>
       </ul>
@@ -790,6 +798,7 @@ Table of contents Requirements Default Variables _www_download_bin apply_patches
 <li><a href="/docs/roles/orasw_meta/#orasw_meta_assert_db_standby_config">orasw_meta_assert_db_standby_config</a></li>
 <li><a href="/docs/roles/orasw_meta/#orasw_meta_assert_oracle_databases">orasw_meta_assert_oracle_databases</a></li>
 <li><a href="/docs/roles/orasw_meta/#orasw_meta_cluster_hostgroup">orasw_meta_cluster_hostgroup</a></li>
+<li><a href="/docs/roles/orasw_meta/#orasw_meta_db_module_host">orasw_meta_db_module_host</a></li>
 <li><a href="/docs/roles/orasw_meta/#orasw_meta_forced_lang">orasw_meta_forced_lang</a></li>
 <li><a href="/docs/roles/orasw_meta/#proxy_env">proxy_env</a></li>
 <li><a href="/docs/roles/orasw_meta/#set_oracle_all_editions_options_state">set_oracle_all_editions_options_state</a></li>
@@ -1817,16 +1826,39 @@ and <code>standby_config</code> in <code>oracle_databases</code>.</p>
 <h4 id="default-value-53">Default value</h4>
 <pre><code class="language-YAML">orasw_meta_cluster_hostgroup: ''
 </code></pre>
+<h3 id="orasw_meta_db_module_host">orasw_meta_db_module_host</h3>
+<p>Host that runs the database modules with a SQL connection only, e.g. <code>localhost</code> for the Ansible controller.</p>
+<p>Empty (default): the modules run on the database server as before.</p>
+<p>Otherwise the tasks of the roles oradb_facts, oradb_manage_users, oradb_manage_grants, oradb_manage_roles,
+oradb_manage_profiles, oradb_manage_parameters (<code>oracle_parameter</code>), oradb_manage_tablespace, oradb_manage_redo,
+oradb_manage_pdb, oradb_manage_statspack and oradb_manage_services (without Grid Infrastructure only)
+are delegated to this host and use python-oracledb in thin mode (<code>client_mode: thin</code>).</p>
+<ul>
+<li>python-oracledb must be installed for the Python of Ansible on this host.</li>
+<li><code>oracle_hostname</code> and the listener port must be reachable from this host.</li>
+<li>The thin mode needs a user and password (no Oracle wallet) and does not support Native Network Encryption.</li>
+<li>oracle_db (oradb_manage_db, oradb_datapatch, restart in oradb_manage_parameters) still runs on the database
+server, but uses sqlplus of ORACLE_HOME and needs no python-oracledb.</li>
+<li>oracle_asmdg (oraasm_manage_diskgroups) still runs on the database server and needs python-oracledb there
+(role pyoracledb).</li>
+</ul>
+<p>See doc/guides/db_modules_controller.adoc.</p>
+<h4 id="default-value-54">Default value</h4>
+<pre><code class="language-YAML">orasw_meta_db_module_host: ''
+</code></pre>
+<h4 id="example-usage-16">Example usage</h4>
+<pre><code class="language-YAML">orasw_meta_db_module_host: localhost
+</code></pre>
 <h3 id="orasw_meta_forced_lang">orasw_meta_forced_lang</h3>
 <p>Certain modules (e.g. oracle_db and oracle_opatch) rely on English language outputs. This causes trouble if system
 has different locale settings. That&rsquo;s why we force the language in script environments.</p>
-<h4 id="default-value-54">Default value</h4>
+<h4 id="default-value-55">Default value</h4>
 <pre><code class="language-YAML">orasw_meta_forced_lang: en_US.UTF-8
 </code></pre>
 <h3 id="proxy_env">proxy_env</h3>
 <p>This is an internal variable for downloading patches.
 Usually no need to change it.</p>
-<h4 id="default-value-55">Default value</h4>
+<h4 id="default-value-56">Default value</h4>
 <pre><code class="language-YAML">proxy_env:
   http_proxy: '{{ http_proxy }}'
   https_proxy: '{{ https_proxy }}'
@@ -1834,12 +1866,12 @@ Usually no need to change it.</p>
 </code></pre>
 <h3 id="set_oracle_all_editions_options_state">set_oracle_all_editions_options_state</h3>
 <p>Switch to globally enable/disable linking of edition independent database options</p>
-<h4 id="default-value-56">Default value</h4>
+<h4 id="default-value-57">Default value</h4>
 <pre><code class="language-YAML">set_oracle_all_editions_options_state: true
 </code></pre>
 <h3 id="shell_aliases">shell_aliases</h3>
 <p>Define shell Aliases for oracle user.</p>
-<h4 id="default-value-57">Default value</h4>
+<h4 id="default-value-58">Default value</h4>
 <pre><code class="language-YAML">shell_aliases:
   - asmcmd='. oraenv ;rlwrap asmcmd -p'
   - sqlsyso='. oraenv ;rlwrap sqlplus &quot;/ as sysdba&quot;'
@@ -1859,12 +1891,12 @@ Usually no need to change it.</p>
 </code></pre>
 <h3 id="shell_ps1">shell_ps1</h3>
 <p>Configure shell prompt for OS-User oracle</p>
-<h4 id="default-value-58">Default value</h4>
+<h4 id="default-value-59">Default value</h4>
 <pre><code class="language-YAML">shell_ps1: &quot;'[$LOGNAME'@'$ORACLE_SID `basename $PWD`]$'&quot;
 </code></pre>
 <h3 id="ulimit_systemd_mapping">ulimit_systemd_mapping</h3>
 <p>Mapping of <code>oracle_seclimits</code> to the limits of the systemd units for the autostart.</p>
-<h4 id="default-value-59">Default value</h4>
+<h4 id="default-value-60">Default value</h4>
 <pre><code class="language-YAML">ulimit_systemd_mapping:
   hard nproc: {name: LimitNPROC}
   hard nofile: {name: LimitNOFILE}
@@ -1873,7 +1905,7 @@ Usually no need to change it.</p>
 </code></pre>
 <h3 id="use_proxy">use_proxy</h3>
 <p>Enable Proxy for Download</p>
-<h4 id="default-value-60">Default value</h4>
+<h4 id="default-value-61">Default value</h4>
 <pre><code class="language-YAML">use_proxy: false
 </code></pre>
 <h2 id="discovered-tags">Discovered Tags</h2>
@@ -1912,7 +1944,7 @@ Usually no need to change it.</p>
 <p>[Thorsten Bruhns]</p>
 
 	<div class="td-page-meta__lastmod">
-  Last modified November 29, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/e76d867ad4f0b3002aa54ad97510c60eac982a46">oradb_manage_db: SEHA local_listener from the inventory (e76d867a)</a>
+  Last modified December 6, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/dbe9bdf3ece7e5cce3a4d9e478166214afe4a573">oracle_db: run SQL with sqlplus, no python-oracledb needed (dbe9bdf3)</a>
 </div>
 
 </div>

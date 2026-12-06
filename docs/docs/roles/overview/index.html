@@ -66,7 +66,9 @@ Manages opatchauto type of patches as well as &#39;normal&#39; one-offs
 Uses the oracle_opatch module
 Manages opatchauto type of patches as well as &#39;normal&#39; one-offs
 1.11. pyoracledb Installs python-oracledb with pip, needed by the modules of ansible-oracle
-Replaces the removed role cxoracle See https://python-oracledb.readthedocs.io/
+Replaces the removed role cxoracle
+Optional: the SQL modules can run on the Ansible controller instead (orasw_meta_db_module_host), see Database modules on the Ansible controller
+Not needed by oracle_db, which executes its SQL with sqlplus of ORACLE_HOME See https://python-oracledb.readthedocs.io/
 1.12. orahost-cron Configures cron schedules if needed
 1.13. orahost-logrotate Logs grow. Log rotation solves the problem of always-growing logs.
 1.14. oradb-manage-&lt;*&gt; Statefully manages various aspects of the DB. They all use modules from ansible-oracle-modules
@@ -128,7 +130,9 @@ Manages opatchauto type of patches as well as &#39;normal&#39; one-offs
 Uses the oracle_opatch module
 Manages opatchauto type of patches as well as &#39;normal&#39; one-offs
 1.11. pyoracledb Installs python-oracledb with pip, needed by the modules of ansible-oracle
-Replaces the removed role cxoracle See https://python-oracledb.readthedocs.io/
+Replaces the removed role cxoracle
+Optional: the SQL modules can run on the Ansible controller instead (orasw_meta_db_module_host), see Database modules on the Ansible controller
+Not needed by oracle_db, which executes its SQL with sqlplus of ORACLE_HOME See https://python-oracledb.readthedocs.io/
 1.12. orahost-cron Configures cron schedules if needed
 1.13. orahost-logrotate Logs grow. Log rotation solves the problem of always-growing logs.
 1.14. oradb-manage-&lt;*&gt; Statefully manages various aspects of the DB. They all use modules from ansible-oracle-modules
@@ -143,8 +147,8 @@ oradb-manage-services">
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-11-12T19:03:32+01:00">
-		<meta property="article:modified_time" content="2026-11-12T19:03:32+01:00">
+		<meta property="article:published_time" content="2026-12-06T08:33:37+01:00">
+		<meta property="article:modified_time" content="2026-12-06T08:33:37+01:00">
 
 	<meta itemprop="name" content="Overview">
 	<meta itemprop="description" content="1. Roles 1.1. common These roles are used to configure settings common to all machines
@@ -194,7 +198,9 @@ Manages opatchauto type of patches as well as &#39;normal&#39; one-offs
 Uses the oracle_opatch module
 Manages opatchauto type of patches as well as &#39;normal&#39; one-offs
 1.11. pyoracledb Installs python-oracledb with pip, needed by the modules of ansible-oracle
-Replaces the removed role cxoracle See https://python-oracledb.readthedocs.io/
+Replaces the removed role cxoracle
+Optional: the SQL modules can run on the Ansible controller instead (orasw_meta_db_module_host), see Database modules on the Ansible controller
+Not needed by oracle_db, which executes its SQL with sqlplus of ORACLE_HOME See https://python-oracledb.readthedocs.io/
 1.12. orahost-cron Configures cron schedules if needed
 1.13. orahost-logrotate Logs grow. Log rotation solves the problem of always-growing logs.
 1.14. oradb-manage-&lt;*&gt; Statefully manages various aspects of the DB. They all use modules from ansible-oracle-modules
@@ -206,9 +212,9 @@ oradb-manage-users
 oradb-manage-grants
 oradb-manage-redo
 oradb-manage-services">
-	<meta itemprop="datePublished" content="2026-11-12T19:03:32+01:00">
-	<meta itemprop="dateModified" content="2026-11-12T19:03:32+01:00">
-	<meta itemprop="wordCount" content="416">
+	<meta itemprop="datePublished" content="2026-12-06T08:33:37+01:00">
+	<meta itemprop="dateModified" content="2026-12-06T08:33:37+01:00">
+	<meta itemprop="wordCount" content="447">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="Overview">
 	<meta name="twitter:description" content="1. Roles 1.1. common These roles are used to configure settings common to all machines
@@ -258,7 +264,9 @@ Manages opatchauto type of patches as well as &#39;normal&#39; one-offs
 Uses the oracle_opatch module
 Manages opatchauto type of patches as well as &#39;normal&#39; one-offs
 1.11. pyoracledb Installs python-oracledb with pip, needed by the modules of ansible-oracle
-Replaces the removed role cxoracle See https://python-oracledb.readthedocs.io/
+Replaces the removed role cxoracle
+Optional: the SQL modules can run on the Ansible controller instead (orasw_meta_db_module_host), see Database modules on the Ansible controller
+Not needed by oracle_db, which executes its SQL with sqlplus of ORACLE_HOME See https://python-oracledb.readthedocs.io/
 1.12. orahost-cron Configures cron schedules if needed
 1.13. orahost-logrotate Logs grow. Log rotation solves the problem of always-growing logs.
 1.14. oradb-manage-&lt;*&gt; Statefully manages various aspects of the DB. They all use modules from ansible-oracle-modules
@@ -336,7 +344,9 @@ oradb-manage-services">
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsguides-li">
     <a href="/docs/guides/" class="align-left ps-0 td-sidebar-link td-sidebar-link__section" id="m-docsguides"><span class="">Guides</span></a>
     <ul class="ul-2 foldable">
-      <li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsguidespatching-li">
+      <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesdb_modules_controller-li">
+    <a href="/docs/guides/db_modules_controller/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesdb_modules_controller"><span class="">Database modules on the Ansible controller</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsguidespatching-li">
     <a href="/docs/guides/patching/" class="align-left ps-0 td-sidebar-link td-sidebar-link__section" id="m-docsguidespatching"><span class="">Patching</span></a>
     <ul class="ul-3 foldable">
       <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidespatchinginstall-and-patch-settings-li">
@@ -401,6 +411,8 @@ oradb-manage-services">
     <a href="/docs/roles/overview/" class="align-left ps-0 active td-sidebar-link td-sidebar-link__page" id="m-docsrolesoverview"><span class="td-sidebar-nav-active-item">Overview</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta-li">
     <a href="/docs/roles/orasw_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="">orasw_meta</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta_internal-li">
+    <a href="/docs/roles/orasw_meta_internal/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta_internal"><span class="">orasw_meta_internal</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
     <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
@@ -421,8 +433,6 @@ oradb-manage-services">
     <a href="/docs/roles/oradb_manage_redo/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoradb_manage_redo"><span class="">oradb_manage_redo</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesahf_fleet_insights-li">
     <a href="/docs/roles/ahf_fleet_insights/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesahf_fleet_insights"><span class="">ahf_fleet_insights</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta_internal-li">
-    <a href="/docs/roles/orasw_meta_internal/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta_internal"><span class="">orasw_meta_internal</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoraswdb_install-li">
     <a href="/docs/roles/oraswdb_install/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoraswdb_install"><span class="">oraswdb_install</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoradb_rman-li">
@@ -804,7 +814,13 @@ Instance installations (RAC installations are not tested).</p>
 <p>Installs python-oracledb with pip, needed by the modules of ansible-oracle</p>
 </li>
 <li>
-<p>Replaces the removed role cxoracle
+<p>Replaces the removed role cxoracle</p>
+</li>
+<li>
+<p>Optional: the SQL modules can run on the Ansible controller instead (<code>orasw_meta_db_module_host</code>), see <a href="/docs/guides/db_modules_controller/">Database modules on the Ansible controller</a></p>
+</li>
+<li>
+<p>Not needed by <strong>oracle_db</strong>, which executes its SQL with sqlplus of <code>ORACLE_HOME</code>
 See <a class="bare" href="https://python-oracledb.readthedocs.io/">https://python-oracledb.readthedocs.io/</a></p>
 </li>
 </ul>
@@ -865,7 +881,7 @@ See <a class="bare" href="https://python-oracledb.readthedocs.io/">https://pytho
 </div>
 
 	<div class="td-page-meta__lastmod">
-  Last modified November 12, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/340dbf57b26ba02d4138b881a7f9990187d77bb6">oraswgi_install: Out-of-Place Patching of Oracle Restart 26ai (340dbf57)</a>
+  Last modified December 6, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/dbe9bdf3ece7e5cce3a4d9e478166214afe4a573">oracle_db: run SQL with sqlplus, no python-oracledb needed (dbe9bdf3)</a>
 </div>
 
 </div>
