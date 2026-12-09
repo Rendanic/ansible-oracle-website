@@ -14,11 +14,11 @@
     <lastmod>2026-11-12T07:50:00+01:00</lastmod>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/legacy/example-beginner/</loc>
-    <lastmod>2026-12-06T12:30:48+01:00</lastmod>
+    <lastmod>2026-12-09T21:56:07+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/development/development/</loc>
-    <lastmod>2026-12-06T11:39:55+01:00</lastmod>
+    <lastmod>2026-12-09T21:39:18+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/features/featurelist/</loc>
@@ -45,11 +45,11 @@
     <lastmod>2026-10-28T21:52:27+01:00</lastmod>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/examples/beginner_patching/</loc>
-    <lastmod>2026-12-06T12:30:48+01:00</lastmod>
+    <lastmod>2026-12-09T21:56:07+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/guides/patching/autoupgrade/</loc>
-    <lastmod>2026-12-03T18:49:00+01:00</lastmod>
+    <lastmod>2026-12-09T21:39:18+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/features/breaking_changes/</loc>
@@ -98,7 +98,7 @@
     <lastmod>2026-11-12T07:50:00+01:00</lastmod>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/legacy/example-rac/</loc>
-    <lastmod>2026-12-06T12:30:48+01:00</lastmod>
+    <lastmod>2026-12-09T21:56:07+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/guides/patching/out_of_place_patching/</loc>
@@ -118,16 +118,16 @@
     <loc>https://www.ansible-oracle.eu/docs/guides/rman-standby/</loc>
     <lastmod>2026-11-12T07:50:00+01:00</lastmod>
   </url><url>
+    <loc>https://www.ansible-oracle.eu/docs/roles/autoupgrade/</loc>
+    <lastmod>2026-12-09T21:39:18+01:00</lastmod>
+    <priority>0</priority>
+  </url><url>
     <loc>https://www.ansible-oracle.eu/docs/roles/orasw_meta/</loc>
     <lastmod>2026-12-06T08:33:37+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/roles/orasw_meta_internal/</loc>
     <lastmod>2026-12-06T07:43:22+01:00</lastmod>
-    <priority>0</priority>
-  </url><url>
-    <loc>https://www.ansible-oracle.eu/docs/roles/autoupgrade/</loc>
-    <lastmod>2026-11-28T11:28:35+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/guides/restart/</loc>

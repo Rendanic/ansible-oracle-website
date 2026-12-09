@@ -121,7 +121,7 @@ This is the multi-page printable view of this section.
     
     
 	
-<li>2: <a href="#pg-df389f0fd67da23712005b22d5d20abf">orasw_meta</a></li>
+<li>2: <a href="#pg-df389f0fd67da23712005b22d5d20abf">autoupgrade</a></li>
 
 
     
@@ -129,7 +129,7 @@ This is the multi-page printable view of this section.
     
     
 	
-<li>3: <a href="#pg-df389f0fd67da23712005b22d5d20abf">orasw_meta_internal</a></li>
+<li>3: <a href="#pg-df389f0fd67da23712005b22d5d20abf">orasw_meta</a></li>
 
 
     
@@ -137,7 +137,7 @@ This is the multi-page printable view of this section.
     
     
 	
-<li>4: <a href="#pg-df389f0fd67da23712005b22d5d20abf">autoupgrade</a></li>
+<li>4: <a href="#pg-df389f0fd67da23712005b22d5d20abf">orasw_meta_internal</a></li>
 
 
     
@@ -797,7 +797,754 @@ See <a class="bare" href="https://python-oracledb.readthedocs.io/">https://pytho
 
 <div class="td-content" style="page-break-before: always">
     
-	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">2 - orasw_meta</h1>
+	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">2 - autoupgrade</h1>
+    
+	<p>Manage Oracle AutoUpgrade.</p>
+<p>The role has no <code>tasks/main.yml</code>.
+Each area of AutoUpgrade has its own task file, which must be called with <code>tasks_from</code>:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Task file</th>
+					<th>Description</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>assert.yml</code></td>
+					<td>Check variables and Java</td>
+			</tr>
+			<tr>
+					<td><code>install.yml</code></td>
+					<td>Install <code>autoupgrade.jar</code> into <code>autoupgrade_home</code></td>
+			</tr>
+			<tr>
+					<td><code>download_patches.yml</code></td>
+					<td>Download patches from My Oracle Support with AutoUpgrade</td>
+			</tr>
+			<tr>
+					<td><code>upgrade_analyze.yml</code></td>
+					<td>Analyze phase for the Unplug/Plug upgrade of PDBs (<code>oracle_pdbs</code>): AutoUpgrade <code>analyze</code></td>
+			</tr>
+			<tr>
+					<td><code>upgrade_fixups.yml</code></td>
+					<td>Fixups phase: AutoUpgrade <code>fixups</code> in the source CDB/PDBs</td>
+			</tr>
+			<tr>
+					<td><code>upgrade_deploy.yml</code></td>
+					<td>Unplug/Plug upgrade of PDBs: analyze phase + AutoUpgrade <code>deploy</code></td>
+			</tr>
+	</tbody>
+</table>
+<p>See <code>doc/guides/autoupgrade_upgrade.adoc</code> for the upgrade of PDBs.</p>
+<h2 id="table-of-contents">Table of contents</h2>
+<ul>
+<li><a href="/docs/roles/autoupgrade/#requirements">Requirements</a></li>
+<li><a href="/docs/roles/autoupgrade/#default-variables">Default Variables</a>
+<ul>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_dir">autoupgrade_download_dir</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_filename_regex">autoupgrade_download_filename_regex</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image">autoupgrade_download_gold_image</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image_latest">autoupgrade_download_gold_image_latest</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image_prefix">autoupgrade_download_gold_image_prefix</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image_prefix_gi">autoupgrade_download_gold_image_prefix_gi</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image_rename">autoupgrade_download_gold_image_rename</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_latest">autoupgrade_download_latest</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_patches">autoupgrade_download_patches</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_platform">autoupgrade_download_platform</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_supported_releases">autoupgrade_download_supported_releases</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_use_oracle_sw_patches">autoupgrade_download_use_oracle_sw_patches</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_force_update">autoupgrade_force_update</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_home">autoupgrade_home</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_jar">autoupgrade_jar</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_jar_filesource">autoupgrade_jar_filesource</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_jar_url">autoupgrade_jar_url</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_java_home">autoupgrade_java_home</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_java_options">autoupgrade_java_options</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore">autoupgrade_keystore</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_fail_on_invalid_credentials">autoupgrade_keystore_fail_on_invalid_credentials</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_manage">autoupgrade_keystore_manage</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_no_log">autoupgrade_keystore_no_log</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_password">autoupgrade_keystore_password</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_recreate">autoupgrade_keystore_recreate</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_timeout">autoupgrade_keystore_timeout</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_local_become_user">autoupgrade_local_become_user</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_local_home">autoupgrade_local_home</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_local_host">autoupgrade_local_host</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_local_java_home">autoupgrade_local_java_home</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_log_dir">autoupgrade_log_dir</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_check">autoupgrade_proxy_check</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_check_timeout">autoupgrade_proxy_check_timeout</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_check_urls">autoupgrade_proxy_check_urls</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_password">autoupgrade_proxy_password</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_username">autoupgrade_proxy_username</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_run_local">autoupgrade_run_local</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_clear_recovery_data">autoupgrade_upgrade_clear_recovery_data</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_fail_on_precheck_errors">autoupgrade_upgrade_fail_on_precheck_errors</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_global_parameters">autoupgrade_upgrade_global_parameters</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_parameters">autoupgrade_upgrade_parameters</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_pdbs">autoupgrade_upgrade_pdbs</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_poll">autoupgrade_upgrade_poll</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_restoration">autoupgrade_upgrade_restoration</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_timeout">autoupgrade_upgrade_timeout</a></li>
+</ul>
+</li>
+<li><a href="/docs/roles/autoupgrade/#discovered-tags">Discovered Tags</a></li>
+<li><a href="/docs/roles/autoupgrade/#dependencies">Dependencies</a></li>
+<li><a href="/docs/roles/autoupgrade/#license">License</a></li>
+<li><a href="/docs/roles/autoupgrade/#author">Author</a></li>
+</ul>
+<hr>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Minimum Ansible version: <code>2.16.0</code></li>
+</ul>
+<h2 id="default-variables">Default Variables</h2>
+<h3 id="autoupgrade_download_dir">autoupgrade_download_dir</h3>
+<p>Value for <code>global.download_folder</code>. Downloaded patches are placed here.</p>
+<h4 id="default-value">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_download_dir: '{{ oracle_sw_source_local }}'
+</code></pre>
+<h3 id="autoupgrade_download_filename_regex">autoupgrade_download_filename_regex</h3>
+<p>Regex for <code>filename</code> in <code>oracle_sw_patches</code>.
+Only matching entries are downloaded by AutoUpgrade (database patches for <code>autoupgrade_download_platform</code>).</p>
+<h4 id="default-value-1">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_download_filename_regex: ^p[0-9]+_[0-9A-Za-z]+_Linux-x86-64\.zip$
+</code></pre>
+<h3 id="autoupgrade_download_gold_image">autoupgrade_download_gold_image</h3>
+<p>Value for <code>patch&lt;n&gt;.gold_image</code> in the AutoUpgrade config file for all patch sections.
+Can be overwritten with attribute <code>gold_image</code> in <code>autoupgrade_download_patches</code>.</p>
+<p><code>NO</code>: no gold image is downloaded.
+<code>AUTO</code>, <code>YES</code>, <code>ALL</code>: see Oracle documentation for AutoUpgrade.</p>
+<p>Empty: parameter is not written and the default from AutoUpgrade (<code>AUTO</code>) is used.</p>
+<h4 id="default-value-2">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_download_gold_image: ''
+</code></pre>
+<h4 id="example-usage">Example usage</h4>
+<pre><code class="language-YAML">autoupgrade_download_gold_image: &quot;NO&quot;
+</code></pre>
+<h3 id="autoupgrade_download_gold_image_latest">autoupgrade_download_gold_image_latest</h3>
+<p>Create a symlink to the latest Gold Image of each release (<code>autoupgrade_download_gold_image_rename: true</code>).</p>
+<p>The symlink is named <code>autoupgrade_download_gold_image_prefix</code> (Grid Infrastructure:
+<code>autoupgrade_download_gold_image_prefix_gi</code>) + major release + <code>_latest.zip</code>
+and points to the renamed Gold Image with the highest release update in <code>autoupgrade_download_dir</code>:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Renamed Gold Images</th>
+					<th>Symlink</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>db_home_19.31.zip</code>, <code>db_home_19.32.zip</code></td>
+					<td><code>db_home_19_latest.zip -&gt; db_home_19.32.zip</code></td>
+			</tr>
+			<tr>
+					<td><code>db_home_26.03.zip</code>, <code>db_home_26.04.zip</code></td>
+					<td><code>db_home_26_latest.zip -&gt; db_home_26.04.zip</code></td>
+			</tr>
+			<tr>
+					<td><code>gi_goldimage_26_03.zip</code>, <code>gi_goldimage_26_04.zip</code></td>
+					<td><code>gi_goldimage_26_latest.zip -&gt; gi_goldimage_26_04.zip</code></td>
+			</tr>
+	</tbody>
+</table>
+<p>The symlink is changed only, when a newer Gold Image exists.
+The download of an older release update does not change the symlink.</p>
+<p>Use the symlink as <code>imagename</code> in <code>db_homes_config</code> or as <code>oracle_install_image_gi</code>
+for an inventory independent of the release update.</p>
+<h4 id="default-value-3">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_download_gold_image_latest: false
+</code></pre>
+<h3 id="autoupgrade_download_gold_image_prefix">autoupgrade_download_gold_image_prefix</h3>
+<p>Prefix for the new filename of a Gold Image (<code>autoupgrade_download_gold_image_rename: true</code>).</p>
+<h4 id="default-value-4">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_download_gold_image_prefix: db_home_
+</code></pre>
+<h3 id="autoupgrade_download_gold_image_prefix_gi">autoupgrade_download_gold_image_prefix_gi</h3>
+<p>Prefix for the new filename of a Gold Image of Grid Infrastructure (<code>autoupgrade_download_gold_image_rename: true</code>).</p>
+<p>The release is written with <code>_</code>, e.g. <code>gi_goldimage_26_04.zip</code> for 23.26.4.
+Use the filename for <code>oracle_install_image_gi</code>.</p>
+<h4 id="default-value-5">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_download_gold_image_prefix_gi: gi_goldimage_
+</code></pre>
+<h3 id="autoupgrade_download_gold_image_rename">autoupgrade_download_gold_image_rename</h3>
+<p>Rename downloaded Gold Images after the download.</p>
+<p>AutoUpgrade creates unique filenames with a timestamp, e.g. <code>db_goldimage_19_32_20261021112350.zip</code>.
+The file is renamed to <code>autoupgrade_download_gold_image_prefix</code> + release + <code>.zip</code>:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Gold Image (AutoUpgrade)</th>
+					<th>Renamed file</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>db_goldimage_19_32_&lt;timestamp&gt;.zip</code> (19.32)</td>
+					<td><code>db_home_19.32.zip</code></td>
+			</tr>
+			<tr>
+					<td><code>db_goldimage_23_26_3_&lt;timestamp&gt;.zip</code> (23.26.3)</td>
+					<td><code>db_home_26.03.zip</code></td>
+			</tr>
+	</tbody>
+</table>
+<p>Gold Images of Grid Infrastructure (Oracle Restart and Grid Infrastructure cluster) get
+<code>autoupgrade_download_gold_image_prefix_gi</code> + release with <code>_</code> + <code>.zip</code>, e.g. <code>gi_goldimage_26_04.zip</code>.
+A Gold Image is detected as Grid Infrastructure, when the filename starts with <code>gi_</code>
+or the description in <code>patches_info.json</code> contains <code>Grid Infrastructure</code>.</p>
+<p>A symlink with the original filename is created for the renamed file.
+AutoUpgrade finds the file under the original name and skips a new download.
+The symlinks can be removed for cleanup. They are not created again.</p>
+<p>Release and filename are taken from <code>patches_info.json</code> in <code>autoupgrade_download_dir</code>.
+An existing file with the new name is never replaced.</p>
+<h4 id="default-value-6">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_download_gold_image_rename: false
+</code></pre>
+<h3 id="autoupgrade_download_latest">autoupgrade_download_latest</h3>
+<p>Download the latest <code>autoupgrade.jar</code> from <code>autoupgrade_jar_url</code> into the software
+repository before the installation.</p>
+<p>The target depends on the location of the installation media:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Installation media</th>
+					<th>Download to</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>oracle_sw_copy: true</code> or <code>autoupgrade_run_local: true</code></td>
+					<td>Ansible controller (<code>autoupgrade_local_host</code>, <code>run_once</code>, <code>become</code> with <code>autoupgrade_local_become_user</code> or <code>ansible_become</code> in the host_vars of <code>autoupgrade_local_host</code>): <code>autoupgrade_jar_filesource</code> or <code>oracle_sw_source_local</code>/<code>autoupgrade_jar</code>. Requires <code>is_sw_source_local: true</code>.</td>
+			</tr>
+			<tr>
+					<td><code>oracle_sw_copy: false</code></td>
+					<td>target host as <code>oracle_user</code>: <code>autoupgrade_jar_filesource</code> or <code>oracle_stage_remote</code>/<code>autoupgrade_jar</code>. The directory must exist and be writable for <code>oracle_user</code>.</td>
+			</tr>
+	</tbody>
+</table>
+<p>Existing installations are only replaced with <code>autoupgrade_force_update: true</code>.</p>
+<h4 id="default-value-7">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_download_latest: false
+</code></pre>
+<h3 id="autoupgrade_download_patches">autoupgrade_download_patches</h3>
+<p>List of patches to download with <code>download_patches.yml</code>.
+Each element creates a <code>patch&lt;n&gt;</code> section in the AutoUpgrade config file.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Attribute</th>
+					<th>Description</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>target_version</td>
+					<td>mandatory: release, e.g. <code>19</code>, <code>23</code></td>
+			</tr>
+			<tr>
+					<td>patch</td>
+					<td>mandatory: e.g. <code>RECOMMENDED</code> or <code>RU,OPATCH,OJVM,DPBP</code> or <code>RU:19.28,OPATCH</code></td>
+			</tr>
+			<tr>
+					<td>platform</td>
+					<td>optional: default <code>autoupgrade_download_platform</code></td>
+			</tr>
+			<tr>
+					<td>gold_image</td>
+					<td>optional: <code>NO</code>, <code>AUTO</code>, <code>YES</code>, <code>ALL</code> - default <code>autoupgrade_download_gold_image</code></td>
+			</tr>
+	</tbody>
+</table>
+<h4 id="default-value-8">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_download_patches: []
+</code></pre>
+<h4 id="example-usage-1">Example usage</h4>
+<pre><code class="language-YAML">autoupgrade_download_patches:
+  - target_version: 19
+    patch: RU,OPATCH,OJVM,DPBP
+  - target_version: 23
+    patch: RECOMMENDED
+    platform: LINUX.X64
+  - target_version: 19
+    patch: RU,OPATCH,OJVM,DPBP
+    gold_image: &quot;NO&quot;
+</code></pre>
+<h3 id="autoupgrade_download_platform">autoupgrade_download_platform</h3>
+<p>Default platform for the download, when <code>platform</code> is not set in <code>autoupgrade_download_patches</code>.</p>
+<h4 id="default-value-9">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_download_platform: LINUX.X64
+</code></pre>
+<h3 id="autoupgrade_download_supported_releases">autoupgrade_download_supported_releases</h3>
+<p>Releases supported by AutoUpgrade for downloading patches.</p>
+<h4 id="default-value-10">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_download_supported_releases: [19, 21, 23, 26]
+</code></pre>
+<h3 id="autoupgrade_download_use_oracle_sw_patches">autoupgrade_download_use_oracle_sw_patches</h3>
+<p>Use the same variables as role <code>orasw_download_patches</code> for the download:</p>
+<ul>
+<li><code>oracle_sw_patches</code>: each entry is added to the AutoUpgrade patch list
+of the release from <code>version</code> (e.g. <code>19.3.0.0</code> -&gt; <code>target_version=19</code>).
+AutoUpgrade does not accept Release Updates by patch number. The keyword is derived:</li>
+</ul>
+<table>
+	<thead>
+			<tr>
+					<th>Entry in <code>oracle_sw_patches</code></th>
+					<th>AutoUpgrade</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>attribute <code>autoupgrade_patch</code></td>
+					<td>value, e.g. <code>RU:19.24</code>, <code>OJVM</code>, <code>DPBP</code></td>
+			</tr>
+			<tr>
+					<td>attribute <code>ru_version</code> (Release Update), e.g. <code>19.24.0.0.240716</code></td>
+					<td><code>RU:19.24</code></td>
+			</tr>
+			<tr>
+					<td><code>description</code> contains <code>OJVM</code></td>
+					<td><code>OJVM</code></td>
+			</tr>
+			<tr>
+					<td>others</td>
+					<td><code>patchid</code> (one-off)</td>
+			</tr>
+	</tbody>
+</table>
+<ul>
+<li><code>db_homes_installed</code> / <code>db_homes_config</code> and <code>oracle_install_version_gi</code>
+(<code>oracle_install_option_gi</code>: <code>CRS_CONFIG</code> or <code>HA_CONFIG</code>):
+<code>OPATCH</code> is downloaded for each release</li>
+</ul>
+<p>The result is added to <code>autoupgrade_download_patches</code>.</p>
+<p>See <code>autoupgrade_run_local</code> for multiple hosts in the play.
+Only entries from <code>oracle_sw_patches</code> are used, where <code>filename</code> matches
+<code>autoupgrade_download_filename_regex</code> and the release from <code>version</code> is in
+<code>autoupgrade_download_supported_releases</code>. Others (e.g. APEX, cvupack) are ignored with a warning.</p>
+<p>The My Oracle Support credentials (<code>mos_username</code> / <code>mos_password</code>) are read
+by AutoUpgrade from the keystore <code>autoupgrade_keystore</code>.</p>
+<h4 id="default-value-11">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_download_use_oracle_sw_patches: true
+</code></pre>
+<h3 id="autoupgrade_force_update">autoupgrade_force_update</h3>
+<p>Update an existing <code>autoupgrade.jar</code> in the AutoUpgrade home.</p>
+<p><code>false</code>: An existing file is never replaced.</p>
+<p><code>true</code>: The file is replaced, when it differs from the file in the software repository.</p>
+<h4 id="default-value-12">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_force_update: false
+</code></pre>
+<h3 id="autoupgrade_home">autoupgrade_home</h3>
+<p>Directory for <code>autoupgrade.jar</code> and the generated AutoUpgrade config files
+on the target host.</p>
+<h4 id="default-value-13">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_home: '{{ oracle_base }}/product/autoupgrade'
+</code></pre>
+<h3 id="autoupgrade_jar">autoupgrade_jar</h3>
+<p>Filename of AutoUpgrade.
+The file is expected under <code>oracle_sw_source_local</code> / <code>oracle_sw_source_www</code>.</p>
+<p>On the Ansible controller the file is always taken from <code>oracle_sw_source_local</code>
+(<code>is_sw_source_local: true</code>) or <code>oracle_sw_source_www</code> - <code>oracle_sw_copy</code> is ignored.</p>
+<h4 id="default-value-14">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_jar: autoupgrade.jar
+</code></pre>
+<h3 id="autoupgrade_jar_filesource">autoupgrade_jar_filesource</h3>
+<p>If <code>autoupgrade_jar</code> is not placed under <code>oracle_sw_source_local</code> / <code>oracle_sw_source_www</code>,
+path can be forced using <code>autoupgrade_jar_filesource</code> instead.
+<code>autoupgrade_jar_filesource</code> must be the full path/URL, including the filename.</p>
+<h4 id="example-usage-2">Example usage</h4>
+<pre><code class="language-YAML">autoupgrade_jar_filesource: /orasw/autoupgrade/autoupgrade.jar
+</code></pre>
+<h3 id="autoupgrade_jar_url">autoupgrade_jar_url</h3>
+<p>URL for the latest version of AutoUpgrade (used by <code>autoupgrade_download_latest</code>).</p>
+<h4 id="default-value-15">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_jar_url: https://download.oracle.com/otn-pub/otn_software/autoupgrade.jar
+</code></pre>
+<h3 id="autoupgrade_java_home">autoupgrade_java_home</h3>
+<p>JAVA_HOME used for AutoUpgrade on the target host.
+<code>java</code> from <code>PATH</code> is used, when <code>autoupgrade_java_home</code> is empty.</p>
+<h4 id="default-value-16">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_java_home: ''
+</code></pre>
+<h4 id="example-usage-3">Example usage</h4>
+<pre><code class="language-YAML">autoupgrade_java_home: /u01/app/oracle/product/19/db1/jdk
+</code></pre>
+<h3 id="autoupgrade_java_options">autoupgrade_java_options</h3>
+<p>Additional Java options for each call of <code>autoupgrade.jar</code>, e.g. a truststore
+for a proxy with TLS inspection.</p>
+<p>With proxy credentials (<code>autoupgrade_proxy_username</code> or credentials in <code>https_proxy</code>)
+<code>-Djdk.http.auth.tunneling.disabledSchemes=</code> is added automatically,
+because Java disables Basic authentication for HTTPS tunneling by default.</p>
+<h4 id="default-value-17">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_java_options: []
+</code></pre>
+<h4 id="example-usage-4">Example usage</h4>
+<pre><code class="language-YAML">autoupgrade_java_options:
+  - -Djavax.net.ssl.trustStore=/etc/pki/java/cacerts
+  - -Djavax.net.ssl.trustStorePassword=changeit
+</code></pre>
+<h3 id="autoupgrade_keystore">autoupgrade_keystore</h3>
+<p>Value for <code>global.keystore</code> in the AutoUpgrade config files.</p>
+<p>The keystore holds the My Oracle Support credentials (<code>mos_username</code>, <code>mos_password</code>)
+and is managed by <code>keystore.yml</code> (included by <code>download_patches.yml</code>).</p>
+<h4 id="default-value-18">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_keystore: '{{ _autoupgrade_home }}/keystore'
+</code></pre>
+<h3 id="autoupgrade_keystore_fail_on_invalid_credentials">autoupgrade_keystore_fail_on_invalid_credentials</h3>
+<p>Fail, when the credentials in the keystore cannot login into My Oracle Support.</p>
+<h4 id="default-value-19">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_keystore_fail_on_invalid_credentials: true
+</code></pre>
+<h3 id="autoupgrade_keystore_manage">autoupgrade_keystore_manage</h3>
+<p>Create/update the keystore with <code>mos_username</code> / <code>mos_password</code> in <code>download_patches.yml</code>.</p>
+<p><code>false</code>: The keystore must exist. It is not changed by the role.</p>
+<p>Requires the Python module <code>pexpect</code> on the host executing AutoUpgrade.</p>
+<h4 id="default-value-20">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_keystore_manage: true
+</code></pre>
+<h3 id="autoupgrade_keystore_no_log">autoupgrade_keystore_no_log</h3>
+<p>Hide the output of tasks with passwords for the keystore console.
+Set to <code>false</code> for debugging only!</p>
+<h4 id="default-value-21">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_keystore_no_log: true
+</code></pre>
+<h3 id="autoupgrade_keystore_password">autoupgrade_keystore_password</h3>
+<p>Password for the AutoUpgrade keystore. At least 16 characters are required.</p>
+<p>When <code>autoupgrade_keystore_password</code> is empty, the SHA256 hash of <code>mos_password</code> is used.
+When <code>mos_password</code> is changed, the keystore cannot be opened for changes anymore.
+The keystore is then removed and created again with the new credentials.
+The same happens, when <code>autoupgrade_keystore_password</code> is changed.</p>
+<h4 id="default-value-22">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_keystore_password: ''
+</code></pre>
+<h3 id="autoupgrade_keystore_recreate">autoupgrade_keystore_recreate</h3>
+<p>Remove and create the keystore in each execution.</p>
+<h4 id="default-value-23">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_keystore_recreate: false
+</code></pre>
+<h3 id="autoupgrade_keystore_timeout">autoupgrade_keystore_timeout</h3>
+<p>Timeout in seconds for each prompt of the keystore console.
+The console connects to My Oracle Support for checking the credentials.</p>
+<h4 id="default-value-24">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_keystore_timeout: 300
+</code></pre>
+<h3 id="autoupgrade_local_become_user">autoupgrade_local_become_user</h3>
+<p>OS user for all tasks executed on the Ansible controller (see <code>autoupgrade_local_host</code>).
+When set, the tasks run with <code>become: true</code> and <code>become_user: &lt;user&gt;</code>.
+<code>autoupgrade_local_home</code> defaults to <code>autoupgrade</code> in the home of this user
+(determined with <code>getent</code>, requires a Linux controller).</p>
+<p>Empty (default): no <code>become</code> of the role. <code>ansible_become</code> and <code>ansible_become_user</code> in the host_vars of
+<code>autoupgrade_local_host</code> are honoured (connection variables override the task keywords), and
+<code>ansible_become_user</code> is used as the become user and for the default of <code>autoupgrade_local_home</code>.</p>
+<p>The role fails (before the first task on the controller) when</p>
+<ul>
+<li><code>ansible_become</code> is active without a user (<code>ansible_become_user</code> / this variable): AutoUpgrade would run as root.</li>
+<li>this variable differs from <code>ansible_become_user</code> in the host_vars of <code>autoupgrade_local_host</code>, or
+<code>ansible_become: false</code> is set there.</li>
+</ul>
+<p>The tasks run as the connection user of <code>autoupgrade_local_host</code> otherwise.
+When the effective become user equals the connection user, Ansible does not escalate
+(unless <code>become_allow_same_user</code> is set).
+The user must be able to read the software repository (<code>oracle_sw_source_local</code>).</p>
+<h4 id="default-value-25">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_local_become_user: ''
+</code></pre>
+<h4 id="example-usage-5">Example usage</h4>
+<pre><code class="language-YAML">autoupgrade_local_become_user: oracle
+</code></pre>
+<h3 id="autoupgrade_local_home">autoupgrade_local_home</h3>
+<p>Directory for <code>autoupgrade.jar</code> and the generated AutoUpgrade config files
+on the Ansible controller (<code>autoupgrade_run_local: true</code>).</p>
+<p>Default: <code>autoupgrade</code> in the home directory of <code>autoupgrade_local_become_user</code> on
+<code>autoupgrade_local_host</code>, when <code>autoupgrade_local_become_user</code> is set (the user must exist).
+Otherwise <code>autoupgrade</code> in <code>$HOME</code> of the user running Ansible.</p>
+<h4 id="default-value-26">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_local_home: '{{ _autoupgrade_local_user_home }}/autoupgrade'
+</code></pre>
+<h3 id="autoupgrade_local_host">autoupgrade_local_host</h3>
+<p>Inventory hostname of the Ansible controller. All tasks executed on the controller
+(<code>autoupgrade_run_local: true</code>, download of <code>autoupgrade.jar</code> into the software repository
+and the proxy check on the controller) are delegated to this host.</p>
+<p>The <code>host_vars</code> of this inventory host (<code>ansible_connection</code>, <code>ansible_user</code>, <code>ansible_become_*</code>,
+<code>ansible_python_interpreter</code>, &hellip;) are applied. Use it when the controller is part of the inventory
+with its real hostname and nothing can be configured for the implicit <code>localhost</code>.</p>
+<p><em>Important</em></p>
+<p>The host must be the Ansible controller itself. The role relies on it: files of the software repository
+(<code>oracle_sw_source_local</code>, <code>autoupgrade_jar_filesource</code>) are read from and <code>copy</code> sources
+are resolved on the controller, the keystore and the downloaded patches are stored there.</p>
+<h4 id="default-value-27">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_local_host: localhost
+</code></pre>
+<h4 id="example-usage-6">Example usage</h4>
+<pre><code class="language-YAML">autoupgrade_local_host: controller01.example.com
+</code></pre>
+<h3 id="autoupgrade_local_java_home">autoupgrade_local_java_home</h3>
+<p>JAVA_HOME used for AutoUpgrade on the Ansible controller (<code>autoupgrade_run_local: true</code>).
+<code>java</code> from <code>PATH</code> is used, when <code>autoupgrade_local_java_home</code> is empty.</p>
+<h4 id="default-value-28">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_local_java_home: ''
+</code></pre>
+<h3 id="autoupgrade_log_dir">autoupgrade_log_dir</h3>
+<p>Value for <code>global.global_log_dir</code> in the AutoUpgrade config files.</p>
+<h4 id="default-value-29">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_log_dir: &gt;-
+  {{ _autoupgrade_run_local | bool
+     | ternary(_autoupgrade_home + '/log', oracle_base + '/cfgtoollogs/autoupgrade') }}
+</code></pre>
+<h3 id="autoupgrade_proxy_check">autoupgrade_proxy_check</h3>
+<p>Check the connection to Oracle before AutoUpgrade (<code>download_patches.yml</code>) or <code>get_url</code>
+(<code>autoupgrade_download_latest</code>) is executed.</p>
+<p>The check uses the same host, user and proxy settings (<code>http_proxy</code>, <code>https_proxy</code>, <code>no_proxy</code>,
+<code>autoupgrade_proxy_username</code>, <code>autoupgrade_proxy_password</code>) as the later download.
+Any HTTP response of the target counts as success.
+Errors are explained (e.g. proxy authentication failed, proxy not reachable, no route to the internet),
+before they lead to misleading errors of AutoUpgrade or of the keystore.</p>
+<p>The upgrade of PDBs does not need a connection to the internet and does not execute the check.</p>
+<h4 id="default-value-30">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_proxy_check: true
+</code></pre>
+<h3 id="autoupgrade_proxy_check_timeout">autoupgrade_proxy_check_timeout</h3>
+<p>Timeout in seconds for each URL of the check of the connection.</p>
+<h4 id="default-value-31">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_proxy_check_timeout: 30
+</code></pre>
+<h3 id="autoupgrade_proxy_check_urls">autoupgrade_proxy_check_urls</h3>
+<p>URLs for the check of the connection in <code>download_patches.yml</code>.
+These are the hosts used by AutoUpgrade 26 for the login into My Oracle Support and the download of patches.
+For <code>autoupgrade_download_latest</code> the host of <code>autoupgrade_jar_url</code> is checked.</p>
+<h4 id="default-value-32">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_proxy_check_urls:
+  - https://login-ext.identity.oraclecloud.com
+  - https://transport.oracle.com
+  - https://updates.oracle.com
+  - https://aru-akam.oracle.com
+</code></pre>
+<h3 id="autoupgrade_proxy_password">autoupgrade_proxy_password</h3>
+<p>Password for an HTTP proxy with authentication. See <code>autoupgrade_proxy_username</code>.</p>
+<h4 id="default-value-33">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_proxy_password: ''
+</code></pre>
+<h3 id="autoupgrade_proxy_username">autoupgrade_proxy_username</h3>
+<p>Username for an HTTP proxy with authentication.</p>
+<p>The proxy itself is defined with <code>http_proxy</code>, <code>https_proxy</code> and <code>no_proxy</code>
+(same variables as for other downloads in <code>ansible-oracle</code>).
+Username and password are added URL encoded to <code>http_proxy</code> and <code>https_proxy</code>:
+<code>http://&lt;user&gt;:&lt;password&gt;@proxy:3128</code>.
+Credentials in <code>http_proxy</code> / <code>https_proxy</code> are not changed.</p>
+<p>The proxy is used by <code>get_url</code> (download of <code>autoupgrade.jar</code>) and by AutoUpgrade
+(keystore, download of patches). AutoUpgrade reads <code>https_proxy</code>.
+AutoUpgrade needs access to <code>updates.oracle.com</code>, <code>login-ext.identity.oraclecloud.com</code>
+and <code>aru-akam.oracle.com</code>.</p>
+<h4 id="default-value-34">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_proxy_username: ''
+</code></pre>
+<h4 id="example-usage-7">Example usage</h4>
+<pre><code class="language-YAML">https_proxy: http://proxy.example.com:3128
+no_proxy: localhost,.example.com
+autoupgrade_proxy_username: proxyuser
+autoupgrade_proxy_password: &quot;{{ vault_proxy_password }}&quot;
+</code></pre>
+<h3 id="autoupgrade_run_local">autoupgrade_run_local</h3>
+<p>Execute AutoUpgrade on the Ansible controller instead of the target host.
+The switch is valid for all task files (<code>install.yml</code>, <code>keystore.yml</code>, <code>download_patches.yml</code>).</p>
+<p><code>true</code> (default): Tasks are delegated to <code>autoupgrade_local_host</code> (default <code>localhost</code>) with <code>run_once</code>
+and without <code>become</code> of the role. <code>become</code> is used when <code>autoupgrade_local_become_user</code> is set
+or when the host_vars of <code>autoupgrade_local_host</code> activate <code>ansible_become</code>.
+<code>autoupgrade_local_home</code> and <code>autoupgrade_local_java_home</code> are used.
+This is useful for downloading patches into the software repository on the Ansible controller.</p>
+<p><code>false</code>: Tasks are executed on the target host as <code>oracle_user</code>,
+e.g. for the installation of AutoUpgrade on database servers.</p>
+<p><em>Important</em></p>
+<p>With <code>true</code> the tasks are executed only once (<code>run_once</code>) with the variables
+of the first host in the play (<code>oracle_sw_patches</code>, <code>db_homes_installed</code>, <code>db_homes_config</code>,
+<code>oracle_install_version_gi</code>, <code>autoupgrade_download_patches</code>).
+These variables must be the same for all hosts in the play - e.g. defined in <code>group_vars/all</code>
+for the whole environment.
+When they are defined per host, limit the playbook to one host (<code>--limit &lt;host&gt;</code>)
+or execute it for each host.</p>
+<h4 id="default-value-35">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_run_local: true
+</code></pre>
+<h3 id="autoupgrade_upgrade_clear_recovery_data">autoupgrade_upgrade_clear_recovery_data</h3>
+<p>Discard the recovery data of AutoUpgrade (<code>-clear_recovery_data</code>) before the analyze phase.</p>
+<p>AutoUpgrade keeps recovery data after each deploy - finished or not.
+The role handles it automatically:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Recovery data</th>
+					<th>Behaviour</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>finished deploy, PDBs pending</td>
+					<td>cleared automatically before analyze/fixups</td>
+			</tr>
+			<tr>
+					<td>finished deploy, all PDBs upgraded</td>
+					<td>kept (needed for <code>-restore</code>)</td>
+			</tr>
+			<tr>
+					<td>unfinished deploy</td>
+					<td>deploy phase: resumed. analyze/fixups phase: fail</td>
+			</tr>
+	</tbody>
+</table>
+<p><code>true</code>: the recovery data is discarded in any case, e.g. after a manual restore of the PDBs.
+An unfinished deploy cannot be resumed anymore!</p>
+<h4 id="default-value-36">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_upgrade_clear_recovery_data: false
+</code></pre>
+<h3 id="autoupgrade_upgrade_fail_on_precheck_errors">autoupgrade_upgrade_fail_on_precheck_errors</h3>
+<p>Fail the analyze phase and the fixups phase, when AutoUpgrade reports checks with severity <code>ERROR</code>,
+which cannot be fixed automatically by AutoUpgrade (no fixup available or <code>runfix</code> is <code>NO</code>).</p>
+<p>The deploy phase is never started, when these checks fail.</p>
+<h4 id="default-value-37">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_upgrade_fail_on_precheck_errors: true
+</code></pre>
+<h3 id="autoupgrade_upgrade_global_parameters">autoupgrade_upgrade_global_parameters</h3>
+<p>Additional global parameters for the upgrade config files (<code>global.&lt;key&gt;=&lt;value&gt;</code>).
+<code>global_log_dir</code> is set by the role.</p>
+<h4 id="default-value-38">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_upgrade_global_parameters: {}
+</code></pre>
+<h4 id="example-usage-8">Example usage</h4>
+<pre><code class="language-YAML">autoupgrade_upgrade_global_parameters:
+  keystore: /u01/app/oracle/admin/autoupgrade/keystore
+</code></pre>
+<h3 id="autoupgrade_upgrade_parameters">autoupgrade_upgrade_parameters</h3>
+<p>Default AutoUpgrade parameters for all AutoUpgrade jobs (<code>upg1.&lt;key&gt;=&lt;value&gt;</code>).
+Can be overwritten with <code>autoupgrade.parameters</code> in <code>oracle_pdbs</code>.</p>
+<p>Values are written unchanged. Booleans are converted into <code>yes</code>/<code>no</code>.</p>
+<h4 id="default-value-39">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_upgrade_parameters: {}
+</code></pre>
+<h4 id="example-usage-9">Example usage</h4>
+<pre><code class="language-YAML">autoupgrade_upgrade_parameters:
+  timezone_upg: &quot;yes&quot;
+  drop_grp_after_upgrade: &quot;yes&quot;
+</code></pre>
+<h3 id="autoupgrade_upgrade_pdbs">autoupgrade_upgrade_pdbs</h3>
+<p>Limit <code>upgrade_analyze.yml</code> / <code>upgrade_fixups.yml</code> / <code>upgrade_deploy.yml</code> to these PDBs (<code>pdb_name</code> in <code>oracle_pdbs</code>).</p>
+<p>Empty (default): all PDBs in <code>oracle_pdbs</code> with attribute <code>autoupgrade</code>
+and <code>state: present</code> are processed.</p>
+<p>The upgrade is an Unplug/Plug upgrade of PDBs into a CDB of the new release.
+<code>oracle_pdbs</code> defines the <em>end state</em>: <code>cdb</code> and <code>home</code> are the target CDB and target <code>ORACLE_HOME</code>.
+The source is defined with the attribute <code>autoupgrade</code> of the PDB:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Attribute</th>
+					<th>Description</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>source_cdb</td>
+					<td>mandatory: <code>oracle_db_name</code> of the source CDB</td>
+			</tr>
+			<tr>
+					<td>source_home</td>
+					<td>optional: key in <code>db_homes_config</code> of the source <code>ORACLE_HOME</code>. Default: <code>home</code> of <code>source_cdb</code> in <code>oracle_databases</code></td>
+			</tr>
+			<tr>
+					<td>source_sid</td>
+					<td>optional: SID of the source CDB. Default: from <code>source_cdb</code> in <code>oracle_databases</code>, otherwise <code>source_cdb</code></td>
+			</tr>
+			<tr>
+					<td>source_pdb_name</td>
+					<td>optional: name of the PDB in the source CDB. Default: <code>pdb_name</code></td>
+			</tr>
+			<tr>
+					<td>copy_option</td>
+					<td>optional: <code>upg1.target_pdb_copy_option.&lt;pdb&gt;</code>, e.g. <code>file_name_convert=NONE</code>. Default: datafiles are reused (no copy)</td>
+			</tr>
+			<tr>
+					<td>restoration</td>
+					<td>optional: <code>true</code>/<code>false</code> - default <code>autoupgrade_upgrade_restoration</code></td>
+			</tr>
+			<tr>
+					<td>parameters</td>
+					<td>optional: dict with additional AutoUpgrade parameters (<code>upg1.&lt;key&gt;=&lt;value&gt;</code>). Overrides <code>autoupgrade_upgrade_parameters</code>.</td>
+			</tr>
+	</tbody>
+</table>
+<p>All PDBs with the same <code>source_cdb</code> and <code>cdb</code> are upgraded in one AutoUpgrade job.
+<code>restoration</code> and <code>parameters</code> must be identical for these PDBs.</p>
+<p><code>sid</code>, <code>source_home</code>, <code>target_home</code>, <code>target_cdb</code>, <code>pdbs</code>, <code>log_dir</code> and <code>restoration</code>
+are set by the role and must not be used in <code>parameters</code>.</p>
+<p><em>Important</em>: Do not execute playbook <code>manage_db</code> between the change of <code>oracle_pdbs</code>
+and the upgrade. <code>oradb_manage_pdb</code> would create a new, empty PDB in the target CDB.</p>
+<h4 id="default-value-40">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_upgrade_pdbs: []
+</code></pre>
+<h4 id="example-usage-10">Example usage</h4>
+<pre><code class="language-YAML">autoupgrade_upgrade_pdbs:
+  - ORCLPDB1
+
+oracle_pdbs:
+  - cdb: DB26              # target CDB (end state)
+    home: db26-si-ee       # target ORACLE_HOME (end state)
+    pdb_name: ORCLPDB1
+    state: present
+    autoupgrade:
+      source_cdb: DB2      # source CDB in 19c
+      source_home: db1932-si-ee
+      parameters:
+        timezone_upg: &quot;yes&quot;
+</code></pre>
+<h3 id="autoupgrade_upgrade_poll">autoupgrade_upgrade_poll</h3>
+<p>Poll interval in seconds for AutoUpgrade in deploy mode.</p>
+<h4 id="default-value-41">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_upgrade_poll: 60
+</code></pre>
+<h3 id="autoupgrade_upgrade_restoration">autoupgrade_upgrade_restoration</h3>
+<p>Value for <code>upg1.restoration</code> for all AutoUpgrade jobs.
+Can be overwritten with <code>autoupgrade.restoration</code> in <code>oracle_pdbs</code>.</p>
+<p><code>false</code> (default): AutoUpgrade creates no Guaranteed Restore Point before the upgrade
+(<code>upg1.restoration=no</code>). There is no automatic fallback - take a backup before the upgrade!</p>
+<p><code>true</code>: AutoUpgrade creates a Guaranteed Restore Point before the upgrade (<code>upg1.restoration=yes</code>).
+Requires a Fast Recovery Area and Enterprise Edition.</p>
+<h4 id="default-value-42">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_upgrade_restoration: false
+</code></pre>
+<h3 id="autoupgrade_upgrade_timeout">autoupgrade_upgrade_timeout</h3>
+<p>Maximum runtime in seconds for AutoUpgrade in deploy mode per AutoUpgrade job (<code>async</code>).</p>
+<h4 id="default-value-43">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_upgrade_timeout: 21600
+</code></pre>
+<h2 id="discovered-tags">Discovered Tags</h2>
+<p><strong><em>always</em></strong></p>
+<p><strong><em>assert</em></strong></p>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li>orahost_meta</li>
+<li>orasw_meta</li>
+</ul>
+<h2 id="license">License</h2>
+<p>license (MIT)</p>
+<h2 id="author">Author</h2>
+<p>[Thorsten Bruhns]</p>
+
+</div>
+
+
+
+    
+	
+  
+    
+    
+	
+    
+
+<div class="td-content" style="page-break-before: always">
+    
+	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">3 - orasw_meta</h1>
     
 	<p><em>Important</em></p>
 <p>The description for variables is work in progress.!</p>
@@ -2031,7 +2778,7 @@ Usually no need to change it.</p>
 
 <div class="td-content" style="page-break-before: always">
     
-	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">3 - orasw_meta_internal</h1>
+	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">4 - orasw_meta_internal</h1>
     
 	<p>Meta role used to store internal variables from <code>ansible-oracle</code>.</p>
 <p>Do not use any of the variables in your inventory!</p>
@@ -2520,705 +3267,6 @@ With Grid Infrastructure the module uses srvctl on the database server.</p>
 </code></pre>
 <h2 id="dependencies">Dependencies</h2>
 <p>None.</p>
-<h2 id="license">License</h2>
-<p>license (MIT)</p>
-<h2 id="author">Author</h2>
-<p>[Thorsten Bruhns]</p>
-
-</div>
-
-
-
-    
-	
-  
-    
-    
-	
-    
-
-<div class="td-content" style="page-break-before: always">
-    
-	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">4 - autoupgrade</h1>
-    
-	<p>Manage Oracle AutoUpgrade.</p>
-<p>The role has no <code>tasks/main.yml</code>.
-Each area of AutoUpgrade has its own task file, which must be called with <code>tasks_from</code>:</p>
-<table>
-	<thead>
-			<tr>
-					<th>Task file</th>
-					<th>Description</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>assert.yml</code></td>
-					<td>Check variables and Java</td>
-			</tr>
-			<tr>
-					<td><code>install.yml</code></td>
-					<td>Install <code>autoupgrade.jar</code> into <code>autoupgrade_home</code></td>
-			</tr>
-			<tr>
-					<td><code>download_patches.yml</code></td>
-					<td>Download patches from My Oracle Support with AutoUpgrade</td>
-			</tr>
-			<tr>
-					<td><code>upgrade_analyze.yml</code></td>
-					<td>Analyze phase for the Unplug/Plug upgrade of PDBs (<code>oracle_pdbs</code>): AutoUpgrade <code>analyze</code></td>
-			</tr>
-			<tr>
-					<td><code>upgrade_fixups.yml</code></td>
-					<td>Fixups phase: AutoUpgrade <code>fixups</code> in the source CDB/PDBs</td>
-			</tr>
-			<tr>
-					<td><code>upgrade_deploy.yml</code></td>
-					<td>Unplug/Plug upgrade of PDBs: analyze phase + AutoUpgrade <code>deploy</code></td>
-			</tr>
-	</tbody>
-</table>
-<p>See <code>doc/guides/autoupgrade_upgrade.adoc</code> for the upgrade of PDBs.</p>
-<h2 id="table-of-contents">Table of contents</h2>
-<ul>
-<li><a href="/docs/roles/autoupgrade/#requirements">Requirements</a></li>
-<li><a href="/docs/roles/autoupgrade/#default-variables">Default Variables</a>
-<ul>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_dir">autoupgrade_download_dir</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_filename_regex">autoupgrade_download_filename_regex</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image">autoupgrade_download_gold_image</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image_latest">autoupgrade_download_gold_image_latest</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image_prefix">autoupgrade_download_gold_image_prefix</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image_prefix_gi">autoupgrade_download_gold_image_prefix_gi</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_gold_image_rename">autoupgrade_download_gold_image_rename</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_latest">autoupgrade_download_latest</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_patches">autoupgrade_download_patches</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_platform">autoupgrade_download_platform</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_supported_releases">autoupgrade_download_supported_releases</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_download_use_oracle_sw_patches">autoupgrade_download_use_oracle_sw_patches</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_force_update">autoupgrade_force_update</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_home">autoupgrade_home</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_jar">autoupgrade_jar</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_jar_filesource">autoupgrade_jar_filesource</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_jar_url">autoupgrade_jar_url</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_java_home">autoupgrade_java_home</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_java_options">autoupgrade_java_options</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore">autoupgrade_keystore</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_fail_on_invalid_credentials">autoupgrade_keystore_fail_on_invalid_credentials</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_manage">autoupgrade_keystore_manage</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_no_log">autoupgrade_keystore_no_log</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_password">autoupgrade_keystore_password</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_recreate">autoupgrade_keystore_recreate</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_timeout">autoupgrade_keystore_timeout</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_local_home">autoupgrade_local_home</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_local_java_home">autoupgrade_local_java_home</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_log_dir">autoupgrade_log_dir</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_check">autoupgrade_proxy_check</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_check_timeout">autoupgrade_proxy_check_timeout</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_check_urls">autoupgrade_proxy_check_urls</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_password">autoupgrade_proxy_password</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_username">autoupgrade_proxy_username</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_run_local">autoupgrade_run_local</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_clear_recovery_data">autoupgrade_upgrade_clear_recovery_data</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_fail_on_precheck_errors">autoupgrade_upgrade_fail_on_precheck_errors</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_global_parameters">autoupgrade_upgrade_global_parameters</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_parameters">autoupgrade_upgrade_parameters</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_pdbs">autoupgrade_upgrade_pdbs</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_poll">autoupgrade_upgrade_poll</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_restoration">autoupgrade_upgrade_restoration</a></li>
-<li><a href="/docs/roles/autoupgrade/#autoupgrade_upgrade_timeout">autoupgrade_upgrade_timeout</a></li>
-</ul>
-</li>
-<li><a href="/docs/roles/autoupgrade/#discovered-tags">Discovered Tags</a></li>
-<li><a href="/docs/roles/autoupgrade/#dependencies">Dependencies</a></li>
-<li><a href="/docs/roles/autoupgrade/#license">License</a></li>
-<li><a href="/docs/roles/autoupgrade/#author">Author</a></li>
-</ul>
-<hr>
-<h2 id="requirements">Requirements</h2>
-<ul>
-<li>Minimum Ansible version: <code>2.16.0</code></li>
-</ul>
-<h2 id="default-variables">Default Variables</h2>
-<h3 id="autoupgrade_download_dir">autoupgrade_download_dir</h3>
-<p>Value for <code>global.download_folder</code>. Downloaded patches are placed here.</p>
-<h4 id="default-value">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_download_dir: '{{ oracle_sw_source_local }}'
-</code></pre>
-<h3 id="autoupgrade_download_filename_regex">autoupgrade_download_filename_regex</h3>
-<p>Regex for <code>filename</code> in <code>oracle_sw_patches</code>.
-Only matching entries are downloaded by AutoUpgrade (database patches for <code>autoupgrade_download_platform</code>).</p>
-<h4 id="default-value-1">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_download_filename_regex: ^p[0-9]+_[0-9A-Za-z]+_Linux-x86-64\.zip$
-</code></pre>
-<h3 id="autoupgrade_download_gold_image">autoupgrade_download_gold_image</h3>
-<p>Value for <code>patch&lt;n&gt;.gold_image</code> in the AutoUpgrade config file for all patch sections.
-Can be overwritten with attribute <code>gold_image</code> in <code>autoupgrade_download_patches</code>.</p>
-<p><code>NO</code>: no gold image is downloaded.
-<code>AUTO</code>, <code>YES</code>, <code>ALL</code>: see Oracle documentation for AutoUpgrade.</p>
-<p>Empty: parameter is not written and the default from AutoUpgrade (<code>AUTO</code>) is used.</p>
-<h4 id="default-value-2">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_download_gold_image: ''
-</code></pre>
-<h4 id="example-usage">Example usage</h4>
-<pre><code class="language-YAML">autoupgrade_download_gold_image: &quot;NO&quot;
-</code></pre>
-<h3 id="autoupgrade_download_gold_image_latest">autoupgrade_download_gold_image_latest</h3>
-<p>Create a symlink to the latest Gold Image of each release (<code>autoupgrade_download_gold_image_rename: true</code>).</p>
-<p>The symlink is named <code>autoupgrade_download_gold_image_prefix</code> (Grid Infrastructure:
-<code>autoupgrade_download_gold_image_prefix_gi</code>) + major release + <code>_latest.zip</code>
-and points to the renamed Gold Image with the highest release update in <code>autoupgrade_download_dir</code>:</p>
-<table>
-	<thead>
-			<tr>
-					<th>Renamed Gold Images</th>
-					<th>Symlink</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>db_home_19.31.zip</code>, <code>db_home_19.32.zip</code></td>
-					<td><code>db_home_19_latest.zip -&gt; db_home_19.32.zip</code></td>
-			</tr>
-			<tr>
-					<td><code>db_home_26.03.zip</code>, <code>db_home_26.04.zip</code></td>
-					<td><code>db_home_26_latest.zip -&gt; db_home_26.04.zip</code></td>
-			</tr>
-			<tr>
-					<td><code>gi_goldimage_26_03.zip</code>, <code>gi_goldimage_26_04.zip</code></td>
-					<td><code>gi_goldimage_26_latest.zip -&gt; gi_goldimage_26_04.zip</code></td>
-			</tr>
-	</tbody>
-</table>
-<p>The symlink is changed only, when a newer Gold Image exists.
-The download of an older release update does not change the symlink.</p>
-<p>Use the symlink as <code>imagename</code> in <code>db_homes_config</code> or as <code>oracle_install_image_gi</code>
-for an inventory independent of the release update.</p>
-<h4 id="default-value-3">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_download_gold_image_latest: false
-</code></pre>
-<h3 id="autoupgrade_download_gold_image_prefix">autoupgrade_download_gold_image_prefix</h3>
-<p>Prefix for the new filename of a Gold Image (<code>autoupgrade_download_gold_image_rename: true</code>).</p>
-<h4 id="default-value-4">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_download_gold_image_prefix: db_home_
-</code></pre>
-<h3 id="autoupgrade_download_gold_image_prefix_gi">autoupgrade_download_gold_image_prefix_gi</h3>
-<p>Prefix for the new filename of a Gold Image of Grid Infrastructure (<code>autoupgrade_download_gold_image_rename: true</code>).</p>
-<p>The release is written with <code>_</code>, e.g. <code>gi_goldimage_26_04.zip</code> for 23.26.4.
-Use the filename for <code>oracle_install_image_gi</code>.</p>
-<h4 id="default-value-5">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_download_gold_image_prefix_gi: gi_goldimage_
-</code></pre>
-<h3 id="autoupgrade_download_gold_image_rename">autoupgrade_download_gold_image_rename</h3>
-<p>Rename downloaded Gold Images after the download.</p>
-<p>AutoUpgrade creates unique filenames with a timestamp, e.g. <code>db_goldimage_19_32_20261021112350.zip</code>.
-The file is renamed to <code>autoupgrade_download_gold_image_prefix</code> + release + <code>.zip</code>:</p>
-<table>
-	<thead>
-			<tr>
-					<th>Gold Image (AutoUpgrade)</th>
-					<th>Renamed file</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>db_goldimage_19_32_&lt;timestamp&gt;.zip</code> (19.32)</td>
-					<td><code>db_home_19.32.zip</code></td>
-			</tr>
-			<tr>
-					<td><code>db_goldimage_23_26_3_&lt;timestamp&gt;.zip</code> (23.26.3)</td>
-					<td><code>db_home_26.03.zip</code></td>
-			</tr>
-	</tbody>
-</table>
-<p>Gold Images of Grid Infrastructure (Oracle Restart and Grid Infrastructure cluster) get
-<code>autoupgrade_download_gold_image_prefix_gi</code> + release with <code>_</code> + <code>.zip</code>, e.g. <code>gi_goldimage_26_04.zip</code>.
-A Gold Image is detected as Grid Infrastructure, when the filename starts with <code>gi_</code>
-or the description in <code>patches_info.json</code> contains <code>Grid Infrastructure</code>.</p>
-<p>A symlink with the original filename is created for the renamed file.
-AutoUpgrade finds the file under the original name and skips a new download.
-The symlinks can be removed for cleanup. They are not created again.</p>
-<p>Release and filename are taken from <code>patches_info.json</code> in <code>autoupgrade_download_dir</code>.
-An existing file with the new name is never replaced.</p>
-<h4 id="default-value-6">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_download_gold_image_rename: false
-</code></pre>
-<h3 id="autoupgrade_download_latest">autoupgrade_download_latest</h3>
-<p>Download the latest <code>autoupgrade.jar</code> from <code>autoupgrade_jar_url</code> into the software
-repository before the installation.</p>
-<p>The target depends on the location of the installation media:</p>
-<table>
-	<thead>
-			<tr>
-					<th>Installation media</th>
-					<th>Download to</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>oracle_sw_copy: true</code> or <code>autoupgrade_run_local: true</code></td>
-					<td>Ansible controller (<code>run_once</code>, no <code>become</code>): <code>autoupgrade_jar_filesource</code> or <code>oracle_sw_source_local</code>/<code>autoupgrade_jar</code>. Requires <code>is_sw_source_local: true</code>.</td>
-			</tr>
-			<tr>
-					<td><code>oracle_sw_copy: false</code></td>
-					<td>target host as <code>oracle_user</code>: <code>autoupgrade_jar_filesource</code> or <code>oracle_stage_remote</code>/<code>autoupgrade_jar</code>. The directory must exist and be writable for <code>oracle_user</code>.</td>
-			</tr>
-	</tbody>
-</table>
-<p>Existing installations are only replaced with <code>autoupgrade_force_update: true</code>.</p>
-<h4 id="default-value-7">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_download_latest: false
-</code></pre>
-<h3 id="autoupgrade_download_patches">autoupgrade_download_patches</h3>
-<p>List of patches to download with <code>download_patches.yml</code>.
-Each element creates a <code>patch&lt;n&gt;</code> section in the AutoUpgrade config file.</p>
-<table>
-	<thead>
-			<tr>
-					<th>Attribute</th>
-					<th>Description</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>target_version</td>
-					<td>mandatory: release, e.g. <code>19</code>, <code>23</code></td>
-			</tr>
-			<tr>
-					<td>patch</td>
-					<td>mandatory: e.g. <code>RECOMMENDED</code> or <code>RU,OPATCH,OJVM,DPBP</code> or <code>RU:19.28,OPATCH</code></td>
-			</tr>
-			<tr>
-					<td>platform</td>
-					<td>optional: default <code>autoupgrade_download_platform</code></td>
-			</tr>
-			<tr>
-					<td>gold_image</td>
-					<td>optional: <code>NO</code>, <code>AUTO</code>, <code>YES</code>, <code>ALL</code> - default <code>autoupgrade_download_gold_image</code></td>
-			</tr>
-	</tbody>
-</table>
-<h4 id="default-value-8">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_download_patches: []
-</code></pre>
-<h4 id="example-usage-1">Example usage</h4>
-<pre><code class="language-YAML">autoupgrade_download_patches:
-  - target_version: 19
-    patch: RU,OPATCH,OJVM,DPBP
-  - target_version: 23
-    patch: RECOMMENDED
-    platform: LINUX.X64
-  - target_version: 19
-    patch: RU,OPATCH,OJVM,DPBP
-    gold_image: &quot;NO&quot;
-</code></pre>
-<h3 id="autoupgrade_download_platform">autoupgrade_download_platform</h3>
-<p>Default platform for the download, when <code>platform</code> is not set in <code>autoupgrade_download_patches</code>.</p>
-<h4 id="default-value-9">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_download_platform: LINUX.X64
-</code></pre>
-<h3 id="autoupgrade_download_supported_releases">autoupgrade_download_supported_releases</h3>
-<p>Releases supported by AutoUpgrade for downloading patches.</p>
-<h4 id="default-value-10">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_download_supported_releases: [19, 21, 23, 26]
-</code></pre>
-<h3 id="autoupgrade_download_use_oracle_sw_patches">autoupgrade_download_use_oracle_sw_patches</h3>
-<p>Use the same variables as role <code>orasw_download_patches</code> for the download:</p>
-<ul>
-<li><code>oracle_sw_patches</code>: each entry is added to the AutoUpgrade patch list
-of the release from <code>version</code> (e.g. <code>19.3.0.0</code> -&gt; <code>target_version=19</code>).
-AutoUpgrade does not accept Release Updates by patch number. The keyword is derived:</li>
-</ul>
-<table>
-	<thead>
-			<tr>
-					<th>Entry in <code>oracle_sw_patches</code></th>
-					<th>AutoUpgrade</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>attribute <code>autoupgrade_patch</code></td>
-					<td>value, e.g. <code>RU:19.24</code>, <code>OJVM</code>, <code>DPBP</code></td>
-			</tr>
-			<tr>
-					<td>attribute <code>ru_version</code> (Release Update), e.g. <code>19.24.0.0.240716</code></td>
-					<td><code>RU:19.24</code></td>
-			</tr>
-			<tr>
-					<td><code>description</code> contains <code>OJVM</code></td>
-					<td><code>OJVM</code></td>
-			</tr>
-			<tr>
-					<td>others</td>
-					<td><code>patchid</code> (one-off)</td>
-			</tr>
-	</tbody>
-</table>
-<ul>
-<li><code>db_homes_installed</code> / <code>db_homes_config</code> and <code>oracle_install_version_gi</code>
-(<code>oracle_install_option_gi</code>: <code>CRS_CONFIG</code> or <code>HA_CONFIG</code>):
-<code>OPATCH</code> is downloaded for each release</li>
-</ul>
-<p>The result is added to <code>autoupgrade_download_patches</code>.</p>
-<p>See <code>autoupgrade_run_local</code> for multiple hosts in the play.
-Only entries from <code>oracle_sw_patches</code> are used, where <code>filename</code> matches
-<code>autoupgrade_download_filename_regex</code> and the release from <code>version</code> is in
-<code>autoupgrade_download_supported_releases</code>. Others (e.g. APEX, cvupack) are ignored with a warning.</p>
-<p>The My Oracle Support credentials (<code>mos_username</code> / <code>mos_password</code>) are read
-by AutoUpgrade from the keystore <code>autoupgrade_keystore</code>.</p>
-<h4 id="default-value-11">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_download_use_oracle_sw_patches: true
-</code></pre>
-<h3 id="autoupgrade_force_update">autoupgrade_force_update</h3>
-<p>Update an existing <code>autoupgrade.jar</code> in the AutoUpgrade home.</p>
-<p><code>false</code>: An existing file is never replaced.</p>
-<p><code>true</code>: The file is replaced, when it differs from the file in the software repository.</p>
-<h4 id="default-value-12">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_force_update: false
-</code></pre>
-<h3 id="autoupgrade_home">autoupgrade_home</h3>
-<p>Directory for <code>autoupgrade.jar</code> and the generated AutoUpgrade config files
-on the target host.</p>
-<h4 id="default-value-13">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_home: '{{ oracle_base }}/product/autoupgrade'
-</code></pre>
-<h3 id="autoupgrade_jar">autoupgrade_jar</h3>
-<p>Filename of AutoUpgrade.
-The file is expected under <code>oracle_sw_source_local</code> / <code>oracle_sw_source_www</code>.</p>
-<p>On the Ansible controller the file is always taken from <code>oracle_sw_source_local</code>
-(<code>is_sw_source_local: true</code>) or <code>oracle_sw_source_www</code> - <code>oracle_sw_copy</code> is ignored.</p>
-<h4 id="default-value-14">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_jar: autoupgrade.jar
-</code></pre>
-<h3 id="autoupgrade_jar_filesource">autoupgrade_jar_filesource</h3>
-<p>If <code>autoupgrade_jar</code> is not placed under <code>oracle_sw_source_local</code> / <code>oracle_sw_source_www</code>,
-path can be forced using <code>autoupgrade_jar_filesource</code> instead.
-<code>autoupgrade_jar_filesource</code> must be the full path/URL, including the filename.</p>
-<h4 id="example-usage-2">Example usage</h4>
-<pre><code class="language-YAML">autoupgrade_jar_filesource: /orasw/autoupgrade/autoupgrade.jar
-</code></pre>
-<h3 id="autoupgrade_jar_url">autoupgrade_jar_url</h3>
-<p>URL for the latest version of AutoUpgrade (used by <code>autoupgrade_download_latest</code>).</p>
-<h4 id="default-value-15">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_jar_url: https://download.oracle.com/otn-pub/otn_software/autoupgrade.jar
-</code></pre>
-<h3 id="autoupgrade_java_home">autoupgrade_java_home</h3>
-<p>JAVA_HOME used for AutoUpgrade on the target host.
-<code>java</code> from <code>PATH</code> is used, when <code>autoupgrade_java_home</code> is empty.</p>
-<h4 id="default-value-16">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_java_home: ''
-</code></pre>
-<h4 id="example-usage-3">Example usage</h4>
-<pre><code class="language-YAML">autoupgrade_java_home: /u01/app/oracle/product/19/db1/jdk
-</code></pre>
-<h3 id="autoupgrade_java_options">autoupgrade_java_options</h3>
-<p>Additional Java options for each call of <code>autoupgrade.jar</code>, e.g. a truststore
-for a proxy with TLS inspection.</p>
-<p>With proxy credentials (<code>autoupgrade_proxy_username</code> or credentials in <code>https_proxy</code>)
-<code>-Djdk.http.auth.tunneling.disabledSchemes=</code> is added automatically,
-because Java disables Basic authentication for HTTPS tunneling by default.</p>
-<h4 id="default-value-17">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_java_options: []
-</code></pre>
-<h4 id="example-usage-4">Example usage</h4>
-<pre><code class="language-YAML">autoupgrade_java_options:
-  - -Djavax.net.ssl.trustStore=/etc/pki/java/cacerts
-  - -Djavax.net.ssl.trustStorePassword=changeit
-</code></pre>
-<h3 id="autoupgrade_keystore">autoupgrade_keystore</h3>
-<p>Value for <code>global.keystore</code> in the AutoUpgrade config files.</p>
-<p>The keystore holds the My Oracle Support credentials (<code>mos_username</code>, <code>mos_password</code>)
-and is managed by <code>keystore.yml</code> (included by <code>download_patches.yml</code>).</p>
-<h4 id="default-value-18">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_keystore: '{{ _autoupgrade_home }}/keystore'
-</code></pre>
-<h3 id="autoupgrade_keystore_fail_on_invalid_credentials">autoupgrade_keystore_fail_on_invalid_credentials</h3>
-<p>Fail, when the credentials in the keystore cannot login into My Oracle Support.</p>
-<h4 id="default-value-19">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_keystore_fail_on_invalid_credentials: true
-</code></pre>
-<h3 id="autoupgrade_keystore_manage">autoupgrade_keystore_manage</h3>
-<p>Create/update the keystore with <code>mos_username</code> / <code>mos_password</code> in <code>download_patches.yml</code>.</p>
-<p><code>false</code>: The keystore must exist. It is not changed by the role.</p>
-<p>Requires the Python module <code>pexpect</code> on the host executing AutoUpgrade.</p>
-<h4 id="default-value-20">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_keystore_manage: true
-</code></pre>
-<h3 id="autoupgrade_keystore_no_log">autoupgrade_keystore_no_log</h3>
-<p>Hide the output of tasks with passwords for the keystore console.
-Set to <code>false</code> for debugging only!</p>
-<h4 id="default-value-21">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_keystore_no_log: true
-</code></pre>
-<h3 id="autoupgrade_keystore_password">autoupgrade_keystore_password</h3>
-<p>Password for the AutoUpgrade keystore. At least 16 characters are required.</p>
-<p>When <code>autoupgrade_keystore_password</code> is empty, the SHA256 hash of <code>mos_password</code> is used.
-When <code>mos_password</code> is changed, the keystore cannot be opened for changes anymore.
-The keystore is then removed and created again with the new credentials.
-The same happens, when <code>autoupgrade_keystore_password</code> is changed.</p>
-<h4 id="default-value-22">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_keystore_password: ''
-</code></pre>
-<h3 id="autoupgrade_keystore_recreate">autoupgrade_keystore_recreate</h3>
-<p>Remove and create the keystore in each execution.</p>
-<h4 id="default-value-23">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_keystore_recreate: false
-</code></pre>
-<h3 id="autoupgrade_keystore_timeout">autoupgrade_keystore_timeout</h3>
-<p>Timeout in seconds for each prompt of the keystore console.
-The console connects to My Oracle Support for checking the credentials.</p>
-<h4 id="default-value-24">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_keystore_timeout: 300
-</code></pre>
-<h3 id="autoupgrade_local_home">autoupgrade_local_home</h3>
-<p>Directory for <code>autoupgrade.jar</code> and the generated AutoUpgrade config files
-on the Ansible controller (<code>autoupgrade_run_local: true</code>).</p>
-<h4 id="default-value-25">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_local_home: &quot;{{ lookup('ansible.builtin.env', 'HOME') }}/autoupgrade&quot;
-</code></pre>
-<h3 id="autoupgrade_local_java_home">autoupgrade_local_java_home</h3>
-<p>JAVA_HOME used for AutoUpgrade on the Ansible controller (<code>autoupgrade_run_local: true</code>).
-<code>java</code> from <code>PATH</code> is used, when <code>autoupgrade_local_java_home</code> is empty.</p>
-<h4 id="default-value-26">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_local_java_home: ''
-</code></pre>
-<h3 id="autoupgrade_log_dir">autoupgrade_log_dir</h3>
-<p>Value for <code>global.global_log_dir</code> in the AutoUpgrade config files.</p>
-<h4 id="default-value-27">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_log_dir: &gt;-
-  {{ _autoupgrade_run_local | bool
-     | ternary(_autoupgrade_home + '/log', oracle_base + '/cfgtoollogs/autoupgrade') }}
-</code></pre>
-<h3 id="autoupgrade_proxy_check">autoupgrade_proxy_check</h3>
-<p>Check the connection to Oracle before AutoUpgrade (<code>download_patches.yml</code>) or <code>get_url</code>
-(<code>autoupgrade_download_latest</code>) is executed.</p>
-<p>The check uses the same host, user and proxy settings (<code>http_proxy</code>, <code>https_proxy</code>, <code>no_proxy</code>,
-<code>autoupgrade_proxy_username</code>, <code>autoupgrade_proxy_password</code>) as the later download.
-Any HTTP response of the target counts as success.
-Errors are explained (e.g. proxy authentication failed, proxy not reachable, no route to the internet),
-before they lead to misleading errors of AutoUpgrade or of the keystore.</p>
-<p>The upgrade of PDBs does not need a connection to the internet and does not execute the check.</p>
-<h4 id="default-value-28">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_proxy_check: true
-</code></pre>
-<h3 id="autoupgrade_proxy_check_timeout">autoupgrade_proxy_check_timeout</h3>
-<p>Timeout in seconds for each URL of the check of the connection.</p>
-<h4 id="default-value-29">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_proxy_check_timeout: 30
-</code></pre>
-<h3 id="autoupgrade_proxy_check_urls">autoupgrade_proxy_check_urls</h3>
-<p>URLs for the check of the connection in <code>download_patches.yml</code>.
-These are the hosts used by AutoUpgrade 26 for the login into My Oracle Support and the download of patches.
-For <code>autoupgrade_download_latest</code> the host of <code>autoupgrade_jar_url</code> is checked.</p>
-<h4 id="default-value-30">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_proxy_check_urls:
-  - https://login-ext.identity.oraclecloud.com
-  - https://transport.oracle.com
-  - https://updates.oracle.com
-  - https://aru-akam.oracle.com
-</code></pre>
-<h3 id="autoupgrade_proxy_password">autoupgrade_proxy_password</h3>
-<p>Password for an HTTP proxy with authentication. See <code>autoupgrade_proxy_username</code>.</p>
-<h4 id="default-value-31">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_proxy_password: ''
-</code></pre>
-<h3 id="autoupgrade_proxy_username">autoupgrade_proxy_username</h3>
-<p>Username for an HTTP proxy with authentication.</p>
-<p>The proxy itself is defined with <code>http_proxy</code>, <code>https_proxy</code> and <code>no_proxy</code>
-(same variables as for other downloads in <code>ansible-oracle</code>).
-Username and password are added URL encoded to <code>http_proxy</code> and <code>https_proxy</code>:
-<code>http://&lt;user&gt;:&lt;password&gt;@proxy:3128</code>.
-Credentials in <code>http_proxy</code> / <code>https_proxy</code> are not changed.</p>
-<p>The proxy is used by <code>get_url</code> (download of <code>autoupgrade.jar</code>) and by AutoUpgrade
-(keystore, download of patches). AutoUpgrade reads <code>https_proxy</code>.
-AutoUpgrade needs access to <code>updates.oracle.com</code>, <code>login-ext.identity.oraclecloud.com</code>
-and <code>aru-akam.oracle.com</code>.</p>
-<h4 id="default-value-32">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_proxy_username: ''
-</code></pre>
-<h4 id="example-usage-5">Example usage</h4>
-<pre><code class="language-YAML">https_proxy: http://proxy.example.com:3128
-no_proxy: localhost,.example.com
-autoupgrade_proxy_username: proxyuser
-autoupgrade_proxy_password: &quot;{{ vault_proxy_password }}&quot;
-</code></pre>
-<h3 id="autoupgrade_run_local">autoupgrade_run_local</h3>
-<p>Execute AutoUpgrade on the Ansible controller instead of the target host.
-The switch is valid for all task files (<code>install.yml</code>, <code>keystore.yml</code>, <code>download_patches.yml</code>).</p>
-<p><code>true</code> (default): Tasks are delegated to <code>localhost</code> with <code>run_once</code> and without <code>become</code>.
-<code>autoupgrade_local_home</code> and <code>autoupgrade_local_java_home</code> are used.
-This is useful for downloading patches into the software repository on the Ansible controller.</p>
-<p><code>false</code>: Tasks are executed on the target host as <code>oracle_user</code>,
-e.g. for the installation of AutoUpgrade on database servers.</p>
-<p><em>Important</em></p>
-<p>With <code>true</code> the tasks are executed only once (<code>run_once</code>) with the variables
-of the first host in the play (<code>oracle_sw_patches</code>, <code>db_homes_installed</code>, <code>db_homes_config</code>,
-<code>oracle_install_version_gi</code>, <code>autoupgrade_download_patches</code>).
-These variables must be the same for all hosts in the play - e.g. defined in <code>group_vars/all</code>
-for the whole environment.
-When they are defined per host, limit the playbook to one host (<code>--limit &lt;host&gt;</code>)
-or execute it for each host.</p>
-<h4 id="default-value-33">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_run_local: true
-</code></pre>
-<h3 id="autoupgrade_upgrade_clear_recovery_data">autoupgrade_upgrade_clear_recovery_data</h3>
-<p>Discard the recovery data of AutoUpgrade (<code>-clear_recovery_data</code>) before the analyze phase.</p>
-<p>AutoUpgrade keeps recovery data after each deploy - finished or not.
-The role handles it automatically:</p>
-<table>
-	<thead>
-			<tr>
-					<th>Recovery data</th>
-					<th>Behaviour</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>finished deploy, PDBs pending</td>
-					<td>cleared automatically before analyze/fixups</td>
-			</tr>
-			<tr>
-					<td>finished deploy, all PDBs upgraded</td>
-					<td>kept (needed for <code>-restore</code>)</td>
-			</tr>
-			<tr>
-					<td>unfinished deploy</td>
-					<td>deploy phase: resumed. analyze/fixups phase: fail</td>
-			</tr>
-	</tbody>
-</table>
-<p><code>true</code>: the recovery data is discarded in any case, e.g. after a manual restore of the PDBs.
-An unfinished deploy cannot be resumed anymore!</p>
-<h4 id="default-value-34">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_upgrade_clear_recovery_data: false
-</code></pre>
-<h3 id="autoupgrade_upgrade_fail_on_precheck_errors">autoupgrade_upgrade_fail_on_precheck_errors</h3>
-<p>Fail the analyze phase and the fixups phase, when AutoUpgrade reports checks with severity <code>ERROR</code>,
-which cannot be fixed automatically by AutoUpgrade (no fixup available or <code>runfix</code> is <code>NO</code>).</p>
-<p>The deploy phase is never started, when these checks fail.</p>
-<h4 id="default-value-35">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_upgrade_fail_on_precheck_errors: true
-</code></pre>
-<h3 id="autoupgrade_upgrade_global_parameters">autoupgrade_upgrade_global_parameters</h3>
-<p>Additional global parameters for the upgrade config files (<code>global.&lt;key&gt;=&lt;value&gt;</code>).
-<code>global_log_dir</code> is set by the role.</p>
-<h4 id="default-value-36">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_upgrade_global_parameters: {}
-</code></pre>
-<h4 id="example-usage-6">Example usage</h4>
-<pre><code class="language-YAML">autoupgrade_upgrade_global_parameters:
-  keystore: /u01/app/oracle/admin/autoupgrade/keystore
-</code></pre>
-<h3 id="autoupgrade_upgrade_parameters">autoupgrade_upgrade_parameters</h3>
-<p>Default AutoUpgrade parameters for all AutoUpgrade jobs (<code>upg1.&lt;key&gt;=&lt;value&gt;</code>).
-Can be overwritten with <code>autoupgrade.parameters</code> in <code>oracle_pdbs</code>.</p>
-<p>Values are written unchanged. Booleans are converted into <code>yes</code>/<code>no</code>.</p>
-<h4 id="default-value-37">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_upgrade_parameters: {}
-</code></pre>
-<h4 id="example-usage-7">Example usage</h4>
-<pre><code class="language-YAML">autoupgrade_upgrade_parameters:
-  timezone_upg: &quot;yes&quot;
-  drop_grp_after_upgrade: &quot;yes&quot;
-</code></pre>
-<h3 id="autoupgrade_upgrade_pdbs">autoupgrade_upgrade_pdbs</h3>
-<p>Limit <code>upgrade_analyze.yml</code> / <code>upgrade_fixups.yml</code> / <code>upgrade_deploy.yml</code> to these PDBs (<code>pdb_name</code> in <code>oracle_pdbs</code>).</p>
-<p>Empty (default): all PDBs in <code>oracle_pdbs</code> with attribute <code>autoupgrade</code>
-and <code>state: present</code> are processed.</p>
-<p>The upgrade is an Unplug/Plug upgrade of PDBs into a CDB of the new release.
-<code>oracle_pdbs</code> defines the <em>end state</em>: <code>cdb</code> and <code>home</code> are the target CDB and target <code>ORACLE_HOME</code>.
-The source is defined with the attribute <code>autoupgrade</code> of the PDB:</p>
-<table>
-	<thead>
-			<tr>
-					<th>Attribute</th>
-					<th>Description</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>source_cdb</td>
-					<td>mandatory: <code>oracle_db_name</code> of the source CDB</td>
-			</tr>
-			<tr>
-					<td>source_home</td>
-					<td>optional: key in <code>db_homes_config</code> of the source <code>ORACLE_HOME</code>. Default: <code>home</code> of <code>source_cdb</code> in <code>oracle_databases</code></td>
-			</tr>
-			<tr>
-					<td>source_sid</td>
-					<td>optional: SID of the source CDB. Default: from <code>source_cdb</code> in <code>oracle_databases</code>, otherwise <code>source_cdb</code></td>
-			</tr>
-			<tr>
-					<td>source_pdb_name</td>
-					<td>optional: name of the PDB in the source CDB. Default: <code>pdb_name</code></td>
-			</tr>
-			<tr>
-					<td>copy_option</td>
-					<td>optional: <code>upg1.target_pdb_copy_option.&lt;pdb&gt;</code>, e.g. <code>file_name_convert=NONE</code>. Default: datafiles are reused (no copy)</td>
-			</tr>
-			<tr>
-					<td>restoration</td>
-					<td>optional: <code>true</code>/<code>false</code> - default <code>autoupgrade_upgrade_restoration</code></td>
-			</tr>
-			<tr>
-					<td>parameters</td>
-					<td>optional: dict with additional AutoUpgrade parameters (<code>upg1.&lt;key&gt;=&lt;value&gt;</code>). Overrides <code>autoupgrade_upgrade_parameters</code>.</td>
-			</tr>
-	</tbody>
-</table>
-<p>All PDBs with the same <code>source_cdb</code> and <code>cdb</code> are upgraded in one AutoUpgrade job.
-<code>restoration</code> and <code>parameters</code> must be identical for these PDBs.</p>
-<p><code>sid</code>, <code>source_home</code>, <code>target_home</code>, <code>target_cdb</code>, <code>pdbs</code>, <code>log_dir</code> and <code>restoration</code>
-are set by the role and must not be used in <code>parameters</code>.</p>
-<p><em>Important</em>: Do not execute playbook <code>manage_db</code> between the change of <code>oracle_pdbs</code>
-and the upgrade. <code>oradb_manage_pdb</code> would create a new, empty PDB in the target CDB.</p>
-<h4 id="default-value-38">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_upgrade_pdbs: []
-</code></pre>
-<h4 id="example-usage-8">Example usage</h4>
-<pre><code class="language-YAML">autoupgrade_upgrade_pdbs:
-  - ORCLPDB1
-
-oracle_pdbs:
-  - cdb: DB26              # target CDB (end state)
-    home: db26-si-ee       # target ORACLE_HOME (end state)
-    pdb_name: ORCLPDB1
-    state: present
-    autoupgrade:
-      source_cdb: DB2      # source CDB in 19c
-      source_home: db1932-si-ee
-      parameters:
-        timezone_upg: &quot;yes&quot;
-</code></pre>
-<h3 id="autoupgrade_upgrade_poll">autoupgrade_upgrade_poll</h3>
-<p>Poll interval in seconds for AutoUpgrade in deploy mode.</p>
-<h4 id="default-value-39">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_upgrade_poll: 60
-</code></pre>
-<h3 id="autoupgrade_upgrade_restoration">autoupgrade_upgrade_restoration</h3>
-<p>Value for <code>upg1.restoration</code> for all AutoUpgrade jobs.
-Can be overwritten with <code>autoupgrade.restoration</code> in <code>oracle_pdbs</code>.</p>
-<p><code>false</code> (default): AutoUpgrade creates no Guaranteed Restore Point before the upgrade
-(<code>upg1.restoration=no</code>). There is no automatic fallback - take a backup before the upgrade!</p>
-<p><code>true</code>: AutoUpgrade creates a Guaranteed Restore Point before the upgrade (<code>upg1.restoration=yes</code>).
-Requires a Fast Recovery Area and Enterprise Edition.</p>
-<h4 id="default-value-40">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_upgrade_restoration: false
-</code></pre>
-<h3 id="autoupgrade_upgrade_timeout">autoupgrade_upgrade_timeout</h3>
-<p>Maximum runtime in seconds for AutoUpgrade in deploy mode per AutoUpgrade job (<code>async</code>).</p>
-<h4 id="default-value-41">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_upgrade_timeout: 21600
-</code></pre>
-<h2 id="discovered-tags">Discovered Tags</h2>
-<p><strong><em>always</em></strong></p>
-<p><strong><em>assert</em></strong></p>
-<h2 id="dependencies">Dependencies</h2>
-<ul>
-<li>orahost_meta</li>
-<li>orasw_meta</li>
-</ul>
 <h2 id="license">License</h2>
 <p>license (MIT)</p>
 <h2 id="author">Author</h2>

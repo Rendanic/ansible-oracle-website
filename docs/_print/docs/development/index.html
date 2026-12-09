@@ -1836,7 +1836,7 @@ There is no parameter to increase the timeout. Pull container manually before st
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">download</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Download of the gold images for all other scenarios into /vagrant (only missing ones, see <a href="#molecule-gold-images">Download gold images and patches with scenario <code>download</code></a>) and test of the patch download with AutoUpgrade through a proxy with authentication.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Download of the gold images for all other scenarios into /vagrant (only missing ones, see <a href="#molecule-gold-images">Download gold images and patches with scenario <code>download</code></a>) and test of the patch download with AutoUpgrade through a proxy with authentication, also on the controller with inventory name and other OS user (<code>autoupgrade_local_host</code>, <code>autoupgrade_local_become_user</code>).</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">golden</p></td>
@@ -2035,6 +2035,12 @@ therefore the download is not done directly into /vagrant.</p>
 </li>
 <li>
 <p><code>verify.yml</code> fails, when a gold image is missing in /vagrant.</p>
+</li>
+<li>
+<p>A second play of <code>converge.yml</code> tests AutoUpgrade on the controller with inventory name and other OS user:
+the container <code>download</code> is the controller (<code>autoupgrade_local_host: download</code>, <code>autoupgrade_local_become_user: oracle</code>),
+one small patch is downloaded below the home of <code>oracle</code>. <code>side_effect.yml</code> tests the failing checks
+(become without user, conflict with <code>ansible_become_user</code>) and <code>verify.yml</code> checks owner and location of the files.</p>
 </li>
 </ul>
 </div>

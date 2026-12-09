@@ -31,16 +31,16 @@ Task file Description assert.yml Check variables and Java install.yml Install au
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-11-28T11:28:35+01:00">
-		<meta property="article:modified_time" content="2026-11-28T11:28:35+01:00">
+		<meta property="article:published_time" content="2026-12-09T21:39:18+01:00">
+		<meta property="article:modified_time" content="2026-12-09T21:39:18+01:00">
 
 	<meta itemprop="name" content="autoupgrade">
 	<meta itemprop="description" content="Manage Oracle AutoUpgrade.
 The role has no tasks/main.yml. Each area of AutoUpgrade has its own task file, which must be called with tasks_from:
 Task file Description assert.yml Check variables and Java install.yml Install autoupgrade.jar into autoupgrade_home download_patches.yml Download patches from My Oracle Support with AutoUpgrade upgrade_analyze.yml Analyze phase for the Unplug/Plug upgrade of PDBs (oracle_pdbs): AutoUpgrade analyze upgrade_fixups.yml Fixups phase: AutoUpgrade fixups in the source CDB/PDBs upgrade_deploy.yml Unplug/Plug upgrade of PDBs: analyze phase &#43; AutoUpgrade deploy See doc/guides/autoupgrade_upgrade.adoc for the upgrade of PDBs.">
-	<meta itemprop="datePublished" content="2026-11-28T11:28:35+01:00">
-	<meta itemprop="dateModified" content="2026-11-28T11:28:35+01:00">
-	<meta itemprop="wordCount" content="2300">
+	<meta itemprop="datePublished" content="2026-12-09T21:39:18+01:00">
+	<meta itemprop="dateModified" content="2026-12-09T21:39:18+01:00">
+	<meta itemprop="wordCount" content="2642">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="autoupgrade">
 	<meta name="twitter:description" content="Manage Oracle AutoUpgrade.
@@ -177,12 +177,12 @@ Task file Description assert.yml Check variables and Java install.yml Install au
     <ul class="ul-2 foldable">
       <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoverview-li">
     <a href="/docs/roles/overview/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoverview"><span class="">Overview</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child active-path" id="m-docsrolesautoupgrade-li">
+    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 active td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="td-sidebar-nav-active-item">autoupgrade</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta-li">
     <a href="/docs/roles/orasw_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="">orasw_meta</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta_internal-li">
     <a href="/docs/roles/orasw_meta_internal/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta_internal"><span class="">orasw_meta_internal</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child active-path" id="m-docsrolesautoupgrade-li">
-    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 active td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="td-sidebar-nav-active-item">autoupgrade</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
     <a href="/docs/roles/orahost/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost"><span class="">orahost</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolespyoracledb-li">
@@ -452,93 +452,105 @@ Task file Description assert.yml Check variables and Java install.yml Install au
             <li><a href="#default-value-24">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_local_home">autoupgrade_local_home</a>
+        <li><a href="#autoupgrade_local_become_user">autoupgrade_local_become_user</a>
           <ul>
             <li><a href="#default-value-25">Default value</a></li>
+            <li><a href="#example-usage-5">Example usage</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_local_java_home">autoupgrade_local_java_home</a>
+        <li><a href="#autoupgrade_local_home">autoupgrade_local_home</a>
           <ul>
             <li><a href="#default-value-26">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_log_dir">autoupgrade_log_dir</a>
+        <li><a href="#autoupgrade_local_host">autoupgrade_local_host</a>
           <ul>
             <li><a href="#default-value-27">Default value</a></li>
+            <li><a href="#example-usage-6">Example usage</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_proxy_check">autoupgrade_proxy_check</a>
+        <li><a href="#autoupgrade_local_java_home">autoupgrade_local_java_home</a>
           <ul>
             <li><a href="#default-value-28">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_proxy_check_timeout">autoupgrade_proxy_check_timeout</a>
+        <li><a href="#autoupgrade_log_dir">autoupgrade_log_dir</a>
           <ul>
             <li><a href="#default-value-29">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_proxy_check_urls">autoupgrade_proxy_check_urls</a>
+        <li><a href="#autoupgrade_proxy_check">autoupgrade_proxy_check</a>
           <ul>
             <li><a href="#default-value-30">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_proxy_password">autoupgrade_proxy_password</a>
+        <li><a href="#autoupgrade_proxy_check_timeout">autoupgrade_proxy_check_timeout</a>
           <ul>
             <li><a href="#default-value-31">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_proxy_username">autoupgrade_proxy_username</a>
+        <li><a href="#autoupgrade_proxy_check_urls">autoupgrade_proxy_check_urls</a>
           <ul>
             <li><a href="#default-value-32">Default value</a></li>
-            <li><a href="#example-usage-5">Example usage</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_run_local">autoupgrade_run_local</a>
+        <li><a href="#autoupgrade_proxy_password">autoupgrade_proxy_password</a>
           <ul>
             <li><a href="#default-value-33">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_upgrade_clear_recovery_data">autoupgrade_upgrade_clear_recovery_data</a>
+        <li><a href="#autoupgrade_proxy_username">autoupgrade_proxy_username</a>
           <ul>
             <li><a href="#default-value-34">Default value</a></li>
+            <li><a href="#example-usage-7">Example usage</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_upgrade_fail_on_precheck_errors">autoupgrade_upgrade_fail_on_precheck_errors</a>
+        <li><a href="#autoupgrade_run_local">autoupgrade_run_local</a>
           <ul>
             <li><a href="#default-value-35">Default value</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_upgrade_global_parameters">autoupgrade_upgrade_global_parameters</a>
+        <li><a href="#autoupgrade_upgrade_clear_recovery_data">autoupgrade_upgrade_clear_recovery_data</a>
           <ul>
             <li><a href="#default-value-36">Default value</a></li>
-            <li><a href="#example-usage-6">Example usage</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_upgrade_parameters">autoupgrade_upgrade_parameters</a>
+        <li><a href="#autoupgrade_upgrade_fail_on_precheck_errors">autoupgrade_upgrade_fail_on_precheck_errors</a>
           <ul>
             <li><a href="#default-value-37">Default value</a></li>
-            <li><a href="#example-usage-7">Example usage</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_upgrade_pdbs">autoupgrade_upgrade_pdbs</a>
+        <li><a href="#autoupgrade_upgrade_global_parameters">autoupgrade_upgrade_global_parameters</a>
           <ul>
             <li><a href="#default-value-38">Default value</a></li>
             <li><a href="#example-usage-8">Example usage</a></li>
           </ul>
         </li>
-        <li><a href="#autoupgrade_upgrade_poll">autoupgrade_upgrade_poll</a>
+        <li><a href="#autoupgrade_upgrade_parameters">autoupgrade_upgrade_parameters</a>
           <ul>
             <li><a href="#default-value-39">Default value</a></li>
+            <li><a href="#example-usage-9">Example usage</a></li>
+          </ul>
+        </li>
+        <li><a href="#autoupgrade_upgrade_pdbs">autoupgrade_upgrade_pdbs</a>
+          <ul>
+            <li><a href="#default-value-40">Default value</a></li>
+            <li><a href="#example-usage-10">Example usage</a></li>
+          </ul>
+        </li>
+        <li><a href="#autoupgrade_upgrade_poll">autoupgrade_upgrade_poll</a>
+          <ul>
+            <li><a href="#default-value-41">Default value</a></li>
           </ul>
         </li>
         <li><a href="#autoupgrade_upgrade_restoration">autoupgrade_upgrade_restoration</a>
           <ul>
-            <li><a href="#default-value-40">Default value</a></li>
+            <li><a href="#default-value-42">Default value</a></li>
           </ul>
         </li>
         <li><a href="#autoupgrade_upgrade_timeout">autoupgrade_upgrade_timeout</a>
           <ul>
-            <li><a href="#default-value-41">Default value</a></li>
+            <li><a href="#default-value-43">Default value</a></li>
           </ul>
         </li>
       </ul>
@@ -641,7 +653,9 @@ Each area of AutoUpgrade has its own task file, which must be called with <code>
 <li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_password">autoupgrade_keystore_password</a></li>
 <li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_recreate">autoupgrade_keystore_recreate</a></li>
 <li><a href="/docs/roles/autoupgrade/#autoupgrade_keystore_timeout">autoupgrade_keystore_timeout</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_local_become_user">autoupgrade_local_become_user</a></li>
 <li><a href="/docs/roles/autoupgrade/#autoupgrade_local_home">autoupgrade_local_home</a></li>
+<li><a href="/docs/roles/autoupgrade/#autoupgrade_local_host">autoupgrade_local_host</a></li>
 <li><a href="/docs/roles/autoupgrade/#autoupgrade_local_java_home">autoupgrade_local_java_home</a></li>
 <li><a href="/docs/roles/autoupgrade/#autoupgrade_log_dir">autoupgrade_log_dir</a></li>
 <li><a href="/docs/roles/autoupgrade/#autoupgrade_proxy_check">autoupgrade_proxy_check</a></li>
@@ -788,7 +802,7 @@ repository before the installation.</p>
 	<tbody>
 			<tr>
 					<td><code>oracle_sw_copy: true</code> or <code>autoupgrade_run_local: true</code></td>
-					<td>Ansible controller (<code>run_once</code>, no <code>become</code>): <code>autoupgrade_jar_filesource</code> or <code>oracle_sw_source_local</code>/<code>autoupgrade_jar</code>. Requires <code>is_sw_source_local: true</code>.</td>
+					<td>Ansible controller (<code>autoupgrade_local_host</code>, <code>run_once</code>, <code>become</code> with <code>autoupgrade_local_become_user</code> or <code>ansible_become</code> in the host_vars of <code>autoupgrade_local_host</code>): <code>autoupgrade_jar_filesource</code> or <code>oracle_sw_source_local</code>/<code>autoupgrade_jar</code>. Requires <code>is_sw_source_local: true</code>.</td>
 			</tr>
 			<tr>
 					<td><code>oracle_sw_copy: false</code></td>
@@ -1002,21 +1016,65 @@ The console connects to My Oracle Support for checking the credentials.</p>
 <h4 id="default-value-24">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_keystore_timeout: 300
 </code></pre>
+<h3 id="autoupgrade_local_become_user">autoupgrade_local_become_user</h3>
+<p>OS user for all tasks executed on the Ansible controller (see <code>autoupgrade_local_host</code>).
+When set, the tasks run with <code>become: true</code> and <code>become_user: &lt;user&gt;</code>.
+<code>autoupgrade_local_home</code> defaults to <code>autoupgrade</code> in the home of this user
+(determined with <code>getent</code>, requires a Linux controller).</p>
+<p>Empty (default): no <code>become</code> of the role. <code>ansible_become</code> and <code>ansible_become_user</code> in the host_vars of
+<code>autoupgrade_local_host</code> are honoured (connection variables override the task keywords), and
+<code>ansible_become_user</code> is used as the become user and for the default of <code>autoupgrade_local_home</code>.</p>
+<p>The role fails (before the first task on the controller) when</p>
+<ul>
+<li><code>ansible_become</code> is active without a user (<code>ansible_become_user</code> / this variable): AutoUpgrade would run as root.</li>
+<li>this variable differs from <code>ansible_become_user</code> in the host_vars of <code>autoupgrade_local_host</code>, or
+<code>ansible_become: false</code> is set there.</li>
+</ul>
+<p>The tasks run as the connection user of <code>autoupgrade_local_host</code> otherwise.
+When the effective become user equals the connection user, Ansible does not escalate
+(unless <code>become_allow_same_user</code> is set).
+The user must be able to read the software repository (<code>oracle_sw_source_local</code>).</p>
+<h4 id="default-value-25">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_local_become_user: ''
+</code></pre>
+<h4 id="example-usage-5">Example usage</h4>
+<pre><code class="language-YAML">autoupgrade_local_become_user: oracle
+</code></pre>
 <h3 id="autoupgrade_local_home">autoupgrade_local_home</h3>
 <p>Directory for <code>autoupgrade.jar</code> and the generated AutoUpgrade config files
 on the Ansible controller (<code>autoupgrade_run_local: true</code>).</p>
-<h4 id="default-value-25">Default value</h4>
-<pre><code class="language-YAML">autoupgrade_local_home: &quot;{{ lookup('ansible.builtin.env', 'HOME') }}/autoupgrade&quot;
+<p>Default: <code>autoupgrade</code> in the home directory of <code>autoupgrade_local_become_user</code> on
+<code>autoupgrade_local_host</code>, when <code>autoupgrade_local_become_user</code> is set (the user must exist).
+Otherwise <code>autoupgrade</code> in <code>$HOME</code> of the user running Ansible.</p>
+<h4 id="default-value-26">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_local_home: '{{ _autoupgrade_local_user_home }}/autoupgrade'
+</code></pre>
+<h3 id="autoupgrade_local_host">autoupgrade_local_host</h3>
+<p>Inventory hostname of the Ansible controller. All tasks executed on the controller
+(<code>autoupgrade_run_local: true</code>, download of <code>autoupgrade.jar</code> into the software repository
+and the proxy check on the controller) are delegated to this host.</p>
+<p>The <code>host_vars</code> of this inventory host (<code>ansible_connection</code>, <code>ansible_user</code>, <code>ansible_become_*</code>,
+<code>ansible_python_interpreter</code>, &hellip;) are applied. Use it when the controller is part of the inventory
+with its real hostname and nothing can be configured for the implicit <code>localhost</code>.</p>
+<p><em>Important</em></p>
+<p>The host must be the Ansible controller itself. The role relies on it: files of the software repository
+(<code>oracle_sw_source_local</code>, <code>autoupgrade_jar_filesource</code>) are read from and <code>copy</code> sources
+are resolved on the controller, the keystore and the downloaded patches are stored there.</p>
+<h4 id="default-value-27">Default value</h4>
+<pre><code class="language-YAML">autoupgrade_local_host: localhost
+</code></pre>
+<h4 id="example-usage-6">Example usage</h4>
+<pre><code class="language-YAML">autoupgrade_local_host: controller01.example.com
 </code></pre>
 <h3 id="autoupgrade_local_java_home">autoupgrade_local_java_home</h3>
 <p>JAVA_HOME used for AutoUpgrade on the Ansible controller (<code>autoupgrade_run_local: true</code>).
 <code>java</code> from <code>PATH</code> is used, when <code>autoupgrade_local_java_home</code> is empty.</p>
-<h4 id="default-value-26">Default value</h4>
+<h4 id="default-value-28">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_local_java_home: ''
 </code></pre>
 <h3 id="autoupgrade_log_dir">autoupgrade_log_dir</h3>
 <p>Value for <code>global.global_log_dir</code> in the AutoUpgrade config files.</p>
-<h4 id="default-value-27">Default value</h4>
+<h4 id="default-value-29">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_log_dir: &gt;-
   {{ _autoupgrade_run_local | bool
      | ternary(_autoupgrade_home + '/log', oracle_base + '/cfgtoollogs/autoupgrade') }}
@@ -1030,19 +1088,19 @@ Any HTTP response of the target counts as success.
 Errors are explained (e.g. proxy authentication failed, proxy not reachable, no route to the internet),
 before they lead to misleading errors of AutoUpgrade or of the keystore.</p>
 <p>The upgrade of PDBs does not need a connection to the internet and does not execute the check.</p>
-<h4 id="default-value-28">Default value</h4>
+<h4 id="default-value-30">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_proxy_check: true
 </code></pre>
 <h3 id="autoupgrade_proxy_check_timeout">autoupgrade_proxy_check_timeout</h3>
 <p>Timeout in seconds for each URL of the check of the connection.</p>
-<h4 id="default-value-29">Default value</h4>
+<h4 id="default-value-31">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_proxy_check_timeout: 30
 </code></pre>
 <h3 id="autoupgrade_proxy_check_urls">autoupgrade_proxy_check_urls</h3>
 <p>URLs for the check of the connection in <code>download_patches.yml</code>.
 These are the hosts used by AutoUpgrade 26 for the login into My Oracle Support and the download of patches.
 For <code>autoupgrade_download_latest</code> the host of <code>autoupgrade_jar_url</code> is checked.</p>
-<h4 id="default-value-30">Default value</h4>
+<h4 id="default-value-32">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_proxy_check_urls:
   - https://login-ext.identity.oraclecloud.com
   - https://transport.oracle.com
@@ -1051,7 +1109,7 @@ For <code>autoupgrade_download_latest</code> the host of <code>autoupgrade_jar_u
 </code></pre>
 <h3 id="autoupgrade_proxy_password">autoupgrade_proxy_password</h3>
 <p>Password for an HTTP proxy with authentication. See <code>autoupgrade_proxy_username</code>.</p>
-<h4 id="default-value-31">Default value</h4>
+<h4 id="default-value-33">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_proxy_password: ''
 </code></pre>
 <h3 id="autoupgrade_proxy_username">autoupgrade_proxy_username</h3>
@@ -1065,10 +1123,10 @@ Credentials in <code>http_proxy</code> / <code>https_proxy</code> are not change
 (keystore, download of patches). AutoUpgrade reads <code>https_proxy</code>.
 AutoUpgrade needs access to <code>updates.oracle.com</code>, <code>login-ext.identity.oraclecloud.com</code>
 and <code>aru-akam.oracle.com</code>.</p>
-<h4 id="default-value-32">Default value</h4>
+<h4 id="default-value-34">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_proxy_username: ''
 </code></pre>
-<h4 id="example-usage-5">Example usage</h4>
+<h4 id="example-usage-7">Example usage</h4>
 <pre><code class="language-YAML">https_proxy: http://proxy.example.com:3128
 no_proxy: localhost,.example.com
 autoupgrade_proxy_username: proxyuser
@@ -1077,7 +1135,9 @@ autoupgrade_proxy_password: &quot;{{ vault_proxy_password }}&quot;
 <h3 id="autoupgrade_run_local">autoupgrade_run_local</h3>
 <p>Execute AutoUpgrade on the Ansible controller instead of the target host.
 The switch is valid for all task files (<code>install.yml</code>, <code>keystore.yml</code>, <code>download_patches.yml</code>).</p>
-<p><code>true</code> (default): Tasks are delegated to <code>localhost</code> with <code>run_once</code> and without <code>become</code>.
+<p><code>true</code> (default): Tasks are delegated to <code>autoupgrade_local_host</code> (default <code>localhost</code>) with <code>run_once</code>
+and without <code>become</code> of the role. <code>become</code> is used when <code>autoupgrade_local_become_user</code> is set
+or when the host_vars of <code>autoupgrade_local_host</code> activate <code>ansible_become</code>.
 <code>autoupgrade_local_home</code> and <code>autoupgrade_local_java_home</code> are used.
 This is useful for downloading patches into the software repository on the Ansible controller.</p>
 <p><code>false</code>: Tasks are executed on the target host as <code>oracle_user</code>,
@@ -1090,7 +1150,7 @@ These variables must be the same for all hosts in the play - e.g. defined in <co
 for the whole environment.
 When they are defined per host, limit the playbook to one host (<code>--limit &lt;host&gt;</code>)
 or execute it for each host.</p>
-<h4 id="default-value-33">Default value</h4>
+<h4 id="default-value-35">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_run_local: true
 </code></pre>
 <h3 id="autoupgrade_upgrade_clear_recovery_data">autoupgrade_upgrade_clear_recovery_data</h3>
@@ -1121,23 +1181,23 @@ The role handles it automatically:</p>
 </table>
 <p><code>true</code>: the recovery data is discarded in any case, e.g. after a manual restore of the PDBs.
 An unfinished deploy cannot be resumed anymore!</p>
-<h4 id="default-value-34">Default value</h4>
+<h4 id="default-value-36">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_upgrade_clear_recovery_data: false
 </code></pre>
 <h3 id="autoupgrade_upgrade_fail_on_precheck_errors">autoupgrade_upgrade_fail_on_precheck_errors</h3>
 <p>Fail the analyze phase and the fixups phase, when AutoUpgrade reports checks with severity <code>ERROR</code>,
 which cannot be fixed automatically by AutoUpgrade (no fixup available or <code>runfix</code> is <code>NO</code>).</p>
 <p>The deploy phase is never started, when these checks fail.</p>
-<h4 id="default-value-35">Default value</h4>
+<h4 id="default-value-37">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_upgrade_fail_on_precheck_errors: true
 </code></pre>
 <h3 id="autoupgrade_upgrade_global_parameters">autoupgrade_upgrade_global_parameters</h3>
 <p>Additional global parameters for the upgrade config files (<code>global.&lt;key&gt;=&lt;value&gt;</code>).
 <code>global_log_dir</code> is set by the role.</p>
-<h4 id="default-value-36">Default value</h4>
+<h4 id="default-value-38">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_upgrade_global_parameters: {}
 </code></pre>
-<h4 id="example-usage-6">Example usage</h4>
+<h4 id="example-usage-8">Example usage</h4>
 <pre><code class="language-YAML">autoupgrade_upgrade_global_parameters:
   keystore: /u01/app/oracle/admin/autoupgrade/keystore
 </code></pre>
@@ -1145,10 +1205,10 @@ which cannot be fixed automatically by AutoUpgrade (no fixup available or <code>
 <p>Default AutoUpgrade parameters for all AutoUpgrade jobs (<code>upg1.&lt;key&gt;=&lt;value&gt;</code>).
 Can be overwritten with <code>autoupgrade.parameters</code> in <code>oracle_pdbs</code>.</p>
 <p>Values are written unchanged. Booleans are converted into <code>yes</code>/<code>no</code>.</p>
-<h4 id="default-value-37">Default value</h4>
+<h4 id="default-value-39">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_upgrade_parameters: {}
 </code></pre>
-<h4 id="example-usage-7">Example usage</h4>
+<h4 id="example-usage-9">Example usage</h4>
 <pre><code class="language-YAML">autoupgrade_upgrade_parameters:
   timezone_upg: &quot;yes&quot;
   drop_grp_after_upgrade: &quot;yes&quot;
@@ -1204,10 +1264,10 @@ The source is defined with the attribute <code>autoupgrade</code> of the PDB:</p
 are set by the role and must not be used in <code>parameters</code>.</p>
 <p><em>Important</em>: Do not execute playbook <code>manage_db</code> between the change of <code>oracle_pdbs</code>
 and the upgrade. <code>oradb_manage_pdb</code> would create a new, empty PDB in the target CDB.</p>
-<h4 id="default-value-38">Default value</h4>
+<h4 id="default-value-40">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_upgrade_pdbs: []
 </code></pre>
-<h4 id="example-usage-8">Example usage</h4>
+<h4 id="example-usage-10">Example usage</h4>
 <pre><code class="language-YAML">autoupgrade_upgrade_pdbs:
   - ORCLPDB1
 
@@ -1224,7 +1284,7 @@ oracle_pdbs:
 </code></pre>
 <h3 id="autoupgrade_upgrade_poll">autoupgrade_upgrade_poll</h3>
 <p>Poll interval in seconds for AutoUpgrade in deploy mode.</p>
-<h4 id="default-value-39">Default value</h4>
+<h4 id="default-value-41">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_upgrade_poll: 60
 </code></pre>
 <h3 id="autoupgrade_upgrade_restoration">autoupgrade_upgrade_restoration</h3>
@@ -1234,12 +1294,12 @@ Can be overwritten with <code>autoupgrade.restoration</code> in <code>oracle_pdb
 (<code>upg1.restoration=no</code>). There is no automatic fallback - take a backup before the upgrade!</p>
 <p><code>true</code>: AutoUpgrade creates a Guaranteed Restore Point before the upgrade (<code>upg1.restoration=yes</code>).
 Requires a Fast Recovery Area and Enterprise Edition.</p>
-<h4 id="default-value-40">Default value</h4>
+<h4 id="default-value-42">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_upgrade_restoration: false
 </code></pre>
 <h3 id="autoupgrade_upgrade_timeout">autoupgrade_upgrade_timeout</h3>
 <p>Maximum runtime in seconds for AutoUpgrade in deploy mode per AutoUpgrade job (<code>async</code>).</p>
-<h4 id="default-value-41">Default value</h4>
+<h4 id="default-value-43">Default value</h4>
 <pre><code class="language-YAML">autoupgrade_upgrade_timeout: 21600
 </code></pre>
 <h2 id="discovered-tags">Discovered Tags</h2>
@@ -1256,7 +1316,7 @@ Requires a Fast Recovery Area and Enterprise Edition.</p>
 <p>[Thorsten Bruhns]</p>
 
 	<div class="td-page-meta__lastmod">
-  Last modified November 28, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/2a9235af94156953536926a11b7b2caf3154a759">autoupgrade: rename Gold Images of Grid Infrastructure to gi_goldimage_&lt;release&gt;.zip (2a9235af)</a>
+  Last modified December 9, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/8718a535448cd195fac80e69f5a8c83537be9208">autoupgrade: controller with inventory name and other OS user (8718a535)</a>
 </div>
 
 </div>

@@ -43,8 +43,8 @@ Unplug/Plug upgrade of PDBs into a CDB of a new release (-mode analyze, -mode fi
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-12-03T18:49:00+01:00">
-		<meta property="article:modified_time" content="2026-12-03T18:49:00+01:00">
+		<meta property="article:published_time" content="2026-12-09T21:39:18+01:00">
+		<meta property="article:modified_time" content="2026-12-09T21:39:18+01:00">
 
 	<meta itemprop="name" content="Oracle AutoUpgrade">
 	<meta itemprop="description" content="Important The role autoupgrade is currently experimental.
@@ -56,9 +56,9 @@ Download of the latest autoupgrade.jar from Oracle into the software repository
 Management of the AutoUpgrade keystore with the My Oracle Support credentials
 Download of patches from My Oracle Support (-patch -mode download)
 Unplug/Plug upgrade of PDBs into a CDB of a new release (-mode analyze, -mode fixups, -mode deploy), see autoupgrade_upgrade.adoc">
-	<meta itemprop="datePublished" content="2026-12-03T18:49:00+01:00">
-	<meta itemprop="dateModified" content="2026-12-03T18:49:00+01:00">
-	<meta itemprop="wordCount" content="3478">
+	<meta itemprop="datePublished" content="2026-12-09T21:39:18+01:00">
+	<meta itemprop="dateModified" content="2026-12-09T21:39:18+01:00">
+	<meta itemprop="wordCount" content="5019">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="Oracle AutoUpgrade">
 	<meta name="twitter:description" content="Important The role autoupgrade is currently experimental.
@@ -201,12 +201,12 @@ Unplug/Plug upgrade of PDBs into a CDB of a new release (-mode analyze, -mode fi
     <ul class="ul-2 foldable">
       <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesoverview-li">
     <a href="/docs/roles/overview/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesoverview"><span class="">Overview</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
+    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta-li">
     <a href="/docs/roles/orasw_meta/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta"><span class="">orasw_meta</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorasw_meta_internal-li">
     <a href="/docs/roles/orasw_meta_internal/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorasw_meta_internal"><span class="">orasw_meta_internal</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesautoupgrade-li">
-    <a href="/docs/roles/autoupgrade/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesautoupgrade"><span class="">autoupgrade</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolesorahost-li">
     <a href="/docs/roles/orahost/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsrolesorahost"><span class="">orahost</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsrolespyoracledb-li">
@@ -344,33 +344,44 @@ Unplug/Plug upgrade of PDBs into a CDB of a new release (-mode analyze, -mode fi
         <li><a href="#_check_of_the_connection">2.1. Check of the connection</a></li>
       </ul>
     </li>
-    <li><a href="#_task_files">3. Task files</a></li>
-    <li><a href="#_playbooks">4. Playbooks</a></li>
-    <li><a href="#_execution_on_ansible_controller_or_database_server">5. Execution on Ansible controller or database server</a></li>
-    <li><a href="#_installation_of_autoupgrade_jar">6. Installation of autoupgrade.jar</a>
+    <li><a href="#_configuration">3. Configuration</a>
       <ul>
-        <li><a href="#_download_the_latest_version">6.1. Download the latest version</a></li>
-        <li><a href="#_update_an_existing_installation">6.2. Update an existing installation</a></li>
+        <li><a href="#_use_case_a_download_of_patches_on_the_ansible_controller">3.1. Use case a: download of patches on the Ansible controller</a></li>
+        <li><a href="#_use_case_b_controller_with_inventory_name_or_other_os_user">3.2. Use case b: controller with inventory name or other OS user</a></li>
+        <li><a href="#_use_case_c_execution_on_the_database_servers">3.3. Use case c: execution on the database servers</a></li>
       </ul>
     </li>
-    <li><a href="#_keystore_for_my_oracle_support">7. Keystore for My Oracle Support</a></li>
-    <li><a href="#_download_of_patches">8. Download of patches</a>
+    <li><a href="#_task_files">4. Task files</a></li>
+    <li><a href="#_playbooks">5. Playbooks</a></li>
+    <li><a href="#_execution_on_ansible_controller_or_database_server">6. Execution on Ansible controller or database server</a>
       <ul>
-        <li><a href="#_autoupgrade_download_patches">8.1. autoupgrade_download_patches</a></li>
-        <li><a href="#_additional_patches">8.2. Additional patches</a></li>
-        <li><a href="#_oracle_sw_patches">8.3. oracle_sw_patches</a></li>
-        <li><a href="#_gold_image">8.4. Gold Image</a>
+        <li><a href="#_controller_with_inventory_name_or_other_os_user">6.1. Controller with inventory name or other OS user</a></li>
+      </ul>
+    </li>
+    <li><a href="#_installation_of_autoupgrade_jar">7. Installation of autoupgrade.jar</a>
+      <ul>
+        <li><a href="#_download_the_latest_version">7.1. Download the latest version</a></li>
+        <li><a href="#_update_an_existing_installation">7.2. Update an existing installation</a></li>
+      </ul>
+    </li>
+    <li><a href="#_keystore_for_my_oracle_support">8. Keystore for My Oracle Support</a></li>
+    <li><a href="#_download_of_patches">9. Download of patches</a>
+      <ul>
+        <li><a href="#_autoupgrade_download_patches">9.1. autoupgrade_download_patches</a></li>
+        <li><a href="#_additional_patches">9.2. Additional patches</a></li>
+        <li><a href="#_oracle_sw_patches">9.3. oracle_sw_patches</a></li>
+        <li><a href="#_gold_image">9.4. Gold Image</a>
           <ul>
-            <li><a href="#_requirements_2">8.4.1. Requirements</a></li>
-            <li><a href="#_download_a_gold_image">8.4.2. Download a gold image</a></li>
-            <li><a href="#_hints_for_gold_images">8.4.3. Hints for gold images</a></li>
-            <li><a href="#_gold_image_of_grid_infrastructure">8.4.4. Gold image of Grid Infrastructure</a></li>
+            <li><a href="#_requirements_2">9.4.1. Requirements</a></li>
+            <li><a href="#_download_a_gold_image">9.4.2. Download a gold image</a></li>
+            <li><a href="#_hints_for_gold_images">9.4.3. Hints for gold images</a></li>
+            <li><a href="#_gold_image_of_grid_infrastructure">9.4.4. Gold image of Grid Infrastructure</a></li>
           </ul>
         </li>
-        <li><a href="#_repeated_downloads">8.5. Repeated downloads</a></li>
+        <li><a href="#_repeated_downloads">9.5. Repeated downloads</a></li>
       </ul>
     </li>
-    <li><a href="#_known_limitations">9. Known limitations</a></li>
+    <li><a href="#_known_limitations">10. Known limitations</a></li>
   </ul>
 </nav>
   </div>
@@ -701,7 +712,401 @@ also with <code>autoupgrade_proxy_check: false</code> (check by <code>keystore.y
 </div>
 </div>
 <div class="sect1">
-<h2 id="_task_files">3. Task files</h2>
+<h2 id="_configuration">3. Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The defaults of the role are enough to install <code>autoupgrade.jar</code> on the Ansible controller.
+The download of patches needs a few more variables, which have no usable default (<code>mos_username</code>, <code>mos_password</code> and the list of patches).
+The tables list the variables per use case.
+All variables are described in <a href="/docs/roles/autoupgrade/">roles/autoupgrade/README.md</a>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 4. Use cases</caption>
+<colgroup>
+<col style="width: 33.3333%;"/>
+<col style="width: 33.3333%;"/>
+<col style="width: 33.3334%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Use case</th>
+<th class="tableblock halign-left valign-top"><code>autoupgrade_run_local</code></th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(a) Download of patches on the Ansible controller</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> (default)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AutoUpgrade runs on the Ansible controller as the user of Ansible. See <a href="#_use_case_a_download_of_patches_on_the_ansible_controller">Use case a: download of patches on the Ansible controller</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(b) Same, controller with inventory name or other OS user</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> (default)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">See <a href="#_use_case_b_controller_with_inventory_name_or_other_os_user">Use case b: controller with inventory name or other OS user</a>.</p></td>
+</tr>
+</tbody>
+<tfoot>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(c) Execution on the database servers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Installation of AutoUpgrade on the database servers, upgrade of PDBs. See <a href="#_use_case_c_execution_on_the_database_servers">Use case c: execution on the database servers</a>.</p></td>
+</tr>
+</tfoot>
+</table>
+<div class="admonitionblock note">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+With <code>autoupgrade_run_local: true</code> the tasks are executed only once (<code>run_once</code>) with the variables of the <strong>first host</strong> in the play.
+See <a href="#_execution_on_ansible_controller_or_database_server">Execution on Ansible controller or database server</a>.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="sect2">
+<h3 id="_use_case_a_download_of_patches_on_the_ansible_controller">3.1. Use case a: download of patches on the Ansible controller</h3>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 5. Variables</caption>
+<colgroup>
+<col style="width: 25%;"/>
+<col style="width: 25%;"/>
+<col style="width: 25%;"/>
+<col style="width: 25%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Variable</th>
+<th class="tableblock halign-left valign-top">Required</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top" colspan="4"><p class="tableblock"><em>Where AutoUpgrade lives</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_local_home</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>$HOME/autoupgrade</code> of the user running Ansible</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Directory for <code>autoupgrade.jar</code>, config files, logs (<code>log</code>) and the keystore. Created by <code>install.yml</code>, must be writable.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_local_java_home</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty: <code>java</code> from <code>PATH</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>JAVA_HOME</code> for AutoUpgrade. <code>assert.yml</code> fails, when <code>java -version</code> does not run.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top" colspan="4"><p class="tableblock"><em>Software repository</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle_sw_source_local</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>yes, practically</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/tmp</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Directory on the controller. <code>autoupgrade.jar</code> is read from it, and it is the default of <code>autoupgrade_download_dir</code>. The directory must exist for <code>autoupgrade_download_latest</code> (<code>get_url</code> does not create it).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>is_sw_source_local</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Must be <code>true</code> on the controller for <code>autoupgrade_download_latest</code>. With <code>false</code> (and <code>oracle_sw_copy</code> or <code>autoupgrade_run_local: true</code>) <code>install.yml</code> downloads the jar from <code>oracle_sw_source_www</code> or from the URL in <code>autoupgrade_jar_filesource</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_jar</code> / <code>autoupgrade_jar_filesource</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade.jar</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default: <code>oracle_sw_source_local/autoupgrade.jar</code>. <code>autoupgrade_jar_filesource</code> is the full path on the controller including the filename (a URL only with <code>is_sw_source_local: false</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_download_latest</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>one of the two</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code>: the latest <code>autoupgrade.jar</code> is downloaded from <code>autoupgrade_jar_url</code> into the software repository. Alternative: <code>autoupgrade.jar</code> already exists in <code>oracle_sw_source_local</code> (<code>copy</code> fails without it). See <a href="#_download_the_latest_version">Download the latest version</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top" colspan="4"><p class="tableblock"><em>My Oracle Support</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mos_username</code>, <code>mos_password</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>yes</strong> with <code>autoupgrade_keystore_manage: true</code> (default)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Credentials for the keystore. <code>keystore.yml</code> fails without them. With <code>autoupgrade_keystore_manage: false</code> an existing <code>autoupgrade_keystore/cwallet.sso</code> is required instead. Use Ansible Vault. See <a href="#_keystore_for_my_oracle_support">Keystore for My Oracle Support</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_keystore_password</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SHA256 of <code>mos_password</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">At least 16 characters. The default is derived from <code>mos_password</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top" colspan="4"><p class="tableblock"><em>What to download</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_download_patches</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>one of the two</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>[]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List of patches (<code>target_version</code>, <code>patch</code>, …​). See <a href="#_autoupgrade_download_patches">autoupgrade_download_patches</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle_sw_patches</code>, <code>db_homes_installed</code> / <code>db_homes_config</code>, <code>oracle_install_version_gi</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>one of the two</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>[]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Used when <code>autoupgrade_download_use_oracle_sw_patches: true</code> (default) in addition to <code>autoupgrade_download_patches</code>. The play fails with &#34;Nothing to download&#34;, when both lists are empty. See <a href="#_additional_patches">Additional patches</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_download_dir</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle_sw_source_local</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Directory for the downloaded patches (<code>global.download_folder</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_download_gold_image*</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">see README</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gold Images, see <a href="#_gold_image">Gold Image</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top" colspan="4"><p class="tableblock"><em>Internet / proxy</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>http_proxy</code>, <code>https_proxy</code>, <code>no_proxy</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only behind a proxy</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Proxy for <code>get_url</code>, AutoUpgrade and the check of the connection. See <a href="#_proxy">Proxy</a>.</p></td>
+</tr>
+</tbody>
+<tfoot>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_proxy_username</code>, <code>autoupgrade_proxy_password</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Proxy credentials.</p></td>
+</tr>
+</tfoot>
+</table>
+<div class="paragraph">
+<p><code>oracle_user</code> must be defined (default <code>oracle</code> from <code>orahost_meta</code>), but the user is not used on the controller.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+The role <code>autoupgrade</code> reads only <code>mos_username</code> and <code>mos_password</code>. <code>mos_login</code> is used by the role <code>orasw_download_patches</code>, not by <code>autoupgrade</code>.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="listingblock">
+<div class="title">group_vars/all/autoupgrade.yml: minimal setup for the download of patches on the Ansible controller</div>
+<div class="content">
+<pre class="highlight"><code class="language-yaml" data-lang="yaml">oracle_sw_source_local: /srv/orasw       # exists on the controller, writable for the user of Ansible
+autoupgrade_download_latest: true        # jar is downloaded into oracle_sw_source_local first
+
+mos_username: &#34;{{ lookup(&#39;ansible.builtin.env&#39;, &#39;MOS_USERNAME&#39;) }}&#34;
+mos_password: &#34;{{ lookup(&#39;ansible.builtin.env&#39;, &#39;MOS_PASSWORD&#39;) }}&#34;   # or Ansible Vault
+
+autoupgrade_download_patches:
+  - target_version: 19
+    patch: RU,OPATCH,OJVM,DPBP
+
+# only behind a proxy
+# https_proxy: http://proxy.example.com:3128
+# http_proxy: http://proxy.example.com:3128
+# no_proxy: localhost,.example.com</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Run it</div>
+<div class="content">
+<pre>ansible-playbook -i inventory/ -e hostgroup=&lt;group&gt; playbooks/autoupgrade_download_patches.yml</pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>hostgroup</code> defaults to <code>all</code>. The playbook imports the task file <code>download_patches.yml</code> of the role, which includes <code>install.yml</code>,
+the check of the connection and <code>keystore.yml</code>.
+A playbook calling the task files with <code>tasks_from</code> is shown in <a href="#_task_files">Task files</a>.
+The <a href="https://github.com/oravirt/ansible-oracle/blob/master/example/beginner/ansible/inventory/group_vars/all/mos_login.yml">example <code>beginner</code></a> contains the credentials from the environment
+(the examples <code>beginner</code>, <code>dataguard</code> and <code>restart</code> use <code>autoupgrade_run_local: false</code>, see use case c).</p>
+</div>
+<div class="olist arabic">
+<div class="title">Checklist for the Ansible controller</div>
+<ol class="arabic">
+<li>
+<p>Java runs for the user executing AutoUpgrade (<code>java -version</code>, or <code>autoupgrade_local_java_home</code>).
+The role checks only that Java starts. The supported Java versions are defined by the AutoUpgrade release.</p>
+</li>
+<li>
+<p>Python module <code>pexpect</code> for the Python interpreter of Ansible (<code>install.yml</code> checks it, the role does not install it).</p>
+</li>
+<li>
+<p><code>autoupgrade_local_home</code> and <code>autoupgrade_download_dir</code> are created by the role. They must be creatable and writable.
+<code>oracle_sw_source_local</code> (or the directory of <code>autoupgrade_jar_filesource</code>) must exist for <code>autoupgrade_download_latest</code>, because <code>get_url</code> does not create it.</p>
+</li>
+<li>
+<p>My Oracle Support account with the right to download the patches.</p>
+</li>
+<li>
+<p>Access to <code>login-ext.identity.oraclecloud.com</code>, <code>transport.oracle.com</code>, <code>updates.oracle.com</code> and <code>aru-akam.oracle.com</code> (<code>autoupgrade_proxy_check_urls</code>),
+with <code>autoupgrade_download_latest</code> also to <code>download.oracle.com</code> (<code>autoupgrade_jar_url</code>), direct or through the proxy.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_use_case_b_controller_with_inventory_name_or_other_os_user">3.2. Use case b: controller with inventory name or other OS user</h3>
+<div class="paragraph">
+<p>Additionally to the variables of use case a (the example below only shows the additional ones).
+The controller must exist in the inventory under the name <code>autoupgrade_local_host</code>. The Ansible connection user needs the right
+(e.g. <code>sudo</code>) to become <code>autoupgrade_local_become_user</code>, and this user must exist on the controller.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 6. Variables</caption>
+<colgroup>
+<col style="width: 25%;"/>
+<col style="width: 25%;"/>
+<col style="width: 25%;"/>
+<col style="width: 25%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Variable</th>
+<th class="tableblock halign-left valign-top">Required</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_local_host</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">when the controller is in the inventory under its real name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>localhost</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inventory name of the Ansible controller. All local tasks are delegated to it, so its <code>host_vars</code> apply.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_local_become_user</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only for another OS user</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OS user for AutoUpgrade on the controller. <code>ansible_become_user</code> in the <code>host_vars</code> of <code>autoupgrade_local_host</code> is used when empty.</p></td>
+</tr>
+</tbody>
+<tfoot>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_local_home</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">recommended</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade</code> in the home of the become user</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The home of the become user is read with <code>getent</code> on <code>autoupgrade_local_host</code> (Linux). The user must exist.</p></td>
+</tr>
+</tfoot>
+</table>
+<div class="listingblock">
+<div class="title">group_vars/all/autoupgrade.yml</div>
+<div class="content">
+<pre class="highlight"><code class="language-yaml" data-lang="yaml">autoupgrade_local_host: controller01.example.com   # inventory name of the Ansible controller
+autoupgrade_local_become_user: oracle              # AutoUpgrade runs as this user on the controller
+oracle_sw_source_local: /srv/orasw                 # must be readable (jar) and writable (download) for this user</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The details, the checks of the <code>host_vars</code> (<code>ansible_become</code>, <code>ansible_become_user</code>) and the requirements are described in
+<a href="#_controller_with_inventory_name_or_other_os_user">Controller with inventory name or other OS user</a>.
+Without a become user the same applies as in use case a. The checklist applies to the become user.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_use_case_c_execution_on_the_database_servers">3.3. Use case c: execution on the database servers</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;"/>
+<col style="width: 25%;"/>
+<col style="width: 25%;"/>
+<col style="width: 25%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Variable</th>
+<th class="tableblock halign-left valign-top">Required</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_run_local: false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>yes</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Execution on the target hosts as <code>oracle_user</code>. Per play: <code>-e autoupgrade_run_local=false</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle_user</code>, <code>oracle_group</code>, <code>oracle_base</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle</code>, <code>oinstall</code>, <code>/u01/app/oracle</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The user must exist (<code>assert.yml</code>, playbook <code>os</code>). <code>oracle_base</code> and <code>oracle_base/cfgtoollogs</code> are created by <code>install.yml</code> (only with <code>autoupgrade_run_local: false</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_home</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle_base/product/autoupgrade</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Directory for <code>autoupgrade.jar</code> and the config files. Logs: <code>autoupgrade_log_dir</code> (<code>oracle_base/cfgtoollogs/autoupgrade</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_java_home</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty: <code>java</code> from <code>PATH</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>JAVA_HOME</code> on the target host, e.g. the JDK of an <code>ORACLE_HOME</code>. The upgrade of PDBs uses the JDK of the target <code>ORACLE_HOME</code>, when it is empty.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle_sw_copy</code>, <code>oracle_sw_source_local</code>, <code>oracle_stage_remote</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">depends on the media</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle_sw_copy</code>: <code>not install_from_nfs</code> (<code>orasw_meta_internal</code>), <code>oracle_sw_source_local</code>: <code>/tmp</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Source of <code>autoupgrade.jar</code>: with <code>oracle_sw_copy: true</code> copied from <code>oracle_sw_source_local</code> of the controller (<code>is_sw_source_local: true</code>) or downloaded from <code>oracle_sw_source_www</code> / <code>autoupgrade_jar_filesource</code> (<code>is_sw_source_local: false</code>). With <code>oracle_sw_copy: false</code> copied on the target host from <code>oracle_stage_remote</code> (or <code>autoupgrade_jar_filesource</code>).</p></td>
+</tr>
+</tbody>
+<tfoot>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mos_username</code>, <code>mos_password</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only for the download of patches</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">See use case a. <code>pexpect</code> is needed on the target host for the keystore.</p></td>
+</tr>
+</tfoot>
+</table>
+<div class="listingblock">
+<div class="title">group_vars/dbservers/autoupgrade.yml: installation of AutoUpgrade on the database servers</div>
+<div class="content">
+<pre class="highlight"><code class="language-yaml" data-lang="yaml">autoupgrade_run_local: false
+oracle_user: oracle
+oracle_base: /u01/app/oracle
+autoupgrade_java_home: /u01/app/oracle/product/19/db1/jdk   # or java from PATH
+oracle_sw_copy: true                                        # jar is copied from oracle_sw_source_local of the controller
+oracle_sw_source_local: /srv/orasw</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>autoupgrade.jar</code> must exist in <code>oracle_sw_source_local</code> (<code>/srv/orasw/autoupgrade.jar</code>), or set <code>autoupgrade_download_latest: true</code>.</p>
+</div>
+<div class="listingblock">
+<div class="title">Install AutoUpgrade on the database servers</div>
+<div class="content">
+<pre>ansible-playbook -i inventory/ -e hostgroup=dbservers playbooks/autoupgrade_install.yml</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>See the <a href="https://github.com/oravirt/ansible-oracle/blob/master/example/beginner/ansible/playbooks/autoupgrade.yml">example <code>beginner</code></a> (Java and <code>pexpect</code> are installed there before the role is called)
+and <a href="/docs/guides/patching/autoupgrade_upgrade/">Upgrade of PDBs with AutoUpgrade</a> for the upgrade.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_task_files">4. Task files</h2>
 <div class="sectionbody">
 <div class="admonitionblock important">
 <table>
@@ -717,7 +1122,7 @@ Each area of AutoUpgrade has its own task file, which must be called with <code>
 </tbody></table>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 4. Task files of role <code>autoupgrade</code></caption>
+<caption class="title">Table 7. Task files of role <code>autoupgrade</code></caption>
 <colgroup>
 <col style="width: 50%;"/>
 <col style="width: 50%;"/>
@@ -773,10 +1178,10 @@ Each area of AutoUpgrade has its own task file, which must be called with <code>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_playbooks">4. Playbooks</h2>
+<h2 id="_playbooks">5. Playbooks</h2>
 <div class="sectionbody">
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 5. Playbooks for AutoUpgrade</caption>
+<caption class="title">Table 8. Playbooks for AutoUpgrade</caption>
 <colgroup>
 <col style="width: 50%;"/>
 <col style="width: 50%;"/>
@@ -829,14 +1234,14 @@ Each area of AutoUpgrade has its own task file, which must be called with <code>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_execution_on_ansible_controller_or_database_server">5. Execution on Ansible controller or database server</h2>
+<h2 id="_execution_on_ansible_controller_or_database_server">6. Execution on Ansible controller or database server</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p><code>autoupgrade_run_local</code> defines, where AutoUpgrade is executed.
 The switch is valid for all task files.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 6. Execution of AutoUpgrade</caption>
+<caption class="title">Table 9. Execution of AutoUpgrade</caption>
 <colgroup>
 <col style="width: 25%;"/>
 <col style="width: 25%;"/>
@@ -854,7 +1259,7 @@ The switch is valid for all task files.</p>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> (default)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Ansible controller, <code>run_once</code>, no <code>become</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ansible controller (<code>autoupgrade_local_host</code>), <code>run_once</code>, <code>become</code> with <code>autoupgrade_local_become_user</code> or <code>ansible_become</code> in the host_vars of <code>autoupgrade_local_host</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_local_home</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_local_java_home</code></p></td>
 </tr>
@@ -877,6 +1282,44 @@ The switch is valid for all task files.</p>
 <td class="content">
 AutoUpgrade is executed on the Ansible controller by default.<br/>
 Set <code>autoupgrade_run_local: false</code> for the execution on the database servers, e.g. for the installation on the database servers.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="sect2">
+<h3 id="_controller_with_inventory_name_or_other_os_user">6.1. Controller with inventory name or other OS user</h3>
+<div class="paragraph">
+<p>All tasks on the Ansible controller are delegated to <code>autoupgrade_local_host</code> (default <code>localhost</code>).
+Use this variable when the controller is part of the inventory with its real hostname and nothing can be
+configured for <code>localhost</code>. The <code>host_vars</code> of this host (<code>ansible_connection</code>, <code>ansible_user</code>,
+<code>ansible_become_*</code>, <code>ansible_python_interpreter</code>, …​) are applied.</p>
+</div>
+<div class="paragraph">
+<p><code>autoupgrade_local_become_user</code> runs all tasks on the controller with <code>become: true</code> and
+<code>become_user: &lt;user&gt;</code>. Without it, no <code>become</code> is used by the role.<br/>
+<code>ansible_become</code> and <code>ansible_become_user</code> in the host_vars of <code>autoupgrade_local_host</code> are honoured, because connection variables
+override the task keywords: <code>ansible_become_user</code> is used when <code>autoupgrade_local_become_user</code> is empty.<br/>
+The role fails before the first task on the controller when <code>ansible_become</code> is active without any user (AutoUpgrade would run as root)
+or when <code>autoupgrade_local_become_user</code> differs from <code>ansible_become_user</code> / conflicts with <code>ansible_become: false</code> in the host_vars.
+The check is part of all task files with tasks on the controller (<code>install.yml</code>, <code>keystore.yml</code>, <code>download_patches.yml</code>, <code>assert.yml</code>, <code>proxy_check.yml</code>).<br/>
+When the effective become user equals the connection user, Ansible does not escalate (unless <code>become_allow_same_user</code> is set).<br/>
+With the become user, <code>autoupgrade_local_home</code> defaults to <code>autoupgrade</code> in the home directory of that user
+on <code>autoupgrade_local_host</code> (the user must exist, otherwise the role fails; <code>getent</code> requires a Linux controller). Without it, <code>$HOME</code> of the Ansible user is used.
+Set <code>autoupgrade_local_home</code> to use another directory.</p>
+</div>
+<div class="paragraph">
+<p>See <a href="#_use_case_b_controller_with_inventory_name_or_other_os_user">Use case b: controller with inventory name or other OS user</a> for a group_vars example.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Important</div>
+</td>
+<td class="content">
+<code>autoupgrade_local_host</code> must be the Ansible controller itself. The software repository
+(<code>oracle_sw_source_local</code>, <code>autoupgrade_jar_filesource</code>) is read on the controller and <code>copy</code> sources
+are resolved on the controller. The become user must be able to read it.
 </td>
 </tr>
 </tbody></table>
@@ -933,8 +1376,9 @@ When they are defined per host, limit the playbook to one host (<code>--limit &l
 </div>
 </div>
 </div>
+</div>
 <div class="sect1">
-<h2 id="_installation_of_autoupgrade_jar">6. Installation of autoupgrade.jar</h2>
+<h2 id="_installation_of_autoupgrade_jar">7. Installation of autoupgrade.jar</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p><code>autoupgrade.jar</code> is read from the software repository like all other installation media:</p>
@@ -960,14 +1404,14 @@ When they are defined per host, limit the playbook to one host (<code>--limit &l
 <code>oracle_sw_source_local</code> or <code>oracle_sw_source_www</code>.</p>
 </div>
 <div class="sect2">
-<h3 id="_download_the_latest_version">6.1. Download the latest version</h3>
+<h3 id="_download_the_latest_version">7.1. Download the latest version</h3>
 <div class="paragraph">
 <p><code>autoupgrade_download_latest: true</code> downloads the latest <code>autoupgrade.jar</code> from Oracle (<code>autoupgrade_jar_url</code>)
 into the software repository before the installation.
 The target depends on the location of the installation media:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 7. Target for the download of the latest version</caption>
+<caption class="title">Table 10. Target for the download of the latest version</caption>
 <colgroup>
 <col style="width: 33.3333%;"/>
 <col style="width: 33.3333%;"/>
@@ -983,7 +1427,7 @@ The target depends on the location of the installation media:</p>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>oracle_sw_copy: true</code> or <code>autoupgrade_run_local: true</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Ansible controller, <code>run_once</code>, no <code>become</code>. Requires <code>is_sw_source_local: true</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ansible controller (<code>autoupgrade_local_host</code>), <code>run_once</code>, <code>become</code> with <code>autoupgrade_local_become_user</code> or <code>ansible_become</code> in the host_vars of <code>autoupgrade_local_host</code>. Requires <code>is_sw_source_local: true</code>.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>autoupgrade_jar_filesource</code> or <code>oracle_sw_source_local</code>/<code>autoupgrade_jar</code></p></td>
 </tr>
 </tbody>
@@ -1010,7 +1454,7 @@ On a shared NFS directory each host downloads the file.
 </div>
 </div>
 <div class="sect2">
-<h3 id="_update_an_existing_installation">6.2. Update an existing installation</h3>
+<h3 id="_update_an_existing_installation">7.2. Update an existing installation</h3>
 <div class="paragraph">
 <p>An existing <code>autoupgrade.jar</code> is not replaced by default.<br/>
 <code>autoupgrade_force_update: true</code> replaces the file, when it differs from the file in the software repository.</p>
@@ -1027,7 +1471,7 @@ On a shared NFS directory each host downloads the file.
 </div>
 </div>
 <div class="sect1">
-<h2 id="_keystore_for_my_oracle_support">7. Keystore for My Oracle Support</h2>
+<h2 id="_keystore_for_my_oracle_support">8. Keystore for My Oracle Support</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>AutoUpgrade reads the My Oracle Support credentials from a keystore (<code>autoupgrade_keystore</code>).
@@ -1047,7 +1491,7 @@ The role uses <code>ansible.builtin.expect</code> for this console.
 </tbody></table>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 8. Mandatory variables for the keystore</caption>
+<caption class="title">Table 11. Mandatory variables for the keystore</caption>
 <colgroup>
 <col style="width: 50%;"/>
 <col style="width: 50%;"/>
@@ -1128,7 +1572,7 @@ The keystore password is only needed for changes.
 </tbody></table>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 9. Optional variables for the keystore</caption>
+<caption class="title">Table 12. Optional variables for the keystore</caption>
 <colgroup>
 <col style="width: 33.3333%;"/>
 <col style="width: 33.3333%;"/>
@@ -1174,7 +1618,7 @@ The keystore password is only needed for changes.
 </div>
 </div>
 <div class="sect1">
-<h2 id="_download_of_patches">8. Download of patches</h2>
+<h2 id="_download_of_patches">9. Download of patches</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p><code>download_patches.yml</code> creates the AutoUpgrade config file <code>download_patches.cfg</code> and executes
@@ -1197,9 +1641,9 @@ The patch list is built from:</p>
 </ol>
 </div>
 <div class="sect2">
-<h3 id="_autoupgrade_download_patches">8.1. autoupgrade_download_patches</h3>
+<h3 id="_autoupgrade_download_patches">9.1. autoupgrade_download_patches</h3>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 10. Attributes in <code>autoupgrade_download_patches</code></caption>
+<caption class="title">Table 13. Attributes in <code>autoupgrade_download_patches</code></caption>
 <colgroup>
 <col style="width: 33.3333%;"/>
 <col style="width: 33.3333%;"/>
@@ -1275,7 +1719,7 @@ A new Release Update from Oracle leads to new downloads. Use <code>RU:&lt;versio
 It is a comma separated list of keywords and patch numbers.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 11. Keywords for <code>patch</code> (Oracle documentation, AutoUpgrade 26)</caption>
+<caption class="title">Table 14. Keywords for <code>patch</code> (Oracle documentation, AutoUpgrade 26)</caption>
 <colgroup>
 <col style="width: 50%;"/>
 <col style="width: 50%;"/>
@@ -1343,13 +1787,13 @@ See <em>Common Parameters for the AutoUpgrade Configuration File</em> in the Ora
 </div>
 </div>
 <div class="sect2">
-<h3 id="_additional_patches">8.2. Additional patches</h3>
+<h3 id="_additional_patches">9.2. Additional patches</h3>
 <div class="paragraph">
 <p>There are three ways to download additional patches.
 They can be combined.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 12. Ways to add patches</caption>
+<caption class="title">Table 15. Ways to add patches</caption>
 <colgroup>
 <col style="width: 50%;"/>
 <col style="width: 50%;"/>
@@ -1451,7 +1895,7 @@ Set <code>autoupgrade_download_use_oracle_sw_patches: false</code> to use <code>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_oracle_sw_patches">8.3. oracle_sw_patches</h3>
+<h3 id="_oracle_sw_patches">9.3. oracle_sw_patches</h3>
 <div class="paragraph">
 <p>The patches from <code>oracle_sw_patches</code> are added to the section of the release from <code>version</code>
 (e.g. <code>19.3.0.0</code> ⇒ <code>target_version=19</code>).</p>
@@ -1478,7 +1922,7 @@ e.g. <code>p36582781_190000_Linux-x86-64.zip</code>) and</p>
 The entries are converted into AutoUpgrade keywords:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 13. Conversion of <code>oracle_sw_patches</code> into AutoUpgrade keywords</caption>
+<caption class="title">Table 16. Conversion of <code>oracle_sw_patches</code> into AutoUpgrade keywords</caption>
 <colgroup>
 <col style="width: 50%;"/>
 <col style="width: 50%;"/>
@@ -1557,14 +2001,14 @@ Missing files are reported as warning.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_gold_image">8.4. Gold Image</h3>
+<h3 id="_gold_image">9.4. Gold Image</h3>
 <div class="paragraph">
 <p>A gold image is a complete, patched database home (approx. 5 GB).
 AutoUpgrade requests it from the Oracle Update Advisor service (OUA) in the download mode.
 The service creates the gold image on demand, when no suitable image is cached.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 14. Values for <code>gold_image</code> in download mode (Oracle documentation)</caption>
+<caption class="title">Table 17. Values for <code>gold_image</code> in download mode (Oracle documentation)</caption>
 <colgroup>
 <col style="width: 50%;"/>
 <col style="width: 50%;"/>
@@ -1601,7 +2045,7 @@ The service creates the gold image on demand, when no suitable image is cached.<
 An empty <code>autoupgrade_download_gold_image</code> (default of the role) does not write the parameter ⇒ <code>AUTO</code>.</p>
 </div>
 <div class="sect3">
-<h4 id="_requirements_2">8.4.1. Requirements</h4>
+<h4 id="_requirements_2">9.4.1. Requirements</h4>
 <div class="ulist">
 <ul>
 <li>
@@ -1617,7 +2061,7 @@ An empty <code>autoupgrade_download_gold_image</code> (default of the role) does
 </div>
 </div>
 <div class="sect3">
-<h4 id="_download_a_gold_image">8.4.2. Download a gold image</h4>
+<h4 id="_download_a_gold_image">9.4.2. Download a gold image</h4>
 <div class="listingblock">
 <div class="title">Example: gold image with all patches for 19c</div>
 <div class="content">
@@ -1653,7 +2097,7 @@ Remove <code>gold_image</code> from the entry, when the gold image should be con
 </div>
 </div>
 <div class="sect3">
-<h4 id="_hints_for_gold_images">8.4.3. Hints for gold images</h4>
+<h4 id="_hints_for_gold_images">9.4.3. Hints for gold images</h4>
 <div class="ulist">
 <ul>
 <li>
@@ -1694,7 +2138,7 @@ Whether a gold image from AutoUpgrade can be used there, is not tested.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_gold_image_of_grid_infrastructure">8.4.4. Gold image of Grid Infrastructure</h4>
+<h4 id="_gold_image_of_grid_infrastructure">9.4.4. Gold image of Grid Infrastructure</h4>
 <div class="paragraph">
 <p>AutoUpgrade downloads the gold image of Grid Infrastructure (Oracle Restart and Grid Infrastructure cluster)
 with the patch keyword <code>GI</code> in an own entry.
@@ -1756,7 +2200,7 @@ Quote <code>&#34;NO&#34;</code> in YAML. An unquoted <code>NO</code> is a boolea
 </div>
 </div>
 <div class="sect2">
-<h3 id="_repeated_downloads">8.5. Repeated downloads</h3>
+<h3 id="_repeated_downloads">9.5. Repeated downloads</h3>
 <div class="paragraph">
 <p>AutoUpgrade does not download patches again, when they already exist in <code>autoupgrade_download_dir</code>.
 The output shows <code>LOCATED</code> for existing files and <code>VALIDATED</code> for downloaded files.
@@ -1769,7 +2213,7 @@ The task is reported as <code>changed</code>, when at least one file was downloa
 </div>
 </div>
 <div class="sect1">
-<h2 id="_known_limitations">9. Known limitations</h2>
+<h2 id="_known_limitations">10. Known limitations</h2>
 <div class="sectionbody">
 <div class="ulist">
 <ul>
@@ -1795,7 +2239,7 @@ which needs a filesystem with symlinks (not possible e.g. on a Windows mount in 
 </div>
 
 	<div class="td-page-meta__lastmod">
-  Last modified December 3, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/01144940ca3e3c1b81d5ee29085f7b18beaadbcb">molecule: download gold images for all scenarios in scenario download (01144940)</a>
+  Last modified December 9, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/8718a535448cd195fac80e69f5a8c83537be9208">autoupgrade: controller with inventory name and other OS user (8718a535)</a>
 </div>
 
 </div>
