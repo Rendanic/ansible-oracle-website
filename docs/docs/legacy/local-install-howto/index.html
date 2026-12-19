@@ -19,31 +19,31 @@
 <link rel="icon" type="image/png" href="/favicons/android-192x192.png" sizes="192x192">
 
 <title>HOWTO: Local Installation of Ansible-Oracle | ansible-oracle Project</title>
-<meta name="description" content="1. Intro This guide will show you how to get Ansible-Oracle up and running with a local installation (as opposed to a container or Vagrant setup).
+<meta name="description" content="1. Intro This guide will show you how to get Ansible-Oracle up and running with a local installation (as opposed to a container or Vagrant setup). For the container setup see ansible-oracle in a container.
 It is assumed that the server is airgapped and doesn’t have Internet access and therefore it’s demonstrated how to install all necessary binaries manually.
 Note This guide aims at developers who want to test different setups with different dependencies. To enable you to run the Ansible-Oracle environment independently of other versions of Ansible, Python and Galaxy modules, everything will be encapsulated within a Python Virtual Environment (venv). If you prefer to install everything globally, you’ll find info on how to do so below. The steps in this guide were tested with OL9.5, Python 3.9, Ansible 2.14 and Ansible-Oracle 4.11.1.">
 <meta property="og:url" content="https://www.ansible-oracle.eu/docs/legacy/local-install-howto/">
 	<meta property="og:site_name" content="ansible-oracle Project">
 	<meta property="og:title" content="HOWTO: Local Installation of Ansible-Oracle">
-	<meta property="og:description" content="1. Intro This guide will show you how to get Ansible-Oracle up and running with a local installation (as opposed to a container or Vagrant setup).
+	<meta property="og:description" content="1. Intro This guide will show you how to get Ansible-Oracle up and running with a local installation (as opposed to a container or Vagrant setup). For the container setup see ansible-oracle in a container.
 It is assumed that the server is airgapped and doesn’t have Internet access and therefore it’s demonstrated how to install all necessary binaries manually.
 Note This guide aims at developers who want to test different setups with different dependencies. To enable you to run the Ansible-Oracle environment independently of other versions of Ansible, Python and Galaxy modules, everything will be encapsulated within a Python Virtual Environment (venv). If you prefer to install everything globally, you’ll find info on how to do so below. The steps in this guide were tested with OL9.5, Python 3.9, Ansible 2.14 and Ansible-Oracle 4.11.1.">
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-11-08T18:41:12+01:00">
-		<meta property="article:modified_time" content="2026-11-08T18:41:12+01:00">
+		<meta property="article:published_time" content="2026-12-19T17:42:02+01:00">
+		<meta property="article:modified_time" content="2026-12-19T17:42:02+01:00">
 
 	<meta itemprop="name" content="HOWTO: Local Installation of Ansible-Oracle">
-	<meta itemprop="description" content="1. Intro This guide will show you how to get Ansible-Oracle up and running with a local installation (as opposed to a container or Vagrant setup).
+	<meta itemprop="description" content="1. Intro This guide will show you how to get Ansible-Oracle up and running with a local installation (as opposed to a container or Vagrant setup). For the container setup see ansible-oracle in a container.
 It is assumed that the server is airgapped and doesn’t have Internet access and therefore it’s demonstrated how to install all necessary binaries manually.
 Note This guide aims at developers who want to test different setups with different dependencies. To enable you to run the Ansible-Oracle environment independently of other versions of Ansible, Python and Galaxy modules, everything will be encapsulated within a Python Virtual Environment (venv). If you prefer to install everything globally, you’ll find info on how to do so below. The steps in this guide were tested with OL9.5, Python 3.9, Ansible 2.14 and Ansible-Oracle 4.11.1.">
-	<meta itemprop="datePublished" content="2026-11-08T18:41:12+01:00">
-	<meta itemprop="dateModified" content="2026-11-08T18:41:12+01:00">
-	<meta itemprop="wordCount" content="770">
+	<meta itemprop="datePublished" content="2026-12-19T17:42:02+01:00">
+	<meta itemprop="dateModified" content="2026-12-19T17:42:02+01:00">
+	<meta itemprop="wordCount" content="779">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="HOWTO: Local Installation of Ansible-Oracle">
-	<meta name="twitter:description" content="1. Intro This guide will show you how to get Ansible-Oracle up and running with a local installation (as opposed to a container or Vagrant setup).
+	<meta name="twitter:description" content="1. Intro This guide will show you how to get Ansible-Oracle up and running with a local installation (as opposed to a container or Vagrant setup). For the container setup see ansible-oracle in a container.
 It is assumed that the server is airgapped and doesn’t have Internet access and therefore it’s demonstrated how to install all necessary binaries manually.
 Note This guide aims at developers who want to test different setups with different dependencies. To enable you to run the Ansible-Oracle environment independently of other versions of Ansible, Python and Galaxy modules, everything will be encapsulated within a Python Virtual Environment (venv). If you prefer to install everything globally, you’ll find info on how to do so below. The steps in this guide were tested with OL9.5, Python 3.9, Ansible 2.14 and Ansible-Oracle 4.11.1.">
 <link href="/scss/main.css" rel="stylesheet">
@@ -114,6 +114,8 @@ Note This guide aims at developers who want to test different setups with differ
     <ul class="ul-2 foldable">
       <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesdb_modules_controller-li">
     <a href="/docs/guides/db_modules_controller/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesdb_modules_controller"><span class="">Database modules on the Ansible controller</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidescontainer-li">
+    <a href="/docs/guides/container/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidescontainer"><span class="">ansible-oracle in a container (execution environment)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsguidespatching-li">
     <a href="/docs/guides/patching/" class="align-left ps-0 td-sidebar-link td-sidebar-link__section" id="m-docsguidespatching"><span class="">Patching</span></a>
     <ul class="ul-3 foldable">
@@ -281,12 +283,10 @@ Note This guide aims at developers who want to test different setups with differ
     <a href="/docs/legacy/example-beginner/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyexample-beginner"><span class="">Beginner Example</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docslegacyadvanced-li">
     <a href="/docs/legacy/advanced/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyadvanced"><span class="">Advanced Guide</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docslegacyansible-container-li">
-    <a href="/docs/legacy/ansible-container/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyansible-container"><span class="">Ansible as a Docker Container</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docslegacyexample-rac-li">
-    <a href="/docs/legacy/example-rac/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyexample-rac"><span class="">RAC Example</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child active-path" id="m-docslegacylocal-install-howto-li">
     <a href="/docs/legacy/local-install-howto/" class="align-left ps-0 active td-sidebar-link td-sidebar-link__page" id="m-docslegacylocal-install-howto"><span class="td-sidebar-nav-active-item">HOWTO: Local Installation of Ansible-Oracle</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docslegacyexample-rac-li">
+    <a href="/docs/legacy/example-rac/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyexample-rac"><span class="">RAC Example</span></a>
   </li>
     </ul>
   </li>
@@ -374,7 +374,8 @@ Note This guide aims at developers who want to test different setups with differ
 <h2 id="_intro">1. Intro</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This guide will show you how to get Ansible-Oracle up and running with a local installation (as opposed to a container or Vagrant setup).</p>
+<p>This guide will show you how to get Ansible-Oracle up and running with a local installation (as opposed to a container or Vagrant setup).
+For the container setup see <a href="/docs/guides/container/">ansible-oracle in a container</a>.</p>
 </div>
 <div class="paragraph">
 <p>It is assumed that the server is airgapped and doesn’t have Internet access and therefore it’s demonstrated how to install all necessary binaries manually.</p>
@@ -668,7 +669,7 @@ Then, run your playbooks as usual.</p>
 </div>
 
 	<div class="td-page-meta__lastmod">
-  Last modified November 8, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/b83347f903101eaafa933f9470f0758303752fef">oracle_crs_listener: new module, replaces ibre5041.ansible_oracle_modules (b83347f9)</a>
+  Last modified December 19, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/42f138a2fca3a419ed00d1176118df5768ca6087">execution environment: runtime image with AutoUpgrade download (42f138a2)</a>
 </div>
 
 </div>

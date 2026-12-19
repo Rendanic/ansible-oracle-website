@@ -654,6 +654,15 @@ collections:
 </div>
 </div>
 </div>
+<div class="sect3">
+<h4 id="_execution_environment">1.3.4. Execution environment</h4>
+<div class="paragraph">
+<p><code>execution-environment.yml</code> defines the container image for running ansible-oracle (not for development).
+The image contains the collection built from the current checkout.
+Build it with <code>task docker:ee:build</code> (or <code>ansible-builder build</code>, <code>ansible-navigator builder build</code>).
+See <a href="/docs/guides/container/">ansible-oracle in a container</a>.</p>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -901,13 +910,21 @@ task release:pr</pre>
 </div>
 </div>
 </li>
+<li>
+<p>Push the execution environment to <code>ghcr.io/&lt;gh user&gt;/ansible-oracle-ee</code>:</p>
+<div class="listingblock">
+<div class="content">
+<pre>task release:ee</pre>
+</div>
+</div>
+</li>
 </ol>
 </div>
 <div class="paragraph">
 <p>Only the review and commit of the changelog, the merge of the Pull-Request and the publication of the release are manual steps.</p>
 </div>
 <div class="paragraph">
-<p>For a release from a maintenance branch use <code>release/&lt;major&gt;.x</code> as base branch and add the branch or the tag to the tasks, e.g. <code>task release:pr — -b release/4.x</code> and <code>task release:galaxy — -t v4.17.1</code>.</p>
+<p>For a release from a maintenance branch use <code>release/&lt;major&gt;.x</code> as base branch and add the branch or the tag to the tasks, e.g. <code>task release:pr — -b release/4.x</code>, <code>task release:galaxy — -t v4.17.1</code> and <code>task release:ee — -t v4.17.1</code>.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1297,7 +1314,80 @@ The sync is refused, when the branch of the fork contains own commits - no hard 
 </div>
 </div>
 <div class="sect3">
-<h4 id="_tasks">3.6.6. Tasks</h4>
+<h4 id="_mode_ee_execution_environment_to_ghcr_io">3.6.6. Mode ee: execution environment to ghcr.io</h4>
+<div class="paragraph">
+<p><code>-m ee</code> works like <code>-m galaxy</code> (release, branch and sync of the fork are the same),
+but starts the workflow <code>Deploy Execution Environment</code> (<code>.github/workflows/deploy_ee.yml</code>) in the fork.
+The workflow builds <code>execution-environment.yml</code> with <code>ansible-builder</code>, runs a smoke test
+and pushes the image to <code>ghcr.io/&lt;gh user&gt;/ansible-oracle-ee</code> (login with <code>GITHUB_TOKEN</code>, no secret needed).</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Tag: version from <code>galaxy.yml</code>. The tag <code>latest</code> is set only for releases from <code>master</code>, not for <code>release/&lt;major&gt;.x</code>.</p>
+</li>
+<li>
+<p>The workflow is not started, when the tag already exists in the registry, so <code>-m ee</code> can be repeated safely.
+The check uses an anonymous pull token, so the package must be public.</p>
+</li>
+<li>
+<p>Setup once in the fork: the package <code>ansible-oracle-ee</code> must be public, and the repository needs the role <code>Write</code>
+in the package settings (<em>Manage Actions access</em>), when the package was created outside of the workflow.
+A package created by the workflow is linked to the repository by the label <code>org.opencontainers.image.source</code>.</p>
+</li>
+</ul>
+</div>
+<div class="sect4">
+<h5 id="_rebuild_of_an_existing_release_u">3.6.6.1. Rebuild of an existing release (<code>-u</code>)</h5>
+<div class="paragraph">
+<p>When a security fix needs a new image for a release, which is already published (e.g. a new <code>ansible-core</code>, base image or Java),
+the image of the release can be rebuilt without a new release of the collection:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Change the execution environment definition on <code>master</code> (<code>execution-environment.yml</code>, <code>tools/ee/*</code>) with a normal Pull-Request.</p>
+</li>
+<li>
+<p>Rebuild the image of the release:</p>
+<div class="listingblock">
+<div class="content">
+<pre>task release:ee -- -u -t v5.3.0</pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The collection comes from the release tag in <code>oravirt/ansible-oracle</code> (<code>-r</code>),
+the execution environment definition from <code>master</code> of the fork (synced with upstream before).
+So releases older than the execution environment definition (e.g. <code>v5.2.0</code>) can be built as well.</p>
+</li>
+<li>
+<p>New tag <code>&lt;version&gt;-&lt;revision&gt;</code> with the next free revision (<code>5.3.0-1</code>, <code>5.3.0-2</code>, …​), an existing revision is never overwritten.</p>
+</li>
+<li>
+<p>The tag <code>&lt;version&gt;</code> is moved to the rebuild, so <code>docker pull …​:5.3.0</code> gets the fixes.
+The tag <code>latest</code> is not changed.</p>
+</li>
+<li>
+<p>The release does not need to be the last commit of a branch, older releases from <code>master</code> and <code>release/&lt;major&gt;.x</code> are possible.</p>
+</li>
+<li>
+<p>The smoke test of the workflow only checks, that the collection is installed.
+Test an old release with a new major version of <code>ansible-core</code> before (<code>ansible-builder build</code> with the collection of the tag).</p>
+</li>
+</ul>
+</div>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The workflow can also be started manually in the fork on <code>master</code> with the inputs <code>release</code> (e.g. <code>v5.3.0</code>) and <code>revision</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_tasks">3.6.7. Tasks</h4>
 <div class="paragraph">
 <p>The modes are also available as tasks from the repository root.
 Options are passed after <code>--</code>.</p>
@@ -1307,7 +1397,8 @@ Options are passed after <code>--</code>.</p>
 <pre>task release:pr        # -m pr
 task release:draft     # -m release (incl. website)
 task release:docs      # -m docs
-task release:galaxy    # -m galaxy</pre>
+task release:galaxy    # -m galaxy
+task release:ee        # -m ee</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -1340,10 +1431,10 @@ Revert all changes in the working tree after the test.
 </div>
 </div>
 <div class="sect3">
-<h4 id="_options">3.6.7. Options</h4>
+<h4 id="_options">3.6.8. Options</h4>
 <div class="dlist">
 <dl>
-<dt class="hdlist1"><code>-m pr|release|galaxy|docs</code></dt>
+<dt class="hdlist1"><code>-m pr|release|galaxy|ee|docs</code></dt>
 <dd>
 <p>Mode of the script, see above.</p>
 </dd>
@@ -1353,7 +1444,11 @@ Revert all changes in the working tree after the test.
 </dd>
 <dt class="hdlist1"><code>-t &lt;tag&gt;</code></dt>
 <dd>
-<p>Release for <code>-m galaxy</code>, e.g. <code>v4.17.1</code> (default: latest published release).</p>
+<p>Release for <code>-m galaxy</code> and <code>-m ee</code>, e.g. <code>v4.17.1</code> (default: latest published release).</p>
+</dd>
+<dt class="hdlist1"><code>-u</code></dt>
+<dd>
+<p>Rebuild the execution environment of the release as <code>&lt;version&gt;-&lt;revision&gt;</code> (only <code>-m ee</code>, see above).</p>
 </dd>
 <dt class="hdlist1"><code>-n</code></dt>
 <dd>
@@ -1435,7 +1530,7 @@ Versions, which do not support this python version (<code>requires_python</code>
 <p>python 3.13: venvs from <code>shell.nix</code> (<code>requirements_dev_2.*.txt</code>, <code>requirements_doctor.txt</code>, <code>requirements_antsibull.txt</code>)</p>
 </li>
 <li>
-<p>python 3.11: execution environment (<code>execution-environment.yml</code>) and <code>shell.nix</code> use <code>requirements_dev.txt</code>, the lowest version is used.</p>
+<p>python 3.11: <code>shell.nix</code> uses <code>requirements_dev.txt</code>, the execution environment (<code>execution-environment.yml</code>) uses <code>tools/ee/requirements.txt</code>, the lowest version is used.</p>
 </li>
 </ul>
 </div>
@@ -3126,7 +3221,7 @@ Code blocks are highlighted by Prism (light theme), Chroma is disabled for Markd
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docker/hugo/Dockerfile</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">hugo and asciidoctor (base image <code>floryn90/hugo</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">hugo and asciidoctor (base image <code>floryn90/hugo</code>), Dart Sass 1.x (<code>ARG DART_SASS_VERSION</code>, only versions below 2)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">renovate</p></td>
 </tr>
 <tr>
@@ -3147,7 +3242,7 @@ Code blocks are highlighted by Prism (light theme), Chroma is disabled for Markd
 </tbody>
 </table>
 <div class="paragraph">
-<p>The image of the hugo container is tagged with the tag of the base image, e.g. <code>rendanic/hugo:0.169.0-ext-ubuntu</code>.
+<p>The image of the hugo container is tagged with the tag of the base image and the version of Dart Sass, e.g. <code>rendanic/hugo:0.172.4-ext-ubuntu-sass1.108.2</code>.
 A new version in the Dockerfile builds a new image automatically with the next <code>task build</code>.</p>
 </div>
 <div class="paragraph">
@@ -3206,6 +3301,21 @@ Without it, <code>asciidoctor</code> does not find its gem in the base image.
 Since hugo 0.170, the SCSS of Docsy is compiled with Dart Sass (<code>sass</code> in the base image), libsass was removed.
 <code>security.exec.allow</code> in <code>website/hugo.yaml</code> must contain <code>^sass$</code>.
 The deprecation warnings of Dart Sass come from Docsy and Bootstrap.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+Dart Sass 2.x removed <code>@import</code> and the global color functions (<code>red()</code>, …​) which Docsy 0.15 and Bootstrap 5.3 still use
+(<code>Undefined operation &#34;red(#0d6efd) &gt; 0&#34;</code>).
+<code>docker/hugo/Dockerfile</code> replaces the Dart Sass of the base image by the latest 1.x release and renovate proposes only versions below 2.
+Remove this when Docsy is migrated to a version that builds with Dart Sass 2.
 </td>
 </tr>
 </tbody></table>

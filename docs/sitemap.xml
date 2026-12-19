@@ -13,12 +13,20 @@
     <loc>https://www.ansible-oracle.eu/docs/legacy/vagrant/</loc>
     <lastmod>2026-11-12T07:50:00+01:00</lastmod>
   </url><url>
+    <loc>https://www.ansible-oracle.eu/docs/guides/container/</loc>
+    <lastmod>2026-12-19T17:42:02+01:00</lastmod>
+    <priority>0</priority>
+  </url><url>
     <loc>https://www.ansible-oracle.eu/docs/legacy/example-beginner/</loc>
-    <lastmod>2026-12-09T21:52:12+01:00</lastmod>
+    <lastmod>2026-12-09T21:56:07+01:00</lastmod>
+    <priority>0</priority>
+  </url><url>
+    <loc>https://www.ansible-oracle.eu/docs/examples/beginner/</loc>
+    <lastmod>2026-12-19T17:42:02+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/development/development/</loc>
-    <lastmod>2026-12-09T21:39:18+01:00</lastmod>
+    <lastmod>2026-12-19T17:42:02+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/features/featurelist/</loc>
@@ -27,10 +35,6 @@
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/guides/rman-standby/rman/</loc>
     <lastmod>2026-11-11T07:09:32+01:00</lastmod>
-    <priority>0</priority>
-  </url><url>
-    <loc>https://www.ansible-oracle.eu/docs/examples/beginner/</loc>
-    <lastmod>2026-11-01T10:41:13+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/legacy/vagrant/windows/</loc>
@@ -45,11 +49,15 @@
     <lastmod>2026-10-28T21:52:27+01:00</lastmod>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/examples/beginner_patching/</loc>
-    <lastmod>2026-12-09T21:52:12+01:00</lastmod>
+    <lastmod>2026-12-09T21:56:07+01:00</lastmod>
+    <priority>0</priority>
+  </url><url>
+    <loc>https://www.ansible-oracle.eu/docs/development/website/</loc>
+    <lastmod>2026-12-19T19:33:20+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/guides/patching/autoupgrade/</loc>
-    <lastmod>2026-12-09T21:39:18+01:00</lastmod>
+    <lastmod>2026-12-19T17:42:02+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/features/breaking_changes/</loc>
@@ -58,10 +66,6 @@
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/examples/dataguard/</loc>
     <lastmod>2026-11-21T19:54:18+01:00</lastmod>
-    <priority>0</priority>
-  </url><url>
-    <loc>https://www.ansible-oracle.eu/docs/development/website/</loc>
-    <lastmod>2026-11-15T17:14:56+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/guides/rman-standby/standby_databases/</loc>
@@ -90,23 +94,19 @@
     <lastmod>2026-10-25T11:52:53+01:00</lastmod>
     <priority>0</priority>
   </url><url>
-    <loc>https://www.ansible-oracle.eu/docs/legacy/ansible-container/</loc>
-    <lastmod>2024-02-08T07:07:33+01:00</lastmod>
-    <priority>0</priority>
-  </url><url>
     <loc>https://www.ansible-oracle.eu/docs/development/</loc>
     <lastmod>2026-11-12T07:50:00+01:00</lastmod>
   </url><url>
+    <loc>https://www.ansible-oracle.eu/docs/legacy/local-install-howto/</loc>
+    <lastmod>2026-12-19T17:42:02+01:00</lastmod>
+    <priority>0</priority>
+  </url><url>
     <loc>https://www.ansible-oracle.eu/docs/legacy/example-rac/</loc>
-    <lastmod>2026-12-09T21:52:12+01:00</lastmod>
+    <lastmod>2026-12-19T17:42:02+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/guides/patching/out_of_place_patching/</loc>
     <lastmod>2026-12-01T22:28:36+01:00</lastmod>
-    <priority>0</priority>
-  </url><url>
-    <loc>https://www.ansible-oracle.eu/docs/legacy/local-install-howto/</loc>
-    <lastmod>2026-11-08T18:41:12+01:00</lastmod>
     <priority>0</priority>
   </url><url>
     <loc>https://www.ansible-oracle.eu/docs/roles/</loc>

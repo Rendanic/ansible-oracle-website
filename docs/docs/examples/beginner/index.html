@@ -67,8 +67,8 @@ Staging directory on the VM (oracle_stage)">
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-11-01T10:41:13+01:00">
-		<meta property="article:modified_time" content="2026-11-01T10:41:13+01:00">
+		<meta property="article:published_time" content="2026-12-19T17:42:02+01:00">
+		<meta property="article:modified_time" content="2026-12-19T17:42:02+01:00">
 
 	<meta itemprop="name" content="Beginners Guide">
 	<meta itemprop="description" content="This guide installs an Oracle AI Database 26ai with a container database DB1 and the PDB ORCLPDB on an Oracle Linux 9 VM with ansible-oracle.
@@ -92,9 +92,9 @@ Login user on the VM (ansible_user)
 Installation media on the VM, target of the download (oracle_sw_source_local)
 /u01/stage
 Staging directory on the VM (oracle_stage)">
-	<meta itemprop="datePublished" content="2026-11-01T10:41:13+01:00">
-	<meta itemprop="dateModified" content="2026-11-01T10:41:13+01:00">
-	<meta itemprop="wordCount" content="1540">
+	<meta itemprop="datePublished" content="2026-12-19T17:42:02+01:00">
+	<meta itemprop="dateModified" content="2026-12-19T17:42:02+01:00">
+	<meta itemprop="wordCount" content="1568">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="Beginners Guide">
 	<meta name="twitter:description" content="This guide installs an Oracle AI Database 26ai with a container database DB1 and the PDB ORCLPDB on an Oracle Linux 9 VM with ansible-oracle.
@@ -186,6 +186,8 @@ Staging directory on the VM (oracle_stage)">
     <ul class="ul-2 foldable">
       <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesdb_modules_controller-li">
     <a href="/docs/guides/db_modules_controller/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesdb_modules_controller"><span class="">Database modules on the Ansible controller</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidescontainer-li">
+    <a href="/docs/guides/container/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidescontainer"><span class="">ansible-oracle in a container (execution environment)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsguidespatching-li">
     <a href="/docs/guides/patching/" class="align-left ps-0 td-sidebar-link td-sidebar-link__section" id="m-docsguidespatching"><span class="">Patching</span></a>
     <ul class="ul-3 foldable">
@@ -353,12 +355,10 @@ Staging directory on the VM (oracle_stage)">
     <a href="/docs/legacy/example-beginner/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyexample-beginner"><span class="">Beginner Example</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docslegacyadvanced-li">
     <a href="/docs/legacy/advanced/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyadvanced"><span class="">Advanced Guide</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docslegacyansible-container-li">
-    <a href="/docs/legacy/ansible-container/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyansible-container"><span class="">Ansible as a Docker Container</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docslegacyexample-rac-li">
-    <a href="/docs/legacy/example-rac/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyexample-rac"><span class="">RAC Example</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docslegacylocal-install-howto-li">
     <a href="/docs/legacy/local-install-howto/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacylocal-install-howto"><span class="">HOWTO: Local Installation of Ansible-Oracle</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docslegacyexample-rac-li">
+    <a href="/docs/legacy/example-rac/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyexample-rac"><span class="">RAC Example</span></a>
   </li>
     </ul>
   </li>
@@ -751,6 +751,20 @@ the VM connects to itself with SSH.
 <div class="paragraph">
 <p>AutoUpgrade is executed on the VM, not on the Ansible controller.
 Java and the gold image are not needed on the Ansible controller.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+Instead of a venv, ansible-oracle can run from a container image (execution environment) on the Ansible controller.
+See <a href="/docs/guides/container/">ansible-oracle in a container</a>.
+This guide uses the venv.
+</td>
+</tr>
+</tbody></table>
 </div>
 </div>
 <div class="sect2">
@@ -1252,7 +1266,7 @@ The execution takes approx. 60 minutes plus the download of the gold image.
 </div>
 
 	<div class="td-page-meta__lastmod">
-  Last modified November 1, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/5b828ccb8b6007f45914dc5fa96a816317dd692a">example: New beginners Guide (5b828ccb)</a>
+  Last modified December 19, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/42f138a2fca3a419ed00d1176118df5768ca6087">execution environment: runtime image with AutoUpgrade download (42f138a2)</a>
 </div>
 
 </div>

@@ -70,7 +70,7 @@ cd ansible-oracle/docker docker-compose run --rm -w /git/ansible-oracle/example/
 Each commit is locally checked against multiple rules, to prevent failures in github-Actions after pushing commits to github.
 This tool is recommended but not mandatory for contributing to ansible-oracle. Install the git hook once (cd into repository before) pre-commit install Important Do not forget to place change files in stage area of git before starting pre-commit.
 pre-commit works only on the data of the stage area! run outside git pre-commit run 1.3.2. ansible-doctor Start ansible-doctor with pre-commit pre-commit run ansible-doctor Start ansible-doctor to create new README.md file cd ansible-oracle # nix-shell .venv/ansible-doctor/bin/ansible-doctor -f -r roles # local Ansible-Controller ~/venv/ansible-doctor/bin/ansible-doctor -f -r roles 1.3.3. Start Playbook Important Don’t forget to set the working branch in requirements.yml.
-Remove/Disable devsec.hardening for faster installation of Ansible collection, when devsec should not be tested. Edit requirements.yml --- collections: # - name: devsec.hardening # version: 8.2.0 - name: https://github.com/Rendanic/ansible-oracle.git type: git version: devbranch Execute ansible-playbook ansible-galaxy collection install --force -r requirements.yml &amp;&amp; ansible-playbook -i inventory/hasfd -e hostgroup=&#39;all&#39; playbooks/single-instance-asm.yml --limit &#39;*19c*&#39;">
+Remove/Disable devsec.hardening for faster installation of Ansible collection, when devsec should not be tested. Edit requirements.yml --- collections: # - name: devsec.hardening # version: 8.2.0 - name: https://github.com/Rendanic/ansible-oracle.git type: git version: devbranch Execute ansible-playbook ansible-galaxy collection install --force -r requirements.yml &amp;&amp; ansible-playbook -i inventory/hasfd -e hostgroup=&#39;all&#39; playbooks/single-instance-asm.yml --limit &#39;*19c*&#39; 1.3.4. Execution environment execution-environment.yml defines the container image for running ansible-oracle (not for development). The image contains the collection built from the current checkout. Build it with task docker:ee:build (or ansible-builder build, ansible-navigator builder build). See ansible-oracle in a container.">
 <meta property="og:url" content="https://www.ansible-oracle.eu/docs/development/development/">
 	<meta property="og:site_name" content="ansible-oracle Project">
 	<meta property="og:title" content="How to develop">
@@ -125,12 +125,12 @@ cd ansible-oracle/docker docker-compose run --rm -w /git/ansible-oracle/example/
 Each commit is locally checked against multiple rules, to prevent failures in github-Actions after pushing commits to github.
 This tool is recommended but not mandatory for contributing to ansible-oracle. Install the git hook once (cd into repository before) pre-commit install Important Do not forget to place change files in stage area of git before starting pre-commit.
 pre-commit works only on the data of the stage area! run outside git pre-commit run 1.3.2. ansible-doctor Start ansible-doctor with pre-commit pre-commit run ansible-doctor Start ansible-doctor to create new README.md file cd ansible-oracle # nix-shell .venv/ansible-doctor/bin/ansible-doctor -f -r roles # local Ansible-Controller ~/venv/ansible-doctor/bin/ansible-doctor -f -r roles 1.3.3. Start Playbook Important Don’t forget to set the working branch in requirements.yml.
-Remove/Disable devsec.hardening for faster installation of Ansible collection, when devsec should not be tested. Edit requirements.yml --- collections: # - name: devsec.hardening # version: 8.2.0 - name: https://github.com/Rendanic/ansible-oracle.git type: git version: devbranch Execute ansible-playbook ansible-galaxy collection install --force -r requirements.yml &amp;&amp; ansible-playbook -i inventory/hasfd -e hostgroup=&#39;all&#39; playbooks/single-instance-asm.yml --limit &#39;*19c*&#39;">
+Remove/Disable devsec.hardening for faster installation of Ansible collection, when devsec should not be tested. Edit requirements.yml --- collections: # - name: devsec.hardening # version: 8.2.0 - name: https://github.com/Rendanic/ansible-oracle.git type: git version: devbranch Execute ansible-playbook ansible-galaxy collection install --force -r requirements.yml &amp;&amp; ansible-playbook -i inventory/hasfd -e hostgroup=&#39;all&#39; playbooks/single-instance-asm.yml --limit &#39;*19c*&#39; 1.3.4. Execution environment execution-environment.yml defines the container image for running ansible-oracle (not for development). The image contains the collection built from the current checkout. Build it with task docker:ee:build (or ansible-builder build, ansible-navigator builder build). See ansible-oracle in a container.">
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
-		<meta property="article:published_time" content="2026-12-09T21:39:18+01:00">
-		<meta property="article:modified_time" content="2026-12-09T21:39:18+01:00">
+		<meta property="article:published_time" content="2026-12-19T17:42:02+01:00">
+		<meta property="article:modified_time" content="2026-12-19T17:42:02+01:00">
 
 	<meta itemprop="name" content="How to develop">
 	<meta itemprop="description" content="1. How to develop in ansible-oracle? Important This is an example how most of the development in ansible-oracle is done.
@@ -184,10 +184,10 @@ cd ansible-oracle/docker docker-compose run --rm -w /git/ansible-oracle/example/
 Each commit is locally checked against multiple rules, to prevent failures in github-Actions after pushing commits to github.
 This tool is recommended but not mandatory for contributing to ansible-oracle. Install the git hook once (cd into repository before) pre-commit install Important Do not forget to place change files in stage area of git before starting pre-commit.
 pre-commit works only on the data of the stage area! run outside git pre-commit run 1.3.2. ansible-doctor Start ansible-doctor with pre-commit pre-commit run ansible-doctor Start ansible-doctor to create new README.md file cd ansible-oracle # nix-shell .venv/ansible-doctor/bin/ansible-doctor -f -r roles # local Ansible-Controller ~/venv/ansible-doctor/bin/ansible-doctor -f -r roles 1.3.3. Start Playbook Important Don’t forget to set the working branch in requirements.yml.
-Remove/Disable devsec.hardening for faster installation of Ansible collection, when devsec should not be tested. Edit requirements.yml --- collections: # - name: devsec.hardening # version: 8.2.0 - name: https://github.com/Rendanic/ansible-oracle.git type: git version: devbranch Execute ansible-playbook ansible-galaxy collection install --force -r requirements.yml &amp;&amp; ansible-playbook -i inventory/hasfd -e hostgroup=&#39;all&#39; playbooks/single-instance-asm.yml --limit &#39;*19c*&#39;">
-	<meta itemprop="datePublished" content="2026-12-09T21:39:18+01:00">
-	<meta itemprop="dateModified" content="2026-12-09T21:39:18+01:00">
-	<meta itemprop="wordCount" content="9079">
+Remove/Disable devsec.hardening for faster installation of Ansible collection, when devsec should not be tested. Edit requirements.yml --- collections: # - name: devsec.hardening # version: 8.2.0 - name: https://github.com/Rendanic/ansible-oracle.git type: git version: devbranch Execute ansible-playbook ansible-galaxy collection install --force -r requirements.yml &amp;&amp; ansible-playbook -i inventory/hasfd -e hostgroup=&#39;all&#39; playbooks/single-instance-asm.yml --limit &#39;*19c*&#39; 1.3.4. Execution environment execution-environment.yml defines the container image for running ansible-oracle (not for development). The image contains the collection built from the current checkout. Build it with task docker:ee:build (or ansible-builder build, ansible-navigator builder build). See ansible-oracle in a container.">
+	<meta itemprop="datePublished" content="2026-12-19T17:42:02+01:00">
+	<meta itemprop="dateModified" content="2026-12-19T17:42:02+01:00">
+	<meta itemprop="wordCount" content="9534">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="How to develop">
 	<meta name="twitter:description" content="1. How to develop in ansible-oracle? Important This is an example how most of the development in ansible-oracle is done.
@@ -241,7 +241,7 @@ cd ansible-oracle/docker docker-compose run --rm -w /git/ansible-oracle/example/
 Each commit is locally checked against multiple rules, to prevent failures in github-Actions after pushing commits to github.
 This tool is recommended but not mandatory for contributing to ansible-oracle. Install the git hook once (cd into repository before) pre-commit install Important Do not forget to place change files in stage area of git before starting pre-commit.
 pre-commit works only on the data of the stage area! run outside git pre-commit run 1.3.2. ansible-doctor Start ansible-doctor with pre-commit pre-commit run ansible-doctor Start ansible-doctor to create new README.md file cd ansible-oracle # nix-shell .venv/ansible-doctor/bin/ansible-doctor -f -r roles # local Ansible-Controller ~/venv/ansible-doctor/bin/ansible-doctor -f -r roles 1.3.3. Start Playbook Important Don’t forget to set the working branch in requirements.yml.
-Remove/Disable devsec.hardening for faster installation of Ansible collection, when devsec should not be tested. Edit requirements.yml --- collections: # - name: devsec.hardening # version: 8.2.0 - name: https://github.com/Rendanic/ansible-oracle.git type: git version: devbranch Execute ansible-playbook ansible-galaxy collection install --force -r requirements.yml &amp;&amp; ansible-playbook -i inventory/hasfd -e hostgroup=&#39;all&#39; playbooks/single-instance-asm.yml --limit &#39;*19c*&#39;">
+Remove/Disable devsec.hardening for faster installation of Ansible collection, when devsec should not be tested. Edit requirements.yml --- collections: # - name: devsec.hardening # version: 8.2.0 - name: https://github.com/Rendanic/ansible-oracle.git type: git version: devbranch Execute ansible-playbook ansible-galaxy collection install --force -r requirements.yml &amp;&amp; ansible-playbook -i inventory/hasfd -e hostgroup=&#39;all&#39; playbooks/single-instance-asm.yml --limit &#39;*19c*&#39; 1.3.4. Execution environment execution-environment.yml defines the container image for running ansible-oracle (not for development). The image contains the collection built from the current checkout. Build it with task docker:ee:build (or ansible-builder build, ansible-navigator builder build). See ansible-oracle in a container.">
 <link href="/scss/main.css" rel="stylesheet">
 <script
   src="https://code.jquery.com/jquery-3.7.1.min.js"
@@ -310,6 +310,8 @@ Remove/Disable devsec.hardening for faster installation of Ansible collection, w
     <ul class="ul-2 foldable">
       <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidesdb_modules_controller-li">
     <a href="/docs/guides/db_modules_controller/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidesdb_modules_controller"><span class="">Database modules on the Ansible controller</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docsguidescontainer-li">
+    <a href="/docs/guides/container/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docsguidescontainer"><span class="">ansible-oracle in a container (execution environment)</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section with-child" id="m-docsguidespatching-li">
     <a href="/docs/guides/patching/" class="align-left ps-0 td-sidebar-link td-sidebar-link__section" id="m-docsguidespatching"><span class="">Patching</span></a>
     <ul class="ul-3 foldable">
@@ -477,12 +479,10 @@ Remove/Disable devsec.hardening for faster installation of Ansible collection, w
     <a href="/docs/legacy/example-beginner/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyexample-beginner"><span class="">Beginner Example</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docslegacyadvanced-li">
     <a href="/docs/legacy/advanced/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyadvanced"><span class="">Advanced Guide</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docslegacyansible-container-li">
-    <a href="/docs/legacy/ansible-container/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyansible-container"><span class="">Ansible as a Docker Container</span></a>
-  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docslegacyexample-rac-li">
-    <a href="/docs/legacy/example-rac/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyexample-rac"><span class="">RAC Example</span></a>
   </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docslegacylocal-install-howto-li">
     <a href="/docs/legacy/local-install-howto/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacylocal-install-howto"><span class="">HOWTO: Local Installation of Ansible-Oracle</span></a>
+  </li><li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child" id="m-docslegacyexample-rac-li">
+    <a href="/docs/legacy/example-rac/" class="align-left ps-0 td-sidebar-link td-sidebar-link__page" id="m-docslegacyexample-rac"><span class="">RAC Example</span></a>
   </li>
     </ul>
   </li>
@@ -538,6 +538,7 @@ Remove/Disable devsec.hardening for faster installation of Ansible collection, w
             <li><a href="#_pre_commit">1.3.1. pre-commit</a></li>
             <li><a href="#_ansible_doctor">1.3.2. ansible-doctor</a></li>
             <li><a href="#_start_playbook">1.3.3. Start Playbook</a></li>
+            <li><a href="#_execution_environment">1.3.4. Execution environment</a></li>
           </ul>
         </li>
       </ul>
@@ -568,8 +569,13 @@ Remove/Disable devsec.hardening for faster installation of Ansible collection, w
             <li><a href="#_draft_release_m_release">3.6.3. Draft release (<code>-m release</code>)</a></li>
             <li><a href="#_update_the_website_m_docs">3.6.4. Update the website (<code>-m docs</code>)</a></li>
             <li><a href="#_sync_fork_and_deploy_to_ansible_galaxy_m_galaxy">3.6.5. Sync fork and deploy to Ansible Galaxy (<code>-m galaxy</code>)</a></li>
-            <li><a href="#_tasks">3.6.6. Tasks</a></li>
-            <li><a href="#_options">3.6.7. Options</a></li>
+            <li><a href="#_mode_ee_execution_environment_to_ghcr_io">3.6.6. Mode ee: execution environment to ghcr.io</a>
+              <ul>
+                <li><a href="#_rebuild_of_an_existing_release_u">Rebuild of an existing release (<code>-u</code>)</a></li>
+              </ul>
+            </li>
+            <li><a href="#_tasks">3.6.7. Tasks</a></li>
+            <li><a href="#_options">3.6.8. Options</a></li>
           </ul>
         </li>
       </ul>
@@ -1146,6 +1152,15 @@ collections:
 </div>
 </div>
 </div>
+<div class="sect3">
+<h4 id="_execution_environment">1.3.4. Execution environment</h4>
+<div class="paragraph">
+<p><code>execution-environment.yml</code> defines the container image for running ansible-oracle (not for development).
+The image contains the collection built from the current checkout.
+Build it with <code>task docker:ee:build</code> (or <code>ansible-builder build</code>, <code>ansible-navigator builder build</code>).
+See <a href="/docs/guides/container/">ansible-oracle in a container</a>.</p>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -1393,13 +1408,21 @@ task release:pr</pre>
 </div>
 </div>
 </li>
+<li>
+<p>Push the execution environment to <code>ghcr.io/&lt;gh user&gt;/ansible-oracle-ee</code>:</p>
+<div class="listingblock">
+<div class="content">
+<pre>task release:ee</pre>
+</div>
+</div>
+</li>
 </ol>
 </div>
 <div class="paragraph">
 <p>Only the review and commit of the changelog, the merge of the Pull-Request and the publication of the release are manual steps.</p>
 </div>
 <div class="paragraph">
-<p>For a release from a maintenance branch use <code>release/&lt;major&gt;.x</code> as base branch and add the branch or the tag to the tasks, e.g. <code>task release:pr — -b release/4.x</code> and <code>task release:galaxy — -t v4.17.1</code>.</p>
+<p>For a release from a maintenance branch use <code>release/&lt;major&gt;.x</code> as base branch and add the branch or the tag to the tasks, e.g. <code>task release:pr — -b release/4.x</code>, <code>task release:galaxy — -t v4.17.1</code> and <code>task release:ee — -t v4.17.1</code>.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1789,7 +1812,80 @@ The sync is refused, when the branch of the fork contains own commits - no hard 
 </div>
 </div>
 <div class="sect3">
-<h4 id="_tasks">3.6.6. Tasks</h4>
+<h4 id="_mode_ee_execution_environment_to_ghcr_io">3.6.6. Mode ee: execution environment to ghcr.io</h4>
+<div class="paragraph">
+<p><code>-m ee</code> works like <code>-m galaxy</code> (release, branch and sync of the fork are the same),
+but starts the workflow <code>Deploy Execution Environment</code> (<code>.github/workflows/deploy_ee.yml</code>) in the fork.
+The workflow builds <code>execution-environment.yml</code> with <code>ansible-builder</code>, runs a smoke test
+and pushes the image to <code>ghcr.io/&lt;gh user&gt;/ansible-oracle-ee</code> (login with <code>GITHUB_TOKEN</code>, no secret needed).</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Tag: version from <code>galaxy.yml</code>. The tag <code>latest</code> is set only for releases from <code>master</code>, not for <code>release/&lt;major&gt;.x</code>.</p>
+</li>
+<li>
+<p>The workflow is not started, when the tag already exists in the registry, so <code>-m ee</code> can be repeated safely.
+The check uses an anonymous pull token, so the package must be public.</p>
+</li>
+<li>
+<p>Setup once in the fork: the package <code>ansible-oracle-ee</code> must be public, and the repository needs the role <code>Write</code>
+in the package settings (<em>Manage Actions access</em>), when the package was created outside of the workflow.
+A package created by the workflow is linked to the repository by the label <code>org.opencontainers.image.source</code>.</p>
+</li>
+</ul>
+</div>
+<div class="sect4">
+<h5 id="_rebuild_of_an_existing_release_u">3.6.6.1. Rebuild of an existing release (<code>-u</code>)</h5>
+<div class="paragraph">
+<p>When a security fix needs a new image for a release, which is already published (e.g. a new <code>ansible-core</code>, base image or Java),
+the image of the release can be rebuilt without a new release of the collection:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Change the execution environment definition on <code>master</code> (<code>execution-environment.yml</code>, <code>tools/ee/*</code>) with a normal Pull-Request.</p>
+</li>
+<li>
+<p>Rebuild the image of the release:</p>
+<div class="listingblock">
+<div class="content">
+<pre>task release:ee -- -u -t v5.3.0</pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The collection comes from the release tag in <code>oravirt/ansible-oracle</code> (<code>-r</code>),
+the execution environment definition from <code>master</code> of the fork (synced with upstream before).
+So releases older than the execution environment definition (e.g. <code>v5.2.0</code>) can be built as well.</p>
+</li>
+<li>
+<p>New tag <code>&lt;version&gt;-&lt;revision&gt;</code> with the next free revision (<code>5.3.0-1</code>, <code>5.3.0-2</code>, …​), an existing revision is never overwritten.</p>
+</li>
+<li>
+<p>The tag <code>&lt;version&gt;</code> is moved to the rebuild, so <code>docker pull …​:5.3.0</code> gets the fixes.
+The tag <code>latest</code> is not changed.</p>
+</li>
+<li>
+<p>The release does not need to be the last commit of a branch, older releases from <code>master</code> and <code>release/&lt;major&gt;.x</code> are possible.</p>
+</li>
+<li>
+<p>The smoke test of the workflow only checks, that the collection is installed.
+Test an old release with a new major version of <code>ansible-core</code> before (<code>ansible-builder build</code> with the collection of the tag).</p>
+</li>
+</ul>
+</div>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The workflow can also be started manually in the fork on <code>master</code> with the inputs <code>release</code> (e.g. <code>v5.3.0</code>) and <code>revision</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_tasks">3.6.7. Tasks</h4>
 <div class="paragraph">
 <p>The modes are also available as tasks from the repository root.
 Options are passed after <code>--</code>.</p>
@@ -1799,7 +1895,8 @@ Options are passed after <code>--</code>.</p>
 <pre>task release:pr        # -m pr
 task release:draft     # -m release (incl. website)
 task release:docs      # -m docs
-task release:galaxy    # -m galaxy</pre>
+task release:galaxy    # -m galaxy
+task release:ee        # -m ee</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -1832,10 +1929,10 @@ Revert all changes in the working tree after the test.
 </div>
 </div>
 <div class="sect3">
-<h4 id="_options">3.6.7. Options</h4>
+<h4 id="_options">3.6.8. Options</h4>
 <div class="dlist">
 <dl>
-<dt class="hdlist1"><code>-m pr|release|galaxy|docs</code></dt>
+<dt class="hdlist1"><code>-m pr|release|galaxy|ee|docs</code></dt>
 <dd>
 <p>Mode of the script, see above.</p>
 </dd>
@@ -1845,7 +1942,11 @@ Revert all changes in the working tree after the test.
 </dd>
 <dt class="hdlist1"><code>-t &lt;tag&gt;</code></dt>
 <dd>
-<p>Release for <code>-m galaxy</code>, e.g. <code>v4.17.1</code> (default: latest published release).</p>
+<p>Release for <code>-m galaxy</code> and <code>-m ee</code>, e.g. <code>v4.17.1</code> (default: latest published release).</p>
+</dd>
+<dt class="hdlist1"><code>-u</code></dt>
+<dd>
+<p>Rebuild the execution environment of the release as <code>&lt;version&gt;-&lt;revision&gt;</code> (only <code>-m ee</code>, see above).</p>
 </dd>
 <dt class="hdlist1"><code>-n</code></dt>
 <dd>
@@ -1927,7 +2028,7 @@ Versions, which do not support this python version (<code>requires_python</code>
 <p>python 3.13: venvs from <code>shell.nix</code> (<code>requirements_dev_2.*.txt</code>, <code>requirements_doctor.txt</code>, <code>requirements_antsibull.txt</code>)</p>
 </li>
 <li>
-<p>python 3.11: execution environment (<code>execution-environment.yml</code>) and <code>shell.nix</code> use <code>requirements_dev.txt</code>, the lowest version is used.</p>
+<p>python 3.11: <code>shell.nix</code> uses <code>requirements_dev.txt</code>, the execution environment (<code>execution-environment.yml</code>) uses <code>tools/ee/requirements.txt</code>, the lowest version is used.</p>
 </li>
 </ul>
 </div>
@@ -3385,7 +3486,7 @@ docker pull container-registry.oracle.com/database/express:21.3.0-xe</pre>
 </div>
 
 	<div class="td-page-meta__lastmod">
-  Last modified December 9, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/157a2367ba4fafa2efdd822ea9875ff289fcc4ee">molecule: download - test AutoUpgrade on a controller as other user (157a2367)</a>
+  Last modified December 19, 2026: <a href="https://github.com/oravirt/ansible-oracle/commit/69d77da939200557367555674cca78483198ecbb">release: rebuild the execution environment of an existing release (-m ee -u) (69d77da9)</a>
 </div>
 
 </div>

@@ -582,6 +582,19 @@ The upgrade of PDBs is described in <a href="/docs/guides/patching/autoupgrade_u
 </li>
 </ul>
 </div>
+<div class="admonitionblock tip">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+The execution environment of ansible-oracle contains Java and <code>pexpect</code> for the Ansible controller.
+See <a href="/docs/guides/container/">ansible-oracle in a container</a> for the download of patches from a container.
+</td>
+</tr>
+</tbody></table>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -1038,7 +1051,7 @@ The <a href="https://github.com/oravirt/ansible-oracle/blob/master/example/begin
 (the examples <code>beginner</code>, <code>dataguard</code> and <code>restart</code> use <code>autoupgrade_run_local: false</code>, see use case c).</p>
 </div>
 <div class="olist arabic">
-<div class="title">Checklist for the Ansible controller</div>
+<div class="title">Checklist for the Ansible controller (1. and 2. are included in the image of <a href="/docs/guides/container/">ansible-oracle in a container</a>)</div>
 <ol class="arabic">
 <li>
 <p>Java runs for the user executing AutoUpgrade (<code>java -version</code>, or <code>autoupgrade_local_java_home</code>).
