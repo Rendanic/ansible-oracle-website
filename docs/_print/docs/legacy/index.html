@@ -160,7 +160,7 @@ This is the multi-page printable view of this section.
     
     
 	
-<li>4: <a href="#pg-df389f0fd67da23712005b22d5d20abf">HOWTO: Local Installation of Ansible-Oracle</a></li>
+<li>4: <a href="#pg-df389f0fd67da23712005b22d5d20abf">RAC Example</a></li>
 
 
     
@@ -168,7 +168,7 @@ This is the multi-page printable view of this section.
     
     
 	
-<li>5: <a href="#pg-df389f0fd67da23712005b22d5d20abf">RAC Example</a></li>
+<li>5: <a href="#pg-df389f0fd67da23712005b22d5d20abf">HOWTO: Local Installation of Ansible-Oracle</a></li>
 
 
     
@@ -1142,7 +1142,7 @@ all:
 collections:
   # Data Guard (role oradb_standby) needs ansible-oracle 5.0.0 or newer
   - name: opitzconsulting.ansible_oracle
-    version: 5.3.0
+    version: 5.4.0
 
   # following entry is for development only!
   # - name: opitzconsulting.ansible_oracle
@@ -1748,322 +1748,7 @@ SQL&gt;</pre>
 
 <div class="td-content" style="page-break-before: always">
     
-	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">4 - HOWTO: Local Installation of Ansible-Oracle</h1>
-    
-	
-<div class="sect1">
-<h2 id="_intro">1. Intro</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>This guide will show you how to get Ansible-Oracle up and running with a local installation (as opposed to a container or Vagrant setup).
-For the container setup see <a href="/docs/guides/container/">ansible-oracle in a container</a>.</p>
-</div>
-<div class="paragraph">
-<p>It is assumed that the server is airgapped and doesn’t have Internet access and therefore it’s demonstrated how to install all necessary binaries manually.</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tbody><tr>
-<td class="icon">
-<div class="title">Note</div>
-</td>
-<td class="content">
-This guide aims at developers who want to test different setups with different dependencies. To enable you to run the Ansible-Oracle environment independently of other versions of Ansible, Python and Galaxy modules, everything will be encapsulated within a Python Virtual Environment (venv). If you prefer to install everything globally, you’ll find info on how to do so below.
-</td>
-</tr>
-</tbody></table>
-</div>
-<div class="paragraph">
-<p>The steps in this guide were tested with OL9.5, Python 3.9, Ansible 2.14 and Ansible-Oracle 4.11.1.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_what_you_need">2. What you need</h2>
-<div class="sectionbody">
-<div class="sect2">
-<h3 id="_server_and_os">2.1. Server and OS</h3>
-<div class="ulist">
-<ul>
-<li>
-<p>Oracle Linux 9 or RHEL 9 (this guide was tested with OL 9.5)</p>
-</li>
-<li>
-<p>OS install DVD or ISO attached to your machine.</p>
-</li>
-<li>
-<p>At least 50 MB free space in the /home filesystem.</p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_mandatory_rpms">2.2. Mandatory RPMs</h3>
-<div class="paragraph">
-<p>These RPMs can be installed from the OS install image (DVD ISO).</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>git</p>
-</li>
-<li>
-<p>ansible-core</p>
-</li>
-<li>
-<p>python3-pip</p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_other_mandatory_files">2.3. Other mandatory files</h3>
-<div class="paragraph">
-<p>Download these files on a device with Internet access and transfer them to the target server’s /tmp directory.</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>ansible-oracle zip file from GitHub (this very repository)</p>
-</li>
-<li>
-<p>Ansible Collections: The versions mentioned here are specific for Ansible-Oracle 4.11 and Ansible 2.14. For other versions, check the dependency list in the file &#34;galaxy.yml&#34; in the root directory of this repository. When downloading from Ansible Galaxy, make sure to select modules for your version Ansible.</p>
-<div class="ulist">
-<ul>
-<li>
-<p><a class="bare" href="https://galaxy.ansible.com/ui/repo/published/opitzconsulting/ansible_oracle/">https://galaxy.ansible.com/ui/repo/published/opitzconsulting/ansible_oracle/</a></p>
-</li>
-<li>
-<p><a class="bare" href="https://galaxy.ansible.com/ui/repo/published/ansible/posix/">https://galaxy.ansible.com/ui/repo/published/ansible/posix/</a> 1.5.4</p>
-</li>
-<li>
-<p><a class="bare" href="https://galaxy.ansible.com/ui/repo/published/ansible/utils/">https://galaxy.ansible.com/ui/repo/published/ansible/utils/</a> 5.1.0</p>
-</li>
-<li>
-<p><a class="bare" href="https://galaxy.ansible.com/ui/repo/published/community/general/?version=9.5.4">https://galaxy.ansible.com/ui/repo/published/community/general/?version=9.5.4</a>
-(for Ansible 2.14)</p>
-</li>
-<li>
-<p><a class="bare" href="https://galaxy.ansible.com/ui/repo/published/community/crypto/">https://galaxy.ansible.com/ui/repo/published/community/crypto/</a></p>
-</li>
-<li>
-<p><a class="bare" href="https://galaxy.ansible.com/ui/repo/published/devsec/hardening/">https://galaxy.ansible.com/ui/repo/published/devsec/hardening/</a> 8.8.0</p>
-</li>
-<li>
-<p><a class="bare" href="https://galaxy.ansible.com/ui/repo/published/community/mysql/">https://galaxy.ansible.com/ui/repo/published/community/mysql/</a>
-(Dependency for Hardening)</p>
-</li>
-</ul>
-</div>
-</li>
-<li>
-<p>Python Packages (for <code>pip install</code>): Get them via <code>pip download &lt;package&gt;</code></p>
-<div class="ulist">
-<ul>
-<li>
-<p>oracledb (for the target hosts); If you <code>pip download</code> this, you’ll also get:</p>
-<div class="ulist">
-<ul>
-<li>
-<p>pycparser</p>
-</li>
-<li>
-<p>cffi</p>
-</li>
-<li>
-<p>cryptography</p>
-</li>
-</ul>
-</div>
-</li>
-</ul>
-</div>
-</li>
-</ul>
-</div>
-<div class="sect3">
-<h4 id="_optional">2.3.1. Optional:</h4>
-<div class="ulist">
-<ul>
-<li>
-<p><a href="https://yum.oracle.com/repo/OracleLinux/OL9/developer/EPEL/x86_64/getPackage/tig-2.5.5-1.el9.x86_64.rpm">tig</a>, for easier navigation of git repos.</p>
-</li>
-</ul>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_setup_ansible">3. Setup Ansible</h2>
-<div class="sectionbody">
-<div class="sect2">
-<h3 id="_user">3.1. User</h3>
-<div class="listingblock">
-<div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">dnf install -y git ansible-core python3-pip
-useradd ansible
-
-su - ansible
-mkdir .ssh
-cd .ssh/
-vi authorized_keys
-ssh-keygen -t ed25519
-## No password
-## Paste the contents of id_ecdsa.pub into /root/.ssh/authorized_keys on target machine</code></pre>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_python_virtual_environment_and_ansible_collections">3.2. Python Virtual Environment and Ansible Collections</h3>
-<div class="listingblock">
-<div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash"># As ansible user
-mkdir -p /home/ansible/ansible/inventory
-cd ~/ansible
-unzip /tmp/ansible-oracle-4.11.1.zip
-mv ansible-oracle-4.11.1 ansible-oracle
-cd ansible-oracle
-echo &#34;.venv/&#34; &gt;&gt; .gitignore
-python3 -m venv .venv
-
-# Activate the virtual environment
-source .venv/bin/activate</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Install packages in the virtual environment:</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tbody><tr>
-<td class="icon">
-<div class="title">Note</div>
-</td>
-<td class="content">
-If you don’t want the dependencies within the venv, change the <code>-p
-~/ansible/ansible-oracle/.venv/lib/collections</code> to <code>-p ~/ansible/ansible-oracle/playbooks/collections</code>. This is the default path for Ansible Navigator.
-</td>
-</tr>
-</tbody></table>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">ansible-galaxy collection install /tmp/ansible_collections/ansible-posix-1.5.4.tar.gz -p ~/ansible/ansible-oracle/.venv/lib/collections
-ansible-galaxy collection install /tmp/ansible_collections/ansible-utils-5.1.0.tar.gz -p ~/ansible/ansible-oracle/.venv/lib/collections
-ansible-galaxy collection install /tmp/ansible_collections/community-general-9.5.4.tar.gz -p ~/ansible/ansible-oracle/.venv/lib/collections
-ansible-galaxy collection install /tmp/ansible_collections/community-crypto-2.24.0.tar.gz -p ~/ansible/ansible-oracle/.venv/lib/collections
-ansible-galaxy collection install /tmp/ansible_collections/community-mysql-3.12.0.tar.gz -p ~/ansible/ansible-oracle/.venv/lib/collections
-ansible-galaxy collection install /tmp/ansible_collections/devsec-hardening-8.8.0.tar.gz -p ~/ansible/ansible-oracle/.venv/lib/collections
-ansible-galaxy collection install /tmp/ansible_collections/opitzconsulting-ansible_oracle-4.11.1.tar.gz -p ~/ansible/ansible-oracle/.venv/lib/collections</code></pre>
-</div>
-</div>
-<div class="literalblock">
-<div class="content">
-<pre>Starting galaxy collection install process
-[WARNING]: The specified collections path &#39;/home/ansible/ansible/ansible-oracle/collections&#39; is not part of the configured Ansible collections paths
-&#39;/home/ansible/.ansible/collections:/usr/share/ansible/collections&#39;. The installed collection will not be picked up in an Ansible run, unless within a
-playbook-adjacent collections directory.</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>For background info on Ansible in a Python venv, see: <a href="https://www.redhat.com/en/blog/python-venv-ansible">How to set up and use Python virtual environments for Ansible</a></p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_shell_alias">3.3. Shell Alias</h3>
-<div class="paragraph">
-<p>This alias for Bash sets the environment and jumps to the ansible-oracle directory.</p>
-</div>
-<div class="paragraph">
-<p><code>alias aov=&#39;cd ~/ansible/ansible-oracle ; source .venv/bin/activate ; export ANSIBLE_COLLECTIONS_PATHS=&#34;.venv/lib/collections:$ANSIBLE_COLLECTIONS_PATHS&#34;&#39;</code></p>
-</div>
-<div class="paragraph">
-<p>You could also define the path to the ansible collections in <code>ansible.cfg</code>:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlight"><code class="language-ini" data-lang="ini">[defaults]
-collections_paths = .venv/lib/collections</code></pre>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_ssh_key">3.4. SSH Key</h3>
-<div class="paragraph">
-<p>For passwordless login, the ansible user needs a SSH key. This is optional, if you run on local connections or if you prefer to provide a password.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">ssh-keygen -q -t ed25519 -N &#39;&#39; &lt;&lt;&lt; $&#39;\ny&#39; &gt;/dev/null 2&gt;&amp;1</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Copy the contents of <code>id_ed25519.pub</code> to the target host’s root user
-into <code>~/.ssh/authorized_keys</code>.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_target_host">4. Target Host</h2>
-<div class="sectionbody">
-<div class="sect2">
-<h3 id="_python_oracledb">4.1. python-oracledb</h3>
-<div class="paragraph">
-<p>The target (database) host needs <code>python-oracledb</code> installed. The modules of Ansible-Oracle
-use this package in thick mode (Oracle Client libraries of the ORACLE_HOME) to issue database queries.
-The Playbook <code>os.yml</code> installs this package with the role <code>pyoracledb</code>. The version depends on the
-Python version of the target host (1.4.2 for Python 3.6 on OL8, 4.0.2 for Python 3.9 on OL9).
-Without access to the Python package index, put the wheel files into a directory and point to it from your
-inventory, e.g., <code>pyoracledb_wheel_dir: /tmp/python-packages</code>. pip selects the wheel file matching
-the Python version of the target host.</p>
-</div>
-<div class="paragraph">
-<p>Otherwise, the package must be manually installed as root.</p>
-</div>
-<div class="sect3">
-<h4 id="_optional_install_python_oracledb_manually">4.1.1. <em>Optional</em>: install python-oracledb manually</h4>
-<div class="paragraph">
-<p>As shown above, on the <em>target</em> machine:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">pip install /tmp/python-packages/oracledb-*.whl</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Skip the installation with the role <code>pyoracledb</code> in this case: <code>pyoracledb_install: false</code>.</p>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_ready_to_go">5. Ready to go!</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Activate the virtual environment by issuing <code>aov</code>.
-Then, run your playbooks as usual.</p>
-</div>
-</div>
-</div>
-
-</div>
-
-
-
-    
-	
-  
-    
-    
-	
-    
-
-<div class="td-content" style="page-break-before: always">
-    
-	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">5 - RAC Example</h1>
+	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">4 - RAC Example</h1>
     
 	<p>Oracle Grid Infrastructure and RAC database on 2 Vagrant VMs.</p>
 <p>Source: <a href="https://github.com/oravirt/ansible-oracle/tree/master/example/rac"><code>example/rac</code></a></p>
@@ -2133,7 +1818,7 @@ version: 3
 
 images:
   base_image:
-    name: container-registry.oracle.com/os/oraclelinux:9
+    name: container-registry.oracle.com/os/oraclelinux:10
 
 dependencies:
   python_interpreter:
@@ -2810,7 +2495,7 @@ all:
 <pre><code class="language-yaml">---
 collections:
   - name: opitzconsulting.ansible_oracle
-    version: 5.3.0
+    version: 5.4.0
 
   # following entry is for development only!
   # - name: opitzconsulting.ansible_oracle
@@ -2931,6 +2616,321 @@ SHELL
   end
 end
 </code></pre>
+
+</div>
+
+
+
+    
+	
+  
+    
+    
+	
+    
+
+<div class="td-content" style="page-break-before: always">
+    
+	<h1 id="pg-df389f0fd67da23712005b22d5d20abf">5 - HOWTO: Local Installation of Ansible-Oracle</h1>
+    
+	
+<div class="sect1">
+<h2 id="_intro">1. Intro</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This guide will show you how to get Ansible-Oracle up and running with a local installation (as opposed to a container or Vagrant setup).
+For the container setup see <a href="/docs/guides/container/">ansible-oracle in a container</a>.</p>
+</div>
+<div class="paragraph">
+<p>It is assumed that the server is airgapped and doesn’t have Internet access and therefore it’s demonstrated how to install all necessary binaries manually.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+This guide aims at developers who want to test different setups with different dependencies. To enable you to run the Ansible-Oracle environment independently of other versions of Ansible, Python and Galaxy modules, everything will be encapsulated within a Python Virtual Environment (venv). If you prefer to install everything globally, you’ll find info on how to do so below.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="paragraph">
+<p>The steps in this guide were tested with OL9.5, Python 3.9, Ansible 2.14 and Ansible-Oracle 4.11.1.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_what_you_need">2. What you need</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_server_and_os">2.1. Server and OS</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Oracle Linux 9 or RHEL 9 (this guide was tested with OL 9.5)</p>
+</li>
+<li>
+<p>OS install DVD or ISO attached to your machine.</p>
+</li>
+<li>
+<p>At least 50 MB free space in the /home filesystem.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mandatory_rpms">2.2. Mandatory RPMs</h3>
+<div class="paragraph">
+<p>These RPMs can be installed from the OS install image (DVD ISO).</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>git</p>
+</li>
+<li>
+<p>ansible-core</p>
+</li>
+<li>
+<p>python3-pip</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_other_mandatory_files">2.3. Other mandatory files</h3>
+<div class="paragraph">
+<p>Download these files on a device with Internet access and transfer them to the target server’s /tmp directory.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>ansible-oracle zip file from GitHub (this very repository)</p>
+</li>
+<li>
+<p>Ansible Collections: The versions mentioned here are specific for Ansible-Oracle 4.11 and Ansible 2.14. For other versions, check the dependency list in the file &#34;galaxy.yml&#34; in the root directory of this repository. When downloading from Ansible Galaxy, make sure to select modules for your version Ansible.</p>
+<div class="ulist">
+<ul>
+<li>
+<p><a class="bare" href="https://galaxy.ansible.com/ui/repo/published/opitzconsulting/ansible_oracle/">https://galaxy.ansible.com/ui/repo/published/opitzconsulting/ansible_oracle/</a></p>
+</li>
+<li>
+<p><a class="bare" href="https://galaxy.ansible.com/ui/repo/published/ansible/posix/">https://galaxy.ansible.com/ui/repo/published/ansible/posix/</a> 1.5.4</p>
+</li>
+<li>
+<p><a class="bare" href="https://galaxy.ansible.com/ui/repo/published/ansible/utils/">https://galaxy.ansible.com/ui/repo/published/ansible/utils/</a> 5.1.0</p>
+</li>
+<li>
+<p><a class="bare" href="https://galaxy.ansible.com/ui/repo/published/community/general/?version=9.5.4">https://galaxy.ansible.com/ui/repo/published/community/general/?version=9.5.4</a>
+(for Ansible 2.14)</p>
+</li>
+<li>
+<p><a class="bare" href="https://galaxy.ansible.com/ui/repo/published/community/crypto/">https://galaxy.ansible.com/ui/repo/published/community/crypto/</a></p>
+</li>
+<li>
+<p><a class="bare" href="https://galaxy.ansible.com/ui/repo/published/devsec/hardening/">https://galaxy.ansible.com/ui/repo/published/devsec/hardening/</a> 8.8.0</p>
+</li>
+<li>
+<p><a class="bare" href="https://galaxy.ansible.com/ui/repo/published/community/mysql/">https://galaxy.ansible.com/ui/repo/published/community/mysql/</a>
+(Dependency for Hardening)</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Python Packages (for <code>pip install</code>): Get them via <code>pip download &lt;package&gt;</code></p>
+<div class="ulist">
+<ul>
+<li>
+<p>oracledb (for the target hosts); If you <code>pip download</code> this, you’ll also get:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>pycparser</p>
+</li>
+<li>
+<p>cffi</p>
+</li>
+<li>
+<p>cryptography</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="sect3">
+<h4 id="_optional">2.3.1. Optional:</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://yum.oracle.com/repo/OracleLinux/OL9/developer/EPEL/x86_64/getPackage/tig-2.5.5-1.el9.x86_64.rpm">tig</a>, for easier navigation of git repos.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_setup_ansible">3. Setup Ansible</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_user">3.1. User</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">dnf install -y git ansible-core python3-pip
+useradd ansible
+
+su - ansible
+mkdir .ssh
+cd .ssh/
+vi authorized_keys
+ssh-keygen -t ed25519
+## No password
+## Paste the contents of id_ecdsa.pub into /root/.ssh/authorized_keys on target machine</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_python_virtual_environment_and_ansible_collections">3.2. Python Virtual Environment and Ansible Collections</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash"># As ansible user
+mkdir -p /home/ansible/ansible/inventory
+cd ~/ansible
+unzip /tmp/ansible-oracle-4.11.1.zip
+mv ansible-oracle-4.11.1 ansible-oracle
+cd ansible-oracle
+echo &#34;.venv/&#34; &gt;&gt; .gitignore
+python3 -m venv .venv
+
+# Activate the virtual environment
+source .venv/bin/activate</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Install packages in the virtual environment:</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tbody><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+If you don’t want the dependencies within the venv, change the <code>-p
+~/ansible/ansible-oracle/.venv/lib/collections</code> to <code>-p ~/ansible/ansible-oracle/playbooks/collections</code>. This is the default path for Ansible Navigator.
+</td>
+</tr>
+</tbody></table>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">ansible-galaxy collection install /tmp/ansible_collections/ansible-posix-1.5.4.tar.gz -p ~/ansible/ansible-oracle/.venv/lib/collections
+ansible-galaxy collection install /tmp/ansible_collections/ansible-utils-5.1.0.tar.gz -p ~/ansible/ansible-oracle/.venv/lib/collections
+ansible-galaxy collection install /tmp/ansible_collections/community-general-9.5.4.tar.gz -p ~/ansible/ansible-oracle/.venv/lib/collections
+ansible-galaxy collection install /tmp/ansible_collections/community-crypto-2.24.0.tar.gz -p ~/ansible/ansible-oracle/.venv/lib/collections
+ansible-galaxy collection install /tmp/ansible_collections/community-mysql-3.12.0.tar.gz -p ~/ansible/ansible-oracle/.venv/lib/collections
+ansible-galaxy collection install /tmp/ansible_collections/devsec-hardening-8.8.0.tar.gz -p ~/ansible/ansible-oracle/.venv/lib/collections
+ansible-galaxy collection install /tmp/ansible_collections/opitzconsulting-ansible_oracle-4.11.1.tar.gz -p ~/ansible/ansible-oracle/.venv/lib/collections</code></pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Starting galaxy collection install process
+[WARNING]: The specified collections path &#39;/home/ansible/ansible/ansible-oracle/collections&#39; is not part of the configured Ansible collections paths
+&#39;/home/ansible/.ansible/collections:/usr/share/ansible/collections&#39;. The installed collection will not be picked up in an Ansible run, unless within a
+playbook-adjacent collections directory.</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For background info on Ansible in a Python venv, see: <a href="https://www.redhat.com/en/blog/python-venv-ansible">How to set up and use Python virtual environments for Ansible</a></p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_shell_alias">3.3. Shell Alias</h3>
+<div class="paragraph">
+<p>This alias for Bash sets the environment and jumps to the ansible-oracle directory.</p>
+</div>
+<div class="paragraph">
+<p><code>alias aov=&#39;cd ~/ansible/ansible-oracle ; source .venv/bin/activate ; export ANSIBLE_COLLECTIONS_PATHS=&#34;.venv/lib/collections:$ANSIBLE_COLLECTIONS_PATHS&#34;&#39;</code></p>
+</div>
+<div class="paragraph">
+<p>You could also define the path to the ansible collections in <code>ansible.cfg</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-ini" data-lang="ini">[defaults]
+collections_paths = .venv/lib/collections</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ssh_key">3.4. SSH Key</h3>
+<div class="paragraph">
+<p>For passwordless login, the ansible user needs a SSH key. This is optional, if you run on local connections or if you prefer to provide a password.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">ssh-keygen -q -t ed25519 -N &#39;&#39; &lt;&lt;&lt; $&#39;\ny&#39; &gt;/dev/null 2&gt;&amp;1</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Copy the contents of <code>id_ed25519.pub</code> to the target host’s root user
+into <code>~/.ssh/authorized_keys</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_target_host">4. Target Host</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_python_oracledb">4.1. python-oracledb</h3>
+<div class="paragraph">
+<p>The target (database) host needs <code>python-oracledb</code> installed. The modules of Ansible-Oracle
+use this package in thick mode (Oracle Client libraries of the ORACLE_HOME) to issue database queries.
+The Playbook <code>os.yml</code> installs this package with the role <code>pyoracledb</code>. The version depends on the
+Python version of the target host (1.4.2 for Python 3.6 on OL8, 4.0.2 for Python 3.9 on OL9).
+Without access to the Python package index, put the wheel files into a directory and point to it from your
+inventory, e.g., <code>pyoracledb_wheel_dir: /tmp/python-packages</code>. pip selects the wheel file matching
+the Python version of the target host.</p>
+</div>
+<div class="paragraph">
+<p>Otherwise, the package must be manually installed as root.</p>
+</div>
+<div class="sect3">
+<h4 id="_optional_install_python_oracledb_manually">4.1.1. <em>Optional</em>: install python-oracledb manually</h4>
+<div class="paragraph">
+<p>As shown above, on the <em>target</em> machine:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">pip install /tmp/python-packages/oracledb-*.whl</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Skip the installation with the role <code>pyoracledb</code> in this case: <code>pyoracledb_install: false</code>.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_ready_to_go">5. Ready to go!</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Activate the virtual environment by issuing <code>aov</code>.
+Then, run your playbooks as usual.</p>
+</div>
+</div>
+</div>
 
 </div>
 
